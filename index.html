@@ -101,25 +101,54 @@ function homeHTML(){
     <div class="sub">在 <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> 免费申请。Key 只保存在这台手机里。</div>
     <label>模型名称</label><input id="m" value="${esc(S.model)}">
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
-      <button type="button" class="sbtn" onclick="$('m').value='gemini-4-hydrogen'">gemini-4-hydrogen（推荐）</button>
-      <button type="button" class="sbtn" onclick="$('m').value='gemini-2.5-flash'">gemini-2.5-flash</button>
+      <button type="button" class="sbtn" onclick="$('m').value='gemini-4-hydrogen'">gemini-4-hydrogen</button>
+      <button type="button" class="sbtn" onclick="$('m').value='gemini-3.8-flash'">gemini-3.8-flash</button>
+      <button type="button" class="sbtn" onclick="$('m').value='gemini-3.5-flash-lite'">gemini-3.5-flash-lite</button>
     </div>
-    <div class="sub">对应你 AI Studio 页面里显示的免费模型名。</div>
+    <div class="sub">导入攻略遇到繁忙时，会自动尝试切换到其他免费模型。</div>
     <button class="btn" onclick="saveSettings(true)">💾 保存并测试 Key</button>
     <a class="btn g" href="check.html">📱 设备测试页</a>
   </details></div>`;
+}
+const FALLBACK_MODELS=['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.5-flash-lite'];
+async function callModel(model,parts,jsonMode){
+  const body={contents:[{role:'user',parts}]};
+  if(jsonMode){
+    const useThink=/gemini-4|gemini-3\.8/.test(model);
+    body.generationConfig={responseMimeType:'application/json',...(useThink?{thinkingConfig:{thinkingLevel:'low'}}:{temperature:.2})};
+  }
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(S.key)}`;
+  let r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(r.status===400&&jsonMode){
+    body.generationConfig={responseMimeType:'application/json'};
+    r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  }
+  const j=await r.json().catch(()=>({}));
+  return{r,j};
+}
+async function callWithFallback(parts,jsonMode){
+  const order=[S.model,...FALLBACK_MODELS.filter(m=>m!==S.model)];
+  let last=null;
+  for(const model of order){
+    const{r,j}=await callModel(model,parts,jsonMode);
+    if(r.ok)return{model,j};
+    const msg=j.error?.message||String(r.status);
+    last={status:r.status,msg,model};
+    const retryable=r.status===503||r.status===429||r.status===404||/high demand|overloaded|unavailable/i.test(msg);
+    if(!retryable)break;
+  }
+  throw new Error(last.status===400&&/key/i.test(last.msg)?'API Key 无效，请检查设置':last.status===429?'免费额度达到每分钟上限，等 30 秒再试即可':last.status===503||/high demand/i.test(last.msg)?'Google 免费模型目前都比较繁忙，过 1–2 分钟再试一次（Key 本身没问题）':'AI 请求失败（'+last.model+'）：'+last.msg);
 }
 async function saveSettings(test){
   S.key=$('k').value.trim();S.model=$('m').value.trim()||'gemini-4-hydrogen';
   localStorage.setItem('tl_key',S.key);localStorage.setItem('tl_model',S.model);
   if(!test||!S.key){alert('已保存');render();return}
   try{
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.model)}:generateContent?key=${encodeURIComponent(S.key)}`,
-      {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:'回复OK'}]}]})});
-    const j=await r.json();
-    if(!r.ok)throw new Error(j.error?.message||r.status);
-    alert('✅ 保存成功，API Key 连接正常！可以开始导入攻略了。');
-  }catch(e){alert('已保存，但测试连接未通过：\n'+(e.message||e)+'\n可切换下方另一个模型名再试。')}
+    const{model}=await callWithFallback([{text:'回复OK'}],false);
+    const switched=model!==S.model;
+    if(switched){S.model=model;localStorage.setItem('tl_model',model)}
+    alert(switched?`✅ API Key 正常！当前首选模型繁忙，已自动切换到 ${model}。`:`✅ 保存成功，API Key 连接正常（${model}）！可以开始导入攻略了。`);
+  }catch(e){alert('已保存，但测试连接未通过：\n'+(e.message||e))}
   render();
 }
 function delTrip(id){if(!confirm('删除这个攻略？'))return;S.trips=S.trips.filter(t=>t.id!==id);save();render()}
@@ -167,12 +196,8 @@ async function analyze(){
     if(txt)parts.push({text:'攻略文字：\n'+txt});
     if(note)parts.push({text:'用户补充说明：'+note});
     S.step=1;render();keep();
-    const callAI=cfg=>fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.model)}:generateContent?key=${encodeURIComponent(S.key)}`,
-      {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:cfg})});
-    let r=await callAI({responseMimeType:'application/json',...(S.model.includes('gemini-4')?{thinkingConfig:{thinkingLevel:'low'}}:{temperature:.2})});
-    if(r.status===400&&S.model.includes('gemini-4'))r=await callAI({responseMimeType:'application/json'});
-    const j=await r.json();
-    if(!r.ok){const m=j.error?.message||r.status;throw new Error(r.status===400&&/key/i.test(m)?'API Key 无效，请检查设置':r.status===404?'模型不存在：'+S.model+'\n请在设置里切换另一个模型名':r.status===429?'免费额度达到每分钟上限，等 30 秒再试即可':'AI 请求失败：'+m)}
+    const{model:usedModel,j}=await callWithFallback(parts,true);
+    if(usedModel!==S.model){S.model=usedModel;localStorage.setItem('tl_model',usedModel)}
     const resParts=j.candidates?.[0]?.content?.parts||[];
     const raw=(resParts.filter(p=>!p.thought).map(p=>p.text||'').join('')||resParts.map(p=>p.text||'').join(''));
     let data;try{data=JSON.parse(raw.replace(/^```json|```$/g,'').trim())}catch(e){throw new Error('AI 返回的格式无法解析，请重试一次')}
