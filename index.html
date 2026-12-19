@@ -366,6 +366,7 @@ function normTrip(t){
 const S={
   trips:JSON.parse(localStorage.getItem('tl_trips')||'[]').map(normTrip),
   key:localStorage.getItem('tl_key')||'',
+  passcode:localStorage.getItem('tl_pass')||'',
   model:localStorage.getItem('tl_model')||'gemini-4-hydrogen',
   savedNick:localStorage.getItem('tl_nick')||'',
   view:'home',trip:null,tab:'route',day:-1,openIntro:{},
@@ -449,7 +450,6 @@ function homeHTML(){
   return `<div class="wrap">
   <h1>同路 <span>·</span> 攻略与同行伴侣</h1>
   <div class="sub">自由选景点 / 导小红书攻略 · 同伴共享位置与共同花费（私密信息严格隔离）</div>
-  ${!S.key?`<div class="warn">💡 内置<b>威尼斯 / 佛罗伦萨 / 罗马 / 那不勒斯</b>精选景点与同伴共享账本，免 Key 直接可用！若要 AI 识图导攻略，请在底部「⚙️ 设置」填入免费 Gemini Key。</div>`:''}
 
   <div class="grid2">
     <button class="entry pri" onclick="openExplore('new')">
@@ -487,16 +487,20 @@ function homeHTML(){
       <button class="x" onclick="event.stopPropagation();delTrip('${t.id}')">✕</button>
     </div>`}).join('')}
 
-  <details style="margin:20px 0 0"><summary>⚙️ 设置（API Key & 设备检测）</summary>
-    <label>Gemini API Key（仅存本机，绝不共享）</label><input id="k" type="password" value="${esc(S.key)}" placeholder="AIza…">
-    <div class="sub">在 <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> 免费申请。</div>
+  <a class="btn g" style="margin-top:16px" href="demo.html">🎭 体验「父母端 × 子女端」双屏互动概念原型 →</a>
+
+  <details style="margin:12px 0 0"><summary>⚙️ 设置（口令 / 自有 API Key / 设备检测）</summary>
+    <label>朋友体验口令（免填 API Key 直接使用云端 AI）</label>
+    <input id="pcode" value="${esc(S.passcode)}" placeholder="输入朋友给的体验口令">
+    <label>或使用你自己的 Gemini API Key（可选，仅存本机）</label><input id="k" type="password" value="${esc(S.key)}" placeholder="留空则默认走云端免 Key 通道">
+    <div class="sub">也可在 <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> 免费申请个人专属 Key。</div>
     <label>首选模型</label><input id="m" value="${esc(S.model)}">
     <div class="chips">
       <button type="button" class="sbtn" onclick="$('m').value='gemini-4-hydrogen'">gemini-4-hydrogen</button>
       <button type="button" class="sbtn" onclick="$('m').value='gemini-3.8-flash'">gemini-3.8-flash</button>
       <button type="button" class="sbtn" onclick="$('m').value='gemini-3.5-flash-lite'">gemini-3.5-flash-lite</button>
     </div>
-    <button class="btn" onclick="saveSettings(true)">💾 保存并测试 Key</button>
+    <button class="btn" onclick="saveSettings(true)">💾 保存并测试 AI 连接</button>
     <a class="btn g" href="check.html">📱 打开手机设备测试页</a>
   </details></div>`;
 }
@@ -693,8 +697,9 @@ async function stopAndClearLocation(){
 function copyInviteLink(){
   const t=S.trip;if(!t?.roomCode)return;
   const base=location.origin+location.pathname;
-  const link=`${base}?room=${t.roomCode}`;
-  const txt=`我在「同路」开了同行共享房间（看彼此位置 + 记共同花费算 AA）：\n点链接用 Safari/Chrome 打开直接加入：\n${link}\n（房间码：${t.roomCode}）`;
+  const passQ=S.passcode?`&pass=${encodeURIComponent(S.passcode)}`:'';
+  const link=`${base}?room=${t.roomCode}${passQ}`;
+  const txt=`我在「同路」开了同行共享房间（看彼此位置 + 记共同花费算 AA + AI 导攻略）：\n点链接用 Safari/Chrome 打开直接体验：\n${link}\n（房间码：${t.roomCode}）`;
   shareOrCopy('邀请加入同行共享',txt);
 }
 function leaveLocalRoom(){
@@ -707,17 +712,35 @@ function leaveLocalRoom(){
 
 /* ================= Gemini API with fallback ================= */
 const FALLBACK_MODELS=['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.5-flash-lite'];
+function ensureAIAccess(){
+  if(S.key)return true;
+  if(S.passcode)return true;
+  const p=prompt('请输入朋友分享的 AI 体验口令（输入一次即可免填 API Key 直接使用）：');
+  if(!p||!p.trim())return false;
+  S.passcode=p.trim();localStorage.setItem('tl_pass',S.passcode);
+  return true;
+}
+async function sendAIRequest(model,body){
+  if(S.key){
+    const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(S.key)}`;
+    return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  }
+  return fetch(`${SB_URL}/functions/v1/ai-proxy`,{
+    method:'POST',
+    headers:{'apikey':SB_KEY,'Content-Type':'application/json','x-tonglu-passcode':S.passcode},
+    body:JSON.stringify({model,body})
+  });
+}
 async function callModel(model,parts,jsonMode){
   const body={contents:[{role:'user',parts}]};
   if(jsonMode){
     const useThink=/gemini-4|gemini-3\.8/.test(model);
     body.generationConfig={responseMimeType:'application/json',...(useThink?{thinkingConfig:{thinkingLevel:'low'}}:{temperature:.2})};
   }
-  const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(S.key)}`;
-  let r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  let r=await sendAIRequest(model,body);
   if(r.status===400&&jsonMode){
     body.generationConfig={responseMimeType:'application/json'};
-    r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    r=await sendAIRequest(model,body);
   }
   const j=await r.json().catch(()=>({}));
   return{r,j};
@@ -734,19 +757,26 @@ async function callWithFallback(parts,jsonMode){
       return{model,j,raw};
     }
     const msg=j.error?.message||String(r.status);
+    if(r.status===401&&msg.includes('INVALID_PASSCODE')){
+      S.passcode='';localStorage.removeItem('tl_pass');
+      throw new Error('体验口令不正确，请重新点击并输入正确口令（或在首页设置填入自己的 Gemini Key）');
+    }
+    if(msg.includes('CLOUD_KEY_NOT_CONFIGURED')){
+      throw new Error('云端免 Key 通道尚未写入密钥，请先在首页「⚙️ 设置」填入 Gemini API Key');
+    }
     last={status:r.status,msg,model};
     const retryable=r.status===503||r.status===429||r.status===404||/high demand|overloaded|unavailable/i.test(msg);
     if(!retryable)break;
   }
-  throw new Error(last.status===400&&/key/i.test(last.msg)?'API Key 无效，请检查设置':last.status===429?'免费额度达到每分钟上限，等 30 秒再试即可':last.status===503||/high demand/i.test(last.msg)?'Google 免费模型目前都较繁忙，过 1–2 分钟再试一次（Key 本身没问题）':'AI 请求失败（'+last.model+'）：'+last.msg);
+  throw new Error(last.status===400&&/key/i.test(last.msg)?'API Key 无效，请检查设置':last.status===429?'免费额度达到每分钟上限，等 30 秒再试即可':last.status===503||/high demand/i.test(last.msg)?'Google 免费模型目前都较繁忙，过 1–2 分钟再试一次':'AI 请求失败（'+last.model+'）：'+last.msg);
 }
 async function saveSettings(test){
-  S.key=$('k').value.trim();S.model=$('m').value.trim()||'gemini-4-hydrogen';
-  localStorage.setItem('tl_key',S.key);localStorage.setItem('tl_model',S.model);
-  if(!test||!S.key){alert('已保存');render();return}
+  S.key=$('k').value.trim();S.passcode=($('pcode')?.value||'').trim();S.model=$('m').value.trim()||'gemini-4-hydrogen';
+  localStorage.setItem('tl_key',S.key);localStorage.setItem('tl_pass',S.passcode);localStorage.setItem('tl_model',S.model);
+  if(!test||(!S.key&&!S.passcode)){alert('已保存');render();return}
   try{
     const prev=S.model;const{model}=await callWithFallback([{text:'回复OK'}],false);
-    alert(model!==prev?`✅ API Key 正常！首选模型繁忙，已自动切换到 ${model}。`:`✅ 保存成功，API Key 连接正常（${model}）！`);
+    alert(model!==prev?`✅ AI 连接正常！首选模型繁忙，已自动切换到 ${model}。`:`✅ 保存成功，AI 连接正常（${model}）！`);
   }catch(e){alert('已保存，但测试连接未通过：\n'+(e.message||e))}
   render();
 }
@@ -851,7 +881,7 @@ function onTargetChange(val){
 async function fetchCitySpots(){
   const city=($('aiCity')?.value||'').trim();
   if(!city){S.error='请输入城市名称';render();return}
-  if(!S.key){S.error='请先回首页「⚙️ 设置」填入免费 Gemini API Key';render();return}
+  if(!ensureAIAccess())return;
   S.exCustomCity=city;S.busy=true;S.error='';render();
   try{
     const prompt=`请为去「${city}」旅游的游客列出 8 个最值得去的代表性景点或地道体验地。
@@ -908,8 +938,7 @@ function newHTML(){
   </div>
   ${S.busy?`<div class="card">${STEPS.map((s,i)=>`<div class="step ${i<S.step?'done':i===S.step?'cur':''}">${i<S.step?'✔':i===S.step?'⏳':'○'} ${s}</div>`).join('')}</div>`:''}
   ${S.error?`<div class="err">${esc(S.error)}</div>`:''}
-  <button class="btn" ${S.busy?'disabled':''} onclick="analyze()">${S.busy?'AI 正在识别并补充景点介绍…':'✨ AI 识别景点（下一步可勾选组合）'}</button>
-  ${!S.key?`<div class="warn">还没有填写 API Key，请先回首页底部「⚙️ 设置」。</div>`:''}</div>`;
+  <button class="btn" ${S.busy?'disabled':''} onclick="analyze()">${S.busy?'AI 正在识别并补充景点介绍…':'✨ AI 识别景点（下一步可勾选组合）'}</button></div>`;
 }
 async function pickImages(files){const keep={t:$('txt')?.value,n:$('note')?.value};S.images=[];for(const f of files){S.images.push({file:f,url:URL.createObjectURL(f)})}render();$('txt').value=keep.t||'';$('note').value=keep.n||''}
 function compress(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const max=2200;let{width:w,height:h}=img;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
@@ -929,9 +958,9 @@ const PROMPT=`你是旅行攻略解析与导览助手。用户提供了小红书
 "days":[{"label":"第1天 · 城市名","places":[{"name":"中文名","name_local":"当地名称","city":"城市","type":"景点|餐厅|咖啡|购物|交通|住宿|其他","desc":"一句话描述(25字内)","history":"历史与核心看点","ticket":"门票与预约参考","tips":"攻略建议与注意事项","duration":"建议停留时间","lat":0,"lng":0,"confidence":"high|medium|low"}]}]}`;
 
 async function analyze(){
-  if(!S.key){S.error='请先回首页「⚙️ 设置」里填写 Gemini API Key';render();return}
   const txt=$('txt').value.trim(),note=$('note').value.trim();
   if(!S.images.length&&!txt){S.error='请至少选一张截图或粘贴一段文字';render();return}
+  if(!ensureAIAccess())return;
   S.busy=true;S.error='';S.step=0;render();$('txt').value=txt;$('note').value=note;
   const keep=()=>{const t=$('txt'),n=$('note');if(t){t.value=txt;n.value=note}};
   try{
@@ -1000,7 +1029,7 @@ async function geocode(p,city){
   p.lat=null;p.lng=null;p.geo='none';
 }
 async function enrichTripIntros(singlePlaceId){
-  if(!S.key){alert('请先回首页「⚙️ 设置」填入免费 Gemini API Key');return}
+  if(!ensureAIAccess())return;
   const dList=activeDays(S.trip);
   const targets=dList.flatMap(d=>d.places).filter(p=>singlePlaceId?p.id===singlePlaceId:(!p.history||!p.ticket));
   if(!targets.length){alert('所有景点都已有游览介绍啦！');return}
@@ -1673,9 +1702,11 @@ function exportLog(){
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 (function boot(){
   const params=new URLSearchParams(location.search);
+  const pPass=(params.get('pass')||'').trim();
+  if(pPass){S.passcode=pPass;localStorage.setItem('tl_pass',pPass)}
   const rCode=(params.get('room')||'').trim().toUpperCase();
+  if(pPass||rCode)history.replaceState({},'',location.pathname);
   if(rCode){
-    history.replaceState({},'',location.pathname);
     const existing=S.trips.find(t=>t.roomCode===rCode);
     if(existing){openTrip(existing.id,'share');return}
     openJoinModal(rCode);return;
