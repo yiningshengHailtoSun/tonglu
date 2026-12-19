@@ -6,16 +6,16 @@
 <meta name="theme-color" content="#ea580c">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<title>同路 · 攻略与旅行伴侣</title>
+<title>同路 · 攻略与同行伴侣</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-:root{--pri:#ea580c;--pri-bg:#fff7ed;--pri-bd:#fed7aa;--bg:#f8f6f2;--card:#ffffff;--txt:#1c1917;--muted:#78716c;--bd:#e7e5e4;--ok:#059669;--ok-bg:#ecfdf5;--blue:#2563eb;--blue-bg:#eff6ff}
+:root{--pri:#ea580c;--pri-bg:#fff7ed;--pri-bd:#fed7aa;--bg:#f8f6f2;--card:#ffffff;--txt:#1c1917;--muted:#78716c;--bd:#e7e5e4;--ok:#059669;--ok-bg:#ecfdf5;--blue:#2563eb;--blue-bg:#eff6ff;--priv:#6d28d9;--priv-bg:#f5f3ff}
 body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.5}
 .wrap{max-width:600px;margin:0 auto;padding:18px 14px 80px}
 h1{font-size:23px;font-weight:800;letter-spacing:-.3px}h1 span{color:var(--pri)}
-h2{font-size:17px;font-weight:700}
+h2{font-size:16.5px;font-weight:700}
 .sub{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.5}
 .card{background:var(--card);border-radius:16px;padding:14px;margin-top:12px;border:1px solid rgba(0,0,0,.05);box-shadow:0 2px 8px rgba(0,0,0,.03)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
@@ -28,11 +28,13 @@ h2{font-size:17px;font-weight:700}
 .btn{display:block;width:100%;border:none;border-radius:14px;padding:13px 16px;font-size:16px;font-weight:700;background:var(--pri);color:#fff;cursor:pointer;margin-top:12px;text-align:center;text-decoration:none}
 .btn.g{background:#fff;color:var(--txt);border:1px solid var(--bd);font-weight:600}
 .btn.b{background:var(--blue);color:#fff}
+.btn.r{background:#fee2e2;color:#b91c1c}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .sbtn{border:1px solid var(--bd);background:#fff;border-radius:10px;padding:6px 10px;font-size:13px;cursor:pointer;color:var(--txt);text-decoration:none;display:inline-flex;align-items:center;gap:4px;font-weight:500}
 .sbtn.o{background:var(--pri);color:#fff;border-color:var(--pri)}
 .sbtn.on{background:var(--ok);color:#fff;border-color:var(--ok)}
 .sbtn.b{background:var(--blue-bg);color:var(--blue);border-color:#bfdbfe}
+.sbtn.r{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
 input,textarea,select{width:100%;border:1px solid #d6d3d1;border-radius:12px;padding:10px 12px;font-size:15px;font-family:inherit;margin-top:6px;background:#fff;color:var(--txt)}
 label{font-size:13px;font-weight:600;display:block;margin-top:10px;color:#44403c}
 .warn{background:#fef3c7;color:#92400e;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:12px;line-height:1.5}
@@ -44,17 +46,18 @@ label{font-size:13px;font-weight:600;display:block;margin-top:10px;color:#44403c
 .thumbs img{width:64px;height:92px;object-fit:cover;border-radius:8px;border:1px solid var(--bd)}
 .step{font-size:14px;padding:4px 0;color:#a8a29e}.step.done{color:var(--txt)}.step.cur{color:var(--pri);font-weight:600}
 
-/* top bar & nav tabs */
+/* top bar & 3-segment tabs */
 .top{position:sticky;top:0;z-index:500;background:rgba(248,246,242,.95);backdrop-filter:blur(8px);padding:10px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--bd)}
 .top b{flex:1;font-size:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .back{border:none;background:none;font-size:24px;color:var(--pri);cursor:pointer;padding:0 6px 0 0;line-height:1}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 14px;background:var(--bg);max-width:600px;margin:0 auto}
-.seg button{border:1px solid var(--bd);background:#fff;border-radius:12px;padding:9px;font-size:14px;font-weight:700;cursor:pointer;color:var(--muted)}
-.seg button.on{background:var(--txt);color:#fff;border-color:var(--txt)}
+.seg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:8px 14px;background:var(--bg);max-width:600px;margin:0 auto}
+.seg3 button{border:1px solid var(--bd);background:#fff;border-radius:12px;padding:8px 4px;font-size:13px;font-weight:700;cursor:pointer;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg3 button.on{background:var(--txt);color:#fff;border-color:var(--txt)}
 
 /* map & trip */
 .tmain{max-width:600px;margin:0 auto;padding-bottom:60px}
-#map{height:38vh;min-height:240px;width:100%;border-bottom:1px solid var(--bd)}
+#map,#smap{height:38vh;min-height:240px;width:100%;border-bottom:1px solid var(--bd)}
+#smap{border-radius:14px;border:1px solid var(--bd);margin-top:10px;height:34vh;min-height:220px}
 .days{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 4px}.days::-webkit-scrollbar{height:0}
 .day{flex:none;border:1px solid var(--bd);background:#fff;border-radius:20px;padding:6px 13px;font-size:13px;font-weight:600;cursor:pointer;color:#57534e}
 .day.on{background:var(--pri);color:#fff;border-color:var(--pri)}
@@ -66,18 +69,20 @@ label{font-size:13px;font-weight:600;display:block;margin-top:10px;color:#44403c
 .pname{font-weight:700;font-size:16px}
 .plocal{font-size:12px;color:var(--muted)}
 .tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:8px;background:#f5f5f4;color:#57534e;margin:2px 4px 0 0;font-weight:500}
-.tag.w{background:#fee2e2;color:#b91c1c}.tag.m{background:#dbeafe;color:#1e40af}.tag.ok{background:var(--ok-bg);color:var(--ok)}
+.tag.w{background:#fee2e2;color:#b91c1c}.tag.m{background:#dbeafe;color:#1e40af}.tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.pv{background:var(--priv-bg);color:var(--priv)}
 .pdesc{font-size:14px;margin-top:8px;color:#292524}
 .intro{margin-top:8px;background:#fafaf9;border:1px solid #f0efed;border-radius:12px;padding:10px 11px;font-size:13.5px;line-height:1.6}
 .intro-row{margin-top:6px}.intro-row:first-child{margin-top:0}
 .intro-lbl{font-weight:700;color:#44403c;margin-right:4px}
 .intro-ref{font-size:11px;color:var(--muted);margin-top:4px}
 .ptips{font-size:13px;margin-top:6px;background:var(--pri-bg);border-radius:10px;padding:7px 10px;color:#7c2d12}
-.pnote{font-size:13px;margin-top:6px;background:#eef2ff;color:#3730a3;border-radius:10px;padding:7px 10px}
+.pnote{font-size:13px;margin-top:6px;background:var(--priv-bg);color:var(--priv);border-radius:10px;padding:7px 10px}
 .pbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .near{margin:8px 14px 0;background:var(--ok-bg);color:#065f46;border-radius:12px;padding:10px 12px;font-size:13.5px}
 .fixing{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:600;background:#1c1917;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;white-space:nowrap}
 .mk{width:28px;height:28px;border-radius:50%;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.pmk{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:16px;background:#2563eb;color:#fff;font-weight:700;font-size:12px;border:2px solid #fff;box-shadow:0 2px 8px rgba(37,99,235,.45);white-space:nowrap}
+.pmk.live{background:#059669;box-shadow:0 2px 8px rgba(5,150,105,.5)}
 details{margin:10px 14px 0;background:#fff;border-radius:14px;padding:11px 13px;border:1px solid rgba(0,0,0,.05)}
 details summary{font-weight:700;cursor:pointer}
 details li{font-size:13.5px;margin:6px 0 0 18px;line-height:1.5}
@@ -91,7 +96,7 @@ details li{font-size:13.5px;margin:6px 0 0 18px;line-height:1.5}
 .dock{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border-top:1px solid var(--bd);padding:10px 14px calc(12px + env(safe-area-inset-bottom));z-index:600}
 .dock-in{max-width:600px;margin:0 auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
-/* expenses & AA */
+/* expenses & AA & sharing */
 .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .stat-box{background:#fafaf9;border-radius:12px;padding:10px 12px;border:1px solid var(--bd)}
 .stat-box .big{font-size:20px;font-weight:800;margin-top:2px}
@@ -99,6 +104,7 @@ details li{font-size:13.5px;margin:6px 0 0 18px;line-height:1.5}
 .chip{border:1px solid var(--bd);background:#fff;border-radius:18px;padding:5px 11px;font-size:13px;cursor:pointer;font-weight:500}
 .chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 .chip.bOn{background:var(--blue);color:#fff;border-color:var(--blue)}
+.chip.pOn{background:var(--priv);color:#fff;border-color:var(--priv)}
 .exp-row{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #f5f5f4}
 .exp-row:last-child{border-bottom:none}
 .exp-ic{width:38px;height:38px;border-radius:11px;background:#f5f5f4;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
@@ -109,12 +115,36 @@ details li{font-size:13.5px;margin:6px 0 0 18px;line-height:1.5}
 table.mtbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
 table.mtbl th,table.mtbl td{padding:6px 4px;text-align:right;border-bottom:1px solid #f5f5f4}
 table.mtbl th:first-child,table.mtbl td:first-child{text-align:left}
+.rcode{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:22px;font-weight:800;letter-spacing:2px;color:var(--pri);background:var(--pri-bg);padding:6px 12px;border-radius:10px;border:1px dashed var(--pri-bd)}
+.sw-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f5f5f4}
+.toggle{width:46px;height:26px;border-radius:14px;background:#d6d3d1;position:relative;cursor:pointer;border:none;flex:none;transition:.2s}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.toggle.on{background:var(--ok)}.toggle.on::after{left:23px}
+.priv-box{background:var(--priv-bg);color:#4c1d95;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin-top:8px}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-/* ================= curated Italy 4-city catalog ================= */
+/* ================= Cloud Sync Config (Frankfurt EU) ================= */
+const SB_URL='https://ccqwstkueknlsgbhuoug.supabase.co';
+const SB_KEY='sb_publishable_X8TW7fhvvSqKJ71cPWBYcQ_mEiPMn_J';
+async function sbRpc(fn,params){
+  const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{
+    method:'POST',
+    headers:{'apikey':SB_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify(params)
+  });
+  const j=await r.json().catch(()=>null);
+  if(!r.ok){
+    const msg=j?.message||String(r.status);
+    if(msg.includes('ROOM_NOT_FOUND'))throw new Error('未找到该房间码，请核对是否输入正确');
+    throw new Error('云端同步失败：'+msg);
+  }
+  return j;
+}
+
+/* ================= Curated Italy 4-City Catalog ================= */
 const CATALOG={
   '威尼斯':{city:'威尼斯',local:'Venezia',tips:['买 1 日/2 日水上巴士 Vaporetto 通票比单次（€9.5/75分钟）划算很多','12 月底可能遇到 acqua alta 涨潮积水，可备防水鞋套','12.25 圣诞节与 1.1 元旦部分博物馆闭馆或缩短时间，12.26 多数正常开放但建议查官网'],spots:[
     {name:'圣马可广场与圣马可大教堂',name_local:'Basilica di San Marco',type:'景点',lat:45.4345,lng:12.3397,duration:'1.5小时',
@@ -214,12 +244,12 @@ const CATALOG={
     {name:'特莱维喷泉（许愿池）',name_local:'Fontana di Trevi',type:'景点',lat:41.9009,lng:12.4833,duration:'30分钟',
       desc:'罗马最大的巴洛克喷泉，《罗马假日》经典场景',
       history:'1762 年竣工，位于古罗马贞女水道桥终点。中央海神驾驭飞马贝壳战车破浪而出，象征大海的狂暴与平静。背对喷泉右手拿硬币从左肩抛入池中：一枚重返罗马，两枚收获爱情。',
-      ticket:'免费（注：罗马市政近年对池边下层台阶实行限流排队管控，甚至讨论过微额预约制，按现场指引排队即可，很快）。',
+      ticket:'免费（池边下层台阶实行限流排队管控，按现场指引走即可）。',
       tips:'白天 10 点到晚上 10 点人山人海，早上 8 点前去几乎包场；严禁坐在池沿吃冰淇淋或戏水（会被警察罚款）。'},
     {name:'梵蒂冈博物馆与西斯廷礼拜堂',name_local:'Musei Vaticani & Cappella Sistina',type:'景点',lat:41.9065,lng:12.4536,duration:'3小时',
       desc:'历代教皇五百年艺术收藏，终点是米开朗基罗《创世纪》天顶画',
       history:'世界最顶级博物馆之一，必看《拉奥孔》、拉斐尔画室《雅典学院》、地图廊，以及压轴的西斯廷礼拜堂——米开朗基罗仰头四年绘出《创世纪》与祭坛壁画《最后的审判》。',
-      ticket:'官网 tickets.museivaticani.va 门票 €20 + €5 网订费（学生凭证有优惠）；周日闭馆（每月最后一个周日免费开放半天但队伍极长），12.25、12.26、1.1 闭馆！',
+      ticket:'官网 tickets.museivaticani.va 门票 €20 + €5 网订费（学生凭证有优惠）；周日闭馆，12.25、12.26、1.1 闭馆！',
       tips:'注意 12.26 圣斯德望日梵蒂冈博物馆闭馆，请排在罗马行程的非周日/非节假日！西斯廷礼拜堂内严禁拍照与大声交谈。'},
     {name:'圣彼得大教堂',name_local:'Basilica di San Pietro',type:'景点',lat:41.9022,lng:12.4539,duration:'1.5小时',
       desc:'世界最大天主教堂，米开朗基罗设计穹顶并藏有24岁杰作《圣殇》',
@@ -276,8 +306,8 @@ const CATALOG={
     {name:'蛋堡外海滨步道（远眺维苏威火山）',name_local:'Castel dell\'Ovo & Lungomare Caracciolo',type:'景点',lat:40.8284,lng:14.2477,duration:'1小时',
       desc:'那不勒斯湾最美海景散步线，海面尽头就是维苏威火山轮廓',
       history:'蛋堡建在伸入海中的小岛上，是那不勒斯最古老城堡——中世纪传说古罗马诗人维吉尔在城堡地基藏了一枚魔蛋，蛋若不破，城堡与那不勒斯便永存不倒。',
-      ticket:'海滨步道与小渔港 Borgo Marinari 全天免费（蛋堡内部若遇修缮暂停入内，外围海堤与港口照常可逛）。',
-      tips:'从平民表决广场一路走到蛋堡约 15 分钟，日落时分看维苏威火山染成粉紫色非常治愈，而且这片富人海滨区治安很好。'}
+      ticket:'海滨步道与小渔港 Borgo Marinari 全天免费。',
+      tips:'从平民表决广场一路走到蛋堡约 15 分钟，日落时分看维苏威火山染成粉紫色非常治愈，这片海滨区治安很好。'}
   ]}
 };
 
@@ -286,29 +316,68 @@ const CATS=[
 ];
 const catEmoji=k=>(CATS.find(c=>c.k===k)||CATS[5]).e;
 
-/* ================= state ================= */
+/* ================= Device Identity & State ================= */
 const COLORS=['#ea580c','#2563eb','#059669','#9333ea','#dc2626','#0284c7','#ca8a04'];
-const uid=()=>Math.random().toString(36).slice(2,9);
+const uid=()=>Math.random().toString(36).slice(2,10);
+function genRoomCode(){
+  const ch='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let s='';for(let i=0;i<8;i++)s+=ch[Math.floor(Math.random()*ch.length)];
+  return s;
+}
+function getDevToken(){
+  let tk=localStorage.getItem('tl_dev_token');
+  if(!tk||tk.length<12){tk=uid()+uid()+uid();localStorage.setItem('tl_dev_token',tk)}
+  return tk;
+}
+const DEV_TOKEN=getDevToken();
+
 function normTrip(t){
   t.members=Array.isArray(t.members)&&t.members.length?t.members:['我'];
+  t.myName=t.myName||t.members[0]||'我';
+  // expenses: shared expenses (or pre-existing expenses); privateExpenses: strictly local personal expenses
   t.expenses=Array.isArray(t.expenses)?t.expenses:[];
+  t.privateExpenses=Array.isArray(t.privateExpenses)?t.privateExpenses:[];
+  // Migrate any legacy solo 'self' expenses into privateExpenses if not explicitly shared, so opening room sharing never leaks old personal bills!
+  if(!t._privMigrated){
+    const stayShared=[],movePriv=[];
+    for(const e of t.expenses){
+      const cs=e.consumers||[e.payer];
+      if(e.splitMode==='private'||(e.splitMode==='self'&&cs.length<=1&&!t.roomCode))movePriv.push({...e,splitMode:'private',isPrivate:true});
+      else stayShared.push(e);
+    }
+    if(movePriv.length){t.expenses=stayShared;t.privateExpenses=[...movePriv,...t.privateExpenses]}
+    t._privMigrated=true;
+  }
   t.rate=Number(t.rate)>0?Number(t.rate):7.7;
   t.tips=Array.isArray(t.tips)?t.tips:[];
   t.days=Array.isArray(t.days)&&t.days.length?t.days:[{label:'第1天',places:[]}];
   t.days.forEach(d=>{d.places=(d.places||[]).map(p=>({id:p.id||uid(),visited:!!p.visited,note:p.note||'',history:p.history||'',ticket:p.ticket||'',tips:p.tips||'',desc:p.desc||'',duration:p.duration||'',type:p.type||'景点',...p}))});
+  t.roomCode=t.roomCode||null;
+  t.isOwner=t.isOwner!==undefined?!!t.isOwner:true;
+  t.shareRoute=!!t.shareRoute;
+  t.sharedDays=Array.isArray(t.sharedDays)?t.sharedDays:[];
+  t.sharedTips=Array.isArray(t.sharedTips)?t.sharedTips:[];
+  t.localPlaceState=t.localPlaceState||{}; // { [placeId]: { visited, note } } strictly local!
+  t.locations=Array.isArray(t.locations)?t.locations:[];
+  t.locTtl=Number(t.locTtl)>=0?Number(t.locTtl):120;
   return t;
 }
+
 const S={
   trips:JSON.parse(localStorage.getItem('tl_trips')||'[]').map(normTrip),
   key:localStorage.getItem('tl_key')||'',
   model:localStorage.getItem('tl_model')||'gemini-4-hydrogen',
+  savedNick:localStorage.getItem('tl_nick')||'',
   view:'home',trip:null,tab:'route',day:-1,openIntro:{},
   images:[],busy:false,step:0,error:'',me:null,watch:null,fixing:null,
+  // room live location sharing watch & poll
+  liveLocWatch:null,liveLocRoom:null,pollTimer:null,syncing:false,
+  joinModalCode:'',joinNick:'',
   // explore & preview selection
   exCity:'威尼斯',exCustomCity:'',exCustomSpots:[],exPicked:{},exDays:2,exTarget:'new',
-  preview:null, // {title,city,summary,tips,places,picked,target}
+  preview:null,
   // expense form draft
-  expForm:{title:'',amount:'',currency:'EUR',cat:'餐饮',payer:'我',splitMode:'all',consumers:['我'],showMembers:false}
+  expForm:{title:'',amount:'',currency:'EUR',cat:'餐饮',payer:'我',splitMode:'private',consumers:['我'],showMembers:false}
 };
 const save=()=>localStorage.setItem('tl_trips',JSON.stringify(S.trips));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -319,25 +388,68 @@ const fmtM=(n,cur='EUR')=>(cur==='CNY'?'¥':'€')+Number(n||0).toFixed(2);
 const toEur=(e,rate)=>e.currency==='CNY'?Number(e.amount)/rate:Number(e.amount);
 const gmaps=(dest,wps,origin)=>`https://www.google.com/maps/dir/?api=1${origin?`&origin=${origin.lat},${origin.lng}`:''}&destination=${dest.lat},${dest.lng}${wps&&wps.length?'&waypoints='+wps.map(p=>p.lat+','+p.lng).join('%7C'):''}&travelmode=walking`;
 function speak(txt){if(!window.speechSynthesis){alert('当前浏览器不支持语音朗读');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='zh-CN';u.rate=.98;speechSynthesis.speak(u)}
+function timeAgo(iso){
+  if(!iso)return'';
+  const sec=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/1000));
+  if(sec<30)return'刚刚';if(sec<3600)return Math.floor(sec/60)+'分钟前';
+  if(sec<86400)return Math.floor(sec/3600)+'小时前';return Math.floor(sec/86400)+'天前';
+}
 
-/* ================= routing ================= */
-function go(v){S.view=v;S.error='';render();window.scrollTo(0,0)}
+/* Effective days/tips shown in Route tab (respecting shareRoute privacy!) */
+function activeDays(t){
+  if(t.roomCode&&!t.isOwner&&t.shareRoute&&t.sharedDays.length){
+    // Overlay companion's strictly-local visited & note onto creator's shared places
+    return t.sharedDays.map(d=>({...d,places:(d.places||[]).map(p=>({...p,visited:!!t.localPlaceState[p.id]?.visited,note:t.localPlaceState[p.id]?.note||''}))}));
+  }
+  return t.days;
+}
+function activeTips(t){
+  if(t.roomCode&&!t.isOwner&&t.shareRoute&&t.sharedTips.length)return t.sharedTips;
+  return t.tips;
+}
+function sanitizeDaysForShare(days){
+  // Strip private note & personal visited status before uploading to cloud!
+  return (days||[]).map(d=>({
+    label:d.label,
+    places:(d.places||[]).map(p=>({
+      id:p.id,name:p.name,name_local:p.name_local||'',city:p.city||'',type:p.type||'景点',
+      desc:p.desc||'',history:p.history||'',ticket:p.ticket||'',tips:p.tips||'',
+      duration:p.duration||'',lat:p.lat,lng:p.lng,geo:p.geo||'map',confidence:p.confidence||'high'
+    }))
+  }));
+}
+
+/* ================= Routing & Polling ================= */
+function go(v){S.view=v;S.error='';updatePollTimer();render();window.scrollTo(0,0)}
+function updatePollTimer(){
+  if(S.pollTimer){clearInterval(S.pollTimer);S.pollTimer=null}
+  if(S.view==='trip'&&S.trip?.roomCode){
+    S.pollTimer=setInterval(()=>{if(!document.hidden&&S.trip?.roomCode&&!S.syncing)pullRoomQuiet()},5000);
+  }
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.view==='trip'&&S.trip?.roomCode)pullRoomQuiet()});
+
 function render(){
   if((S.view!=='trip'||S.tab!=='route')&&S.watch!==null){navigator.geolocation.clearWatch(S.watch);S.watch=null}
   const a=$('app');
   if(S.view==='home')a.innerHTML=homeHTML();
+  else if(S.view==='join')a.innerHTML=joinHTML();
   else if(S.view==='explore')a.innerHTML=exploreHTML();
   else if(S.view==='new')a.innerHTML=newHTML();
   else if(S.view==='preview')a.innerHTML=previewHTML();
-  else if(S.view==='trip'){a.innerHTML=tripHTML();if(S.tab==='route')initMap()}
+  else if(S.view==='trip'){
+    a.innerHTML=tripHTML();
+    if(S.tab==='route')initMap('map',true);
+    else if(S.tab==='share'&&S.trip.roomCode)initMap('smap',S.trip.shareRoute||S.trip.isOwner);
+  }
 }
 
-/* ================= home ================= */
+/* ================= Home & Join Room ================= */
 function homeHTML(){
   return `<div class="wrap">
-  <h1>同路 <span>·</span> 攻略与旅行账本</h1>
-  <div class="sub">先逛景点介绍自由组合，或导入小红书攻略；路上顺手记账算 AA</div>
-  ${!S.key?`<div class="warn">💡 提示：内置了<b>威尼斯 / 佛罗伦萨 / 罗马 / 那不勒斯</b>四大城市精选景点与介绍，免 Key 直接可用！若要 AI 识图导入小红书攻略，请在下方「⚙️ 设置」填入免费 Gemini Key。</div>`:''}
+  <h1>同路 <span>·</span> 攻略与同行伴侣</h1>
+  <div class="sub">自由选景点 / 导小红书攻略 · 同伴共享位置与共同花费（私密信息严格隔离）</div>
+  ${!S.key?`<div class="warn">💡 内置<b>威尼斯 / 佛罗伦萨 / 罗马 / 那不勒斯</b>精选景点与同伴共享账本，免 Key 直接可用！若要 AI 识图导攻略，请在底部「⚙️ 设置」填入免费 Gemini Key。</div>`:''}
 
   <div class="grid2">
     <button class="entry pri" onclick="openExplore('new')">
@@ -349,34 +461,248 @@ function homeHTML(){
       <div class="sub">上传截图或文字，AI 提取景点并补全介绍</div>
     </button>
   </div>
-  <button class="btn g" style="margin-top:10px" onclick="createLedgerOnly()">💶 新建独立旅行账本（支持单人 / 多人 AA）</button>
+  <div class="grid2" style="margin-top:10px">
+    <button class="btn b" style="margin-top:0;font-size:14.5px;padding:12px 10px" onclick="openJoinModal('')">🤝 输入房间码加入同伴</button>
+    <button class="btn g" style="margin-top:0;font-size:14.5px;padding:12px 10px" onclick="createLedgerOnly()">💶 新建旅行账本</button>
+  </div>
 
-  ${S.trips.length?`<div style="margin-top:20px;font-weight:800;font-size:16px">我的行程与账本（${S.trips.length}）</div>`:`<div class="card" style="text-align:center;color:var(--muted);margin-top:16px">还没有行程，点上方「🏛 选景点组路线」秒建你的意大利四城行程吧！</div>`}
+  ${S.trips.length?`<div style="margin-top:20px;font-weight:800;font-size:16px">我的行程与共享房间（${S.trips.length}）</div>`:`<div class="card" style="text-align:center;color:var(--muted);margin-top:16px">还没有行程，点上方「🏛 选景点组路线」或「🤝 加入同伴」开始吧！</div>`}
   ${S.trips.map(t=>{
-    const pCnt=t.days.reduce((n,d)=>n+d.places.length,0);
-    const totalEur=t.expenses.reduce((s,e)=>s+toEur(e,t.rate),0);
-    return `<div class="card trip" onclick="openTrip('${t.id}','${pCnt===0&&t.expenses.length?'exp':'route'}')">
-      <div class="ic">${pCnt===0?'💶':'🗺'}</div>
+    const dList=activeDays(t);
+    const pCnt=dList.reduce((n,d)=>n+d.places.length,0);
+    const sharedEur=t.expenses.reduce((s,e)=>s+toEur(e,t.rate),0);
+    const privEur=t.privateExpenses.reduce((s,e)=>s+toEur(e,t.rate),0);
+    return `<div class="card trip" onclick="openTrip('${t.id}','${t.roomCode&&pCnt===0?'share':pCnt===0&&t.expenses.length?'exp':'route'}')">
+      <div class="ic">${t.roomCode?'🤝':pCnt===0?'💶':'🗺'}</div>
       <div style="flex:1;min-width:0">
         <b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title)}</b>
-        <div class="sub">${t.city?esc(t.city)+' · ':''}${pCnt?pCnt+' 个地点 · ':''}${t.expenses.length?`已记 ${t.expenses.length} 笔 (${fmtM(totalEur)})`:'暂无花费'}${t.members.length>1?` · 👥${t.members.length}人AA`:''}</div>
+        <div class="sub">
+          ${t.roomCode?`<span class="tag m" style="margin-right:4px">共享房间 ${esc(t.roomCode)}</span>`:''}
+          ${t.city?esc(t.city)+' · ':''}${pCnt?pCnt+' 个地点 · ':''}
+          ${t.expenses.length?`共同 ${fmtM(sharedEur)}`:''}
+          ${privEur>0?` · 🔒私密 ${fmtM(privEur)}`:''}
+          ${!t.expenses.length&&!privEur?'暂无花费':''}
+        </div>
       </div>
       <button class="x" onclick="event.stopPropagation();delTrip('${t.id}')">✕</button>
     </div>`}).join('')}
 
   <details style="margin:20px 0 0"><summary>⚙️ 设置（API Key & 设备检测）</summary>
-    <label>Gemini API Key</label><input id="k" type="password" value="${esc(S.key)}" placeholder="AIza…">
-    <div class="sub">在 <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> 免费申请，仅保存在本机浏览器。</div>
+    <label>Gemini API Key（仅存本机，绝不共享）</label><input id="k" type="password" value="${esc(S.key)}" placeholder="AIza…">
+    <div class="sub">在 <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> 免费申请。</div>
     <label>首选模型</label><input id="m" value="${esc(S.model)}">
     <div class="chips">
       <button type="button" class="sbtn" onclick="$('m').value='gemini-4-hydrogen'">gemini-4-hydrogen</button>
       <button type="button" class="sbtn" onclick="$('m').value='gemini-3.8-flash'">gemini-3.8-flash</button>
       <button type="button" class="sbtn" onclick="$('m').value='gemini-3.5-flash-lite'">gemini-3.5-flash-lite</button>
     </div>
-    <div class="sub">遇到模型繁忙会自动切换备用模型。</div>
     <button class="btn" onclick="saveSettings(true)">💾 保存并测试 Key</button>
     <a class="btn g" href="check.html">📱 打开手机设备测试页</a>
   </details></div>`;
+}
+
+function openJoinModal(prefillCode=''){
+  S.joinModalCode=(prefillCode||'').toUpperCase();
+  S.joinNick=S.savedNick||'';
+  go('join');
+}
+function joinHTML(){
+  return `<div class="top"><button class="back" onclick="go('home')">‹</button><b>🤝 加入同伴的共享房间</b></div>
+  <div class="wrap" style="padding-top:10px">
+    <div class="card">
+      <label style="margin-top:0">① 房间码（同伴发给你的 8 位字母数字）</label>
+      <input id="jCode" value="${esc(S.joinModalCode)}" placeholder="例如：RM7K92XP" style="font-family:monospace;font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px">
+      <label>② 你的昵称（大家在地图和 AA 账单上看到的名字）</label>
+      <input id="jNick" value="${esc(S.joinNick)}" placeholder="例如：小王 / 妈妈" onkeydown="if(event.key==='Enter')doJoinRoom()">
+      <div class="priv-box">
+        🔒 <b>隐私保护说明</b>：加入后默认<b>不会</b>暴露你的位置（需你自己点开启才共享）；你记录的「私密个人花费」和「景点个人备注」仅留在你自己手机上，同伴看不到。
+      </div>
+      ${S.error?`<div class="err">${esc(S.error)}</div>`:''}
+      <button class="btn b" ${S.busy?'disabled':''} onclick="doJoinRoom()">${S.busy?'正在连接房间…':'🤝 加入共享房间'}</button>
+    </div>
+  </div>`;
+}
+async function doJoinRoom(){
+  const code=($('jCode')?.value||'').trim().toUpperCase();
+  const nick=($('jNick')?.value||'').trim();
+  S.joinModalCode=code;S.joinNick=nick;
+  if(code.length<6){S.error='请输入正确的房间码';render();return}
+  if(!nick||nick==='我'){S.error='请填一个具体昵称（不要填“我”，否则同伴分不清是谁哦）';render();return}
+  // Check if already joined locally
+  const existing=S.trips.find(t=>t.roomCode===code);
+  S.busy=true;S.error='';render();
+  try{
+    // First peek room members to warn on duplicate name
+    const peek=await sbRpc('tl_join_or_get_room',{p_code:code,p_member_name:'',p_member_token:DEV_TOKEN});
+    if(!existing&&(peek.members||[]).includes(nick)&&!peek.is_owner){
+      if(!confirm(`房间里已经有「${nick}」了。\n如果你是本人换浏览器重新进入请点「确定」；如果是另一位同伴，请点「取消」换个昵称。`)){
+        S.busy=false;render();return;
+      }
+    }
+    const snap=await sbRpc('tl_join_or_get_room',{p_code:code,p_member_name:nick,p_member_token:DEV_TOKEN});
+    localStorage.setItem('tl_nick',nick);S.savedNick=nick;
+    let trip=existing;
+    if(!trip){
+      trip=normTrip({
+        id:uid(),created:Date.now(),title:snap.title||'同行共享',city:snap.city||'',
+        summary:'同伴共享行程与账本',rate:Number(snap.rate)||7.7,
+        members:snap.members||[nick],myName:nick,roomCode:snap.code,isOwner:!!snap.is_owner,
+        shareRoute:!!snap.share_route,sharedDays:snap.shared_days||[],sharedTips:snap.shared_tips||[],
+        days:[{label:'我的个人收藏景点',places:[]}],expenses:snap.expenses||[],privateExpenses:[],locations:snap.locations||[]
+      });
+      S.trips.unshift(trip);
+    }else{
+      trip.myName=nick;applyRoomSnapshot(trip,snap);
+    }
+    save();S.busy=false;
+    openTrip(trip.id,'share');
+  }catch(e){S.busy=false;S.error=e.message||String(e);render()}
+}
+
+/* ================= Cloud Room Sync Operations ================= */
+function applyRoomSnapshot(t,snap){
+  if(!snap)return;
+  t.roomCode=snap.code;
+  t.isOwner=!!snap.is_owner;
+  if(!t.isOwner)t.title=snap.title||t.title;
+  if(snap.city&&!t.city)t.city=snap.city;
+  t.rate=Number(snap.rate)>0?Number(snap.rate):t.rate;
+  t.members=Array.isArray(snap.members)&&snap.members.length?snap.members:t.members;
+  t.shareRoute=!!snap.share_route;
+  t.sharedDays=Array.isArray(snap.shared_days)?snap.shared_days:[];
+  t.sharedTips=Array.isArray(snap.shared_tips)?snap.shared_tips:[];
+  t.locations=Array.isArray(snap.locations)?snap.locations:[];
+  t.expenses=Array.isArray(snap.expenses)?snap.expenses:[];
+}
+
+async function createRoomForTrip(){
+  const t=S.trip;
+  let nick=($('cNick')?.value||'').trim()||t.myName||S.savedNick;
+  if(!nick||nick==='我'){alert('请先填一个你的昵称（例如：小盛），方便同伴在地图和 AA 账单上认出你！');$('cNick')?.focus();return}
+  const shareRoute=!!$('cShareRoute')?.checked;
+  S.busy=true;render();
+  try{
+    // Rename '我' to actual nick across local members & expenses
+    const oldMe=t.members[0];
+    if(oldMe==='我'){
+      t.members[0]=nick;
+      t.expenses.forEach(e=>{if(e.payer==='我')e.payer=nick;if(e.consumers)e.consumers=e.consumers.map(c=>c==='我'?nick:c)});
+      t.privateExpenses.forEach(e=>{if(e.payer==='我')e.payer=nick;if(e.consumers)e.consumers=e.consumers.map(c=>c==='我'?nick:c)});
+    }else if(!t.members.includes(nick)){
+      t.members.unshift(nick);
+    }
+    t.myName=nick;localStorage.setItem('tl_nick',nick);S.savedNick=nick;
+    const code=genRoomCode();
+    const snap=await sbRpc('tl_create_room',{
+      p_code:code,p_owner_token:DEV_TOKEN,p_title:t.title,p_city:t.city||'',p_rate:t.rate||7.7,
+      p_members:t.members,p_share_route:shareRoute,
+      p_shared_days:shareRoute?sanitizeDaysForShare(t.days):[],
+      p_shared_tips:shareRoute?(t.tips||[]):[],
+      p_initial_expenses:t.expenses // Note: t.privateExpenses is NEVER passed!
+    });
+    applyRoomSnapshot(t,snap);
+    save();S.busy=false;resetExpForm();updatePollTimer();render();
+  }catch(e){S.busy=false;alert(e.message||e);render()}
+}
+
+async function pullRoomQuiet(manual=false){
+  const t=S.trip;if(!t?.roomCode)return;
+  S.syncing=true;if(manual)render();
+  try{
+    const snap=await sbRpc('tl_join_or_get_room',{p_code:t.roomCode,p_member_name:'',p_member_token:DEV_TOKEN});
+    const prevHash=JSON.stringify([t.locations,t.expenses,t.members,t.shareRoute,t.sharedDays.length]);
+    applyRoomSnapshot(t,snap);
+    save();
+    const nextHash=JSON.stringify([t.locations,t.expenses,t.members,t.shareRoute,t.sharedDays.length]);
+    S.syncing=false;
+    // Avoid re-rendering while user is actively typing in an input unless data changed or manual refresh
+    const activeTag=document.activeElement?.tagName;
+    const typing=activeTag==='INPUT'||activeTag==='TEXTAREA';
+    if(manual||(!typing&&prevHash!==nextHash))render();
+  }catch(e){S.syncing=false;if(manual){alert(e.message||e);render()}}
+}
+
+async function pushRoomSettings(newShareRoute){
+  const t=S.trip;if(!t?.roomCode)return;
+  const sr=newShareRoute!==undefined?!!newShareRoute:!!t.shareRoute;
+  try{
+    const snap=await sbRpc('tl_update_room',{
+      p_code:t.roomCode,p_token:DEV_TOKEN,p_title:t.title,p_city:t.city||'',p_rate:t.rate||7.7,
+      p_members:t.members,p_share_route:sr,
+      p_shared_days:sr?sanitizeDaysForShare(t.days):[],
+      p_shared_tips:sr?(t.tips||[]):[]
+    });
+    applyRoomSnapshot(t,snap);save();render();
+  }catch(e){alert(e.message||e)}
+}
+
+/* Location Sharing: Mode 1 (Once Check-in) & Mode 2 (Continuous Live with TTL) */
+function sendLocationOnce(){
+  const t=S.trip;if(!t?.roomCode)return;
+  if(!navigator.geolocation){alert('当前浏览器不支持定位');return}
+  S.busy=true;render();
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    try{
+      S.me={lat:pos.coords.latitude,lng:pos.coords.longitude};
+      const snap=await sbRpc('tl_put_location',{
+        p_code:t.roomCode,p_member_name:t.myName,p_member_token:DEV_TOKEN,
+        p_lat:pos.coords.latitude,p_lng:pos.coords.longitude,p_accuracy:Math.round(pos.coords.accuracy||0),
+        p_mode:'once',p_ttl_minutes:t.locTtl||120
+      });
+      applyRoomSnapshot(t,snap);save();S.busy=false;render();
+    }catch(e){S.busy=false;alert(e.message||e);render()}
+  },e=>{S.busy=false;alert('获取位置失败：'+e.message);render()},{enableHighAccuracy:true,timeout:15000});
+}
+
+function toggleLiveLocation(){
+  const t=S.trip;if(!t?.roomCode)return;
+  if(S.liveLocWatch!==null&&S.liveLocRoom===t.roomCode){
+    stopAndClearLocation();return;
+  }
+  if(!navigator.geolocation){alert('当前浏览器不支持定位');return}
+  if(S.liveLocWatch!==null)navigator.geolocation.clearWatch(S.liveLocWatch);
+  S.liveLocRoom=t.roomCode;
+  let lastPush=0;
+  S.liveLocWatch=navigator.geolocation.watchPosition(async pos=>{
+    S.me={lat:pos.coords.latitude,lng:pos.coords.longitude};
+    const now=Date.now();
+    if(now-lastPush<6000)return; // throttle cloud writes to at most every 6s
+    lastPush=now;
+    try{
+      const snap=await sbRpc('tl_put_location',{
+        p_code:t.roomCode,p_member_name:t.myName,p_member_token:DEV_TOKEN,
+        p_lat:pos.coords.latitude,p_lng:pos.coords.longitude,p_accuracy:Math.round(pos.coords.accuracy||0),
+        p_mode:'live',p_ttl_minutes:t.locTtl||120
+      });
+      if(S.trip?.roomCode===t.roomCode){applyRoomSnapshot(S.trip,snap);save();if(S.tab==='share')render()}
+    }catch(e){}
+  },e=>{alert('持续定位中断：'+e.message);if(S.liveLocWatch!==null){navigator.geolocation.clearWatch(S.liveLocWatch);S.liveLocWatch=null;S.liveLocRoom=null;render()}},{enableHighAccuracy:true,maximumAge:5000});
+  render();
+}
+
+async function stopAndClearLocation(){
+  const t=S.trip;
+  if(S.liveLocWatch!==null){navigator.geolocation.clearWatch(S.liveLocWatch);S.liveLocWatch=null;S.liveLocRoom=null}
+  if(!t?.roomCode){render();return}
+  try{
+    const snap=await sbRpc('tl_clear_location',{p_code:t.roomCode,p_member_name:t.myName,p_member_token:DEV_TOKEN});
+    applyRoomSnapshot(t,snap);save();render();
+  }catch(e){alert(e.message||e);render()}
+}
+
+function copyInviteLink(){
+  const t=S.trip;if(!t?.roomCode)return;
+  const base=location.origin+location.pathname;
+  const link=`${base}?room=${t.roomCode}`;
+  const txt=`我在「同路」开了同行共享房间（看彼此位置 + 记共同花费算 AA）：\n点链接用 Safari/Chrome 打开直接加入：\n${link}\n（房间码：${t.roomCode}）`;
+  shareOrCopy('邀请加入同行共享',txt);
+}
+function leaveLocalRoom(){
+  const t=S.trip;if(!t?.roomCode)return;
+  if(!confirm('在本机断开与该共享房间的连接？（会先清除你在云端的位置；本机私密花费和行程会保留）'))return;
+  stopAndClearLocation().finally(()=>{
+    t.roomCode=null;t.locations=[];t.isOwner=true;save();updatePollTimer();render();
+  });
 }
 
 /* ================= Gemini API with fallback ================= */
@@ -424,16 +750,21 @@ async function saveSettings(test){
   }catch(e){alert('已保存，但测试连接未通过：\n'+(e.message||e))}
   render();
 }
-function delTrip(id){if(!confirm('删除这个行程及里面的账单记录？'))return;S.trips=S.trips.filter(t=>t.id!==id);save();render()}
-function openTrip(id,tab='route'){S.trip=normTrip(S.trips.find(t=>t.id===id));S.tab=tab;S.day=-1;S.fixing=null;resetExpForm();go('trip')}
+function delTrip(id){if(!confirm('从本机删除这个行程及账本记录？'))return;S.trips=S.trips.filter(t=>t.id!==id);save();render()}
+function openTrip(id,tab='route'){
+  S.trip=normTrip(S.trips.find(t=>t.id===id));S.tab=tab;S.day=-1;S.fixing=null;
+  resetExpForm();go('trip');
+  if(S.trip.roomCode)pullRoomQuiet();
+}
 function createLedgerOnly(){
-  const name=prompt('给账本起个名字（例如：意大利四城总账本）','意大利旅行账本');
+  const name=prompt('给账本/同行房间起个名字（例如：意大利四城同行）','意大利旅行账本');
   if(!name)return;
-  const t=normTrip({id:uid(),created:Date.now(),title:name.trim(),city:'',summary:'独立旅行花费与 AA 账本',tips:[],days:[{label:'第1天',places:[]}],members:['我'],expenses:[],rate:7.7});
+  const nick=S.savedNick||'我';
+  const t=normTrip({id:uid(),created:Date.now(),title:name.trim(),city:'',summary:'旅行花费与同行共享',tips:[],days:[{label:'第1天',places:[]}],members:[nick],myName:nick,expenses:[],privateExpenses:[],rate:7.7});
   S.trips.unshift(t);save();openTrip(t.id,'exp');
 }
 
-/* ================= Feature 2A: Explore Attractions & Pick ================= */
+/* ================= Explore Attractions & Pick ================= */
 function openExplore(targetTripId='new'){
   S.exTarget=targetTripId||'new';
   if(targetTripId!=='new'){
@@ -441,7 +772,7 @@ function openExplore(targetTripId='new'){
     if(t&&CATALOG[t.city])S.exCity=t.city;
   }
   S.exPicked={};
-  curExploreSpots().forEach((_,i)=>S.exPicked[i]=true); // 默认全选方便微调
+  curExploreSpots().forEach((_,i)=>S.exPicked[i]=true);
   go('explore');
 }
 function curExploreSpots(){return S.exCity==='AI'?S.exCustomSpots:(CATALOG[S.exCity]?.spots||[])}
@@ -460,7 +791,6 @@ function exploreHTML(){
     <div class="days" style="padding:0 0 8px">
       ${cities.map(c=>`<span class="day ${S.exCity===c?'on':''}" onclick="switchExCity('${c}')">${c==='AI'?'🔍 其他城市 (AI)':c}</span>`).join('')}
     </div>
-
     ${S.exCity==='AI'?`<div class="card" style="margin-top:4px">
       <label style="margin-top:0">输入你想去的城市，AI 生成必去景点与历史/门票介绍</label>
       <div style="display:flex;gap:8px;margin-top:6px">
@@ -469,27 +799,23 @@ function exploreHTML(){
       </div>
       ${S.error?`<div class="err">${esc(S.error)}</div>`:''}
     </div>`:''}
-
     ${spots.length?`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
-      <span class="sub">点卡片勾选想去的景点（门票/开放时间仅供参考）</span>
+      <span class="sub">点卡片勾选想去的景点（门票仅供参考）</span>
       <div style="display:flex;gap:6px">
         <button class="sbtn" onclick="curExploreSpots().forEach((_,i)=>S.exPicked[i]=true);render()">全选</button>
         <button class="sbtn" onclick="S.exPicked={};render()">清空</button>
       </div>
     </div>`:''}
-
     ${spots.map((p,i)=>spotCardHTML(p,i,!!S.exPicked[i],`S.exPicked[${i}]=!S.exPicked[${i}];render()`)).join('')}
-
     ${cityTips.length?`<details open style="margin:14px 0 0"><summary>📌 ${esc(S.exCity)}出行注意事项</summary><ul>${cityTips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}
   </div>
-
   <div class="dock"><div class="dock-in">
     <div style="font-size:14px;font-weight:700;margin-right:auto">已选 <span style="color:var(--pri)">${pickedIdx.length}</span> 个</div>
     <select id="exTargetSel" style="width:auto;margin:0;padding:8px 10px;font-size:13px" onchange="onTargetChange(this.value)">
       <option value="new1" ${S.exTarget==='new'&&S.exDays===1?'selected':''}>新建 · 排 1 天</option>
       <option value="new2" ${S.exTarget==='new'&&S.exDays===2?'selected':''}>新建 · 排 2 天</option>
       <option value="new3" ${S.exTarget==='new'&&S.exDays===3?'selected':''}>新建 · 排 3 天</option>
-      ${S.trips.map(t=>`<option value="trip:${t.id}" ${S.exTarget===t.id?'selected':''}>➕ 加入：${esc(t.title.slice(0,12))}</option>`).join('')}
+      ${S.trips.filter(t=>t.isOwner||!t.shareRoute).map(t=>`<option value="trip:${t.id}" ${S.exTarget===t.id?'selected':''}>➕ 加入：${esc(t.title.slice(0,12))}</option>`).join('')}
     </select>
     <button class="sbtn o" style="padding:9px 14px;font-size:14px;font-weight:700" ${!pickedIdx.length?'disabled':''} onclick="confirmExplorePick()">🗺 生成路线</button>
   </div></div>`;
@@ -529,8 +855,7 @@ async function fetchCitySpots(){
   S.exCustomCity=city;S.busy=true;S.error='';render();
   try{
     const prompt=`请为去「${city}」旅游的游客列出 8 个最值得去的代表性景点或地道体验地。
-要求：只输出 JSON，格式：
-{"city":"${city}","spots":[{"name":"中文名","name_local":"当地官方名称(用于地图定位)","type":"景点|餐厅|购物","duration":"建议游览时长","desc":"一句话亮点(25字内)","history":"历史背景与核心看点介绍(70-120字)","ticket":"参考门票价格与预约建议(不确定注明以官方为准)","tips":"实用避坑或着装/防盗/最佳时间注意事项(40-80字)","lat":0,"lng":0}]}`;
+只输出 JSON：{"city":"${city}","spots":[{"name":"中文名","name_local":"当地官方名称","type":"景点|餐厅|购物","duration":"建议游览时长","desc":"一句话亮点(25字内)","history":"历史背景与核心看点介绍(70-120字)","ticket":"参考门票价格与预约建议","tips":"实用避坑或注意事项(40-80字)","lat":0,"lng":0}]}`;
     const{raw}=await callWithFallback([{text:prompt}],true);
     const data=JSON.parse(raw.replace(/^```json|```$/g,'').trim());
     const spots=data.spots||[];
@@ -538,19 +863,12 @@ async function fetchCitySpots(){
     S.exCustomSpots=spots;S.exPicked={};spots.forEach((_,i)=>S.exPicked[i]=true);S.busy=false;render();
   }catch(e){S.busy=false;S.error=e.message||String(e);render()}
 }
-
-/* Order places geographically & split into N days */
 function orderPlacesGeo(places){
   const has=places.filter(p=>p.lat!=null),no=places.filter(p=>p.lat==null);
   if(has.length<2)return[...has,...no];
-  // start from northernmost point for natural top-down walk
   const rest=[...has].sort((a,b)=>b.lat-a.lat);
   const out=[rest.shift()];
-  while(rest.length){
-    const cur=out[out.length-1];
-    rest.sort((a,b)=>dist(cur,a)-dist(cur,b));
-    out.push(rest.shift());
-  }
+  while(rest.length){const cur=out[out.length-1];rest.sort((a,b)=>dist(cur,a)-dist(cur,b));out.push(rest.shift())}
   return[...out,...no];
 }
 function confirmExplorePick(){
@@ -565,26 +883,19 @@ function confirmExplorePick(){
     if(t){
       t.days[t.days.length-1].places.push(...ordered);
       if(!t.city)t.city=city;
-      save();openTrip(t.id,'route');return;
+      save();S.trip=t;if(t.roomCode&&t.isOwner&&t.shareRoute)pushRoomSettings();
+      openTrip(t.id,'route');return;
     }
   }
   const nDays=Math.min(S.exDays||2,ordered.length);
-  const perDay=Math.ceil(ordered.length/nDays);
-  const days=[];
-  for(let i=0;i<nDays;i++){
-    const slice=ordered.slice(i*perDay,(i+1)*perDay);
-    if(slice.length)days.push({label:`第${i+1}天 · ${city}`,places:slice});
-  }
-  const catInfo=CATALOG[S.exCity];
-  const trip=normTrip({
-    id:uid(),created:Date.now(),title:`${city}精选${days.length}日游`,city,
-    summary:`自选 ${ordered.length} 个景点自动顺路串联`,
-    tips:catInfo?.tips?[...catInfo.tips]:[],days,source:{mode:'explore'}
-  });
+  const perDay=Math.ceil(ordered.length/nDays),days=[];
+  for(let i=0;i<nDays;i++){const slice=ordered.slice(i*perDay,(i+1)*perDay);if(slice.length)days.push({label:`第${i+1}天 · ${city}`,places:slice})}
+  const catInfo=CATALOG[S.exCity],nick=S.savedNick||'我';
+  const trip=normTrip({id:uid(),created:Date.now(),title:`${city}精选${days.length}日游`,city,summary:`自选 ${ordered.length} 个景点自动顺路串联`,tips:catInfo?.tips?[...catInfo.tips]:[],days,members:[nick],myName:nick,source:{mode:'explore'}});
   S.trips.unshift(trip);save();openTrip(trip.id,'route');
 }
 
-/* ================= Feature 2B: Import Xiaohongshu Guide -> Preview & Pick ================= */
+/* ================= Import Xiaohongshu Guide -> Preview & Pick ================= */
 const STEPS=['压缩攻略图片','AI 阅读攻略并补充历史/门票介绍','在地图上定位每个地点','展示景点清单供你确认'];
 function newHTML(){
   return `<div class="top"><button class="back" onclick="go('home')">‹</button><b>📕 导入小红书攻略</b></div>
@@ -609,13 +920,13 @@ const PROMPT=`你是旅行攻略解析与导览助手。用户提供了小红书
 规则：
 1. 只提取攻略里真实出现的地点，不要无中生有添加地点。
 2. name_local 填当地语言或官方英文名（用于地图搜索定位），尽量准确。
-3. history：结合可靠常识补充该地点的历史背景、建筑文化故事或核心看点（60-110字；若是餐厅/小店则写招牌特色与来历）。
-4. ticket：补充门票参考价、是否需要提前预约、常见闭馆日（如周一闭馆等，40字内；免费写“免费开放”）。
-5. tips：优先保留原攻略里的推荐菜/机位/避坑建议，并补充实用游览注意事项（如着装要求、防盗、排队时间等，60字内）。
+3. history：补充该地点的历史背景、建筑文化故事或核心看点（60-110字；若是餐厅/小店则写招牌特色与来历）。
+4. ticket：补充门票参考价、是否需预约、常见闭馆日（40字内；免费写“免费开放”）。
+5. tips：保留原攻略推荐菜/机位/避坑建议，并补充实用注意事项（60字内）。
 6. lat/lng 给出坐标最佳估计，不确定填 null。
 只输出 JSON：
-{"title":"攻略标题（中文简短）","city":"主要城市","summary":"一句话概括","general_tips":["通用注意事项"],
-"days":[{"label":"第1天 · 城市名","places":[{"name":"中文名","name_local":"当地名称","city":"城市","type":"景点|餐厅|咖啡|购物|交通|住宿|其他","desc":"攻略里的一句话描述(25字内)","history":"历史与核心看点","ticket":"门票与预约参考","tips":"攻略建议与注意事项","duration":"建议停留时间","lat":0,"lng":0,"confidence":"high|medium|low"}]}]}`;
+{"title":"攻略标题","city":"主要城市","summary":"一句话概括","general_tips":["通用注意事项"],
+"days":[{"label":"第1天 · 城市名","places":[{"name":"中文名","name_local":"当地名称","city":"城市","type":"景点|餐厅|咖啡|购物|交通|住宿|其他","desc":"一句话描述(25字内)","history":"历史与核心看点","ticket":"门票与预约参考","tips":"攻略建议与注意事项","duration":"建议停留时间","lat":0,"lng":0,"confidence":"high|medium|low"}]}]}`;
 
 async function analyze(){
   if(!S.key){S.error='请先回首页「⚙️ 设置」里填写 Gemini API Key';render();return}
@@ -634,23 +945,19 @@ async function analyze(){
     if(!data.days?.length)throw new Error('没有从攻略里识别到具体地点，换张含店名/景点名的截图试试');
     S.step=2;render();keep();
     const picked={};
-    for(const d of data.days)for(const p of d.places){
-      p.id=uid();p.visited=false;p.note='';picked[p.id]=true;
-      await geocode(p,data.city);
-    }
+    for(const d of data.days)for(const p of d.places){p.id=uid();p.visited=false;p.note='';picked[p.id]=true;await geocode(p,data.city)}
     S.step=3;
     S.preview={data,picked,target:'new',source:{images:S.images.length,text:!!txt}};
     S.images=[];S.busy=false;go('preview');
   }catch(e){S.busy=false;S.error=e.message||String(e);render();keep()}
 }
-
 function previewHTML(){
   const pv=S.preview;if(!pv){go('home');return''}
   const allP=pv.data.days.flatMap(d=>d.places);
   const selCnt=allP.filter(p=>pv.picked[p.id]).length;
   return `<div class="top"><button class="back" onclick="go('new')">‹</button><b>确认景点 · ${esc(pv.data.title||'攻略预览')}</b></div>
   <div class="wrap" style="padding-top:10px;padding-bottom:130px">
-    <div class="sub">AI 已提取 <b>${allP.length}</b> 个地点并附上介绍。勾选你想去的地点，组合成路线或并入已有行程：</div>
+    <div class="sub">AI 已提取 <b>${allP.length}</b> 个地点并附上介绍。勾选你想保留的地点：</div>
     ${pv.data.days.map(d=>`<div style="margin-top:12px;font-weight:700;color:var(--pri)">${esc(d.label)}</div>
       ${d.places.map((p,i)=>spotCardHTML(p,i,!!pv.picked[p.id],`S.preview.picked['${p.id}']=!S.preview.picked['${p.id}'];render()`)).join('')}`).join('')}
   </div>
@@ -658,7 +965,7 @@ function previewHTML(){
     <div style="font-size:14px;font-weight:700;margin-right:auto">保留 <span style="color:var(--pri)">${selCnt}</span>/${allP.length} 个</div>
     <select id="pvTarget" style="width:auto;margin:0;padding:8px 10px;font-size:13px">
       <option value="new">🗺 生成新行程</option>
-      ${S.trips.map(t=>`<option value="${t.id}">➕ 并入：${esc(t.title.slice(0,12))}</option>`).join('')}
+      ${S.trips.filter(t=>t.isOwner||!t.shareRoute).map(t=>`<option value="${t.id}">➕ 并入：${esc(t.title.slice(0,12))}</option>`).join('')}
     </select>
     <button class="sbtn o" style="padding:9px 14px;font-size:14px;font-weight:700" ${!selCnt?'disabled':''} onclick="confirmPreview()">确认生成</button>
   </div></div>`;
@@ -670,16 +977,16 @@ function confirmPreview(){
   if(target!=='new'){
     const t=S.trips.find(x=>x.id===target);
     if(t){
-      const flat=days.flatMap(d=>d.places);
-      t.days[t.days.length-1].places.push(...flat);
+      t.days[t.days.length-1].places.push(...days.flatMap(d=>d.places));
       (pv.data.general_tips||[]).forEach(x=>{if(!t.tips.includes(x))t.tips.push(x)});
-      save();S.preview=null;openTrip(t.id,'route');return;
+      save();S.preview=null;S.trip=t;if(t.roomCode&&t.isOwner&&t.shareRoute)pushRoomSettings();
+      openTrip(t.id,'route');return;
     }
   }
-  const trip=normTrip({id:uid(),created:Date.now(),title:pv.data.title||'未命名攻略',city:pv.data.city||'',summary:pv.data.summary||'',tips:pv.data.general_tips||[],days,source:pv.source});
+  const nick=S.savedNick||'我';
+  const trip=normTrip({id:uid(),created:Date.now(),title:pv.data.title||'未命名攻略',city:pv.data.city||'',summary:pv.data.summary||'',tips:pv.data.general_tips||[],days,members:[nick],myName:nick,source:pv.source});
   S.trips.unshift(trip);save();S.preview=null;openTrip(trip.id,'route');
 }
-
 async function geocode(p,city){
   const ai=(typeof p.lat==='number'&&typeof p.lng==='number'&&p.lat)?{lat:p.lat,lng:p.lng}:null;
   const q=[p.name_local||p.name,p.city||city].filter(Boolean).join(', ');
@@ -692,11 +999,10 @@ async function geocode(p,city){
   if(ai){Object.assign(p,ai,{geo:'ai'});return}
   p.lat=null;p.lng=null;p.geo='none';
 }
-
-/* Enrich existing places lacking history/ticket via AI */
 async function enrichTripIntros(singlePlaceId){
   if(!S.key){alert('请先回首页「⚙️ 设置」填入免费 Gemini API Key');return}
-  const targets=S.trip.days.flatMap(d=>d.places).filter(p=>singlePlaceId?p.id===singlePlaceId:(!p.history||!p.ticket));
+  const dList=activeDays(S.trip);
+  const targets=dList.flatMap(d=>d.places).filter(p=>singlePlaceId?p.id===singlePlaceId:(!p.history||!p.ticket));
   if(!targets.length){alert('所有景点都已有游览介绍啦！');return}
   S.busy=true;render();
   try{
@@ -708,49 +1014,70 @@ async function enrichTripIntros(singlePlaceId){
     const data=JSON.parse(raw.replace(/^```json|```$/g,'').trim());
     (data.items||[]).forEach(it=>{
       const p=findP(it.id);
-      if(p){if(it.history)p.history=it.history;if(it.ticket)p.ticket=it.ticket;if(it.tips&&!p.tips)p.tips=it.tips;else if(it.tips&&singlePlaceId)p.tips=it.tips;S.openIntro[p.id]=true}
+      if(p){if(it.history)p.history=it.history;if(it.ticket)p.ticket=it.ticket;if(it.tips&&(!p.tips||singlePlaceId))p.tips=it.tips;S.openIntro[p.id]=true}
     });
-    save();S.busy=false;render();
+    save();if(S.trip.roomCode&&S.trip.isOwner&&S.trip.shareRoute)await pushRoomSettings();
+    S.busy=false;render();
   }catch(e){S.busy=false;alert('补充介绍失败：'+(e.message||e));render()}
 }
 
-/* ================= Trip View (Route Tab + Expense Tab) ================= */
+/* ================= Trip View (3 Tabs: Route | Companion Share | Expenses) ================= */
 let map=null,meMk=null;
-const placesOf=t=>S.day<0?t.days.flatMap((d,di)=>d.places.map(p=>({p,di}))):(t.days[S.day]?.places||[]).map(p=>({p,di:S.day}));
+function placesOf(t){
+  const ds=activeDays(t);
+  return S.day<0?ds.flatMap((d,di)=>d.places.map(p=>({p,di}))):(ds[S.day]?.places||[]).map(p=>({p,di:S.day}));
+}
 
 function tripHTML(){
   const t=S.trip;
-  const pCnt=t.days.reduce((n,d)=>n+d.places.length,0);
-  const totalEur=t.expenses.reduce((s,e)=>s+toEur(e,t.rate),0);
-  return `<div class="top"><button class="back" onclick="go('home')">‹</button><b>${esc(t.title)}</b><button class="sbtn" onclick="renameTrip()">改名</button></div>
-  <div class="seg">
-    <button class="${S.tab==='route'?'on':''}" onclick="S.tab='route';render()">🗺 路线与景点 (${pCnt})</button>
-    <button class="${S.tab==='exp'?'on':''}" onclick="S.tab='exp';render()">💶 花费与AA (${fmtM(totalEur)})</button>
+  const ds=activeDays(t);
+  const pCnt=ds.reduce((n,d)=>n+d.places.length,0);
+  const sharedEur=t.expenses.reduce((s,e)=>s+toEur(e,t.rate),0);
+  const privEur=t.privateExpenses.reduce((s,e)=>s+toEur(e,t.rate),0);
+  const shownEur=t.roomCode||t.members.length>1?sharedEur:(sharedEur+privEur);
+  const locCnt=t.locations?.length||0;
+  return `<div class="top">
+    <button class="back" onclick="go('home')">‹</button>
+    <b>${esc(t.title)}</b>
+    ${t.roomCode?`<button class="sbtn b" onclick="pullRoomQuiet(true)">${S.syncing?'同步中…':'🔄 同步'}</button>`:''}
+    ${t.isOwner?`<button class="sbtn" onclick="renameTrip()">改名</button>`:''}
   </div>
-  <div class="tmain">${S.tab==='route'?routeTabHTML():expenseTabHTML()}</div>`;
+  <div class="seg3">
+    <button class="${S.tab==='route'?'on':''}" onclick="S.tab='route';render()">🗺 路线 (${pCnt})</button>
+    <button class="${S.tab==='share'?'on':''}" onclick="S.tab='share';render()">🤝 同伴${t.roomCode?` (${locCnt}定位)`:''}</button>
+    <button class="${S.tab==='exp'?'on':''}" onclick="S.tab='exp';render()">💶 账本 (${fmtM(shownEur)})</button>
+  </div>
+  <div class="tmain">${S.tab==='route'?routeTabHTML():S.tab==='share'?shareTabHTML():expenseTabHTML()}</div>`;
 }
 
+/* ---------- Tab 1: Route & Places ---------- */
 function routeTabHTML(){
-  const t=S.trip,list=placesOf(t);
+  const t=S.trip,ds=activeDays(t),tips=activeTips(t),list=placesOf(t);
+  const readOnlyShared=!!(t.roomCode&&!t.isOwner&&t.shareRoute);
   const missingIntro=list.filter(({p})=>!p.history&&!p.ticket).length;
   let nearTxt='';
   if(S.me){const cand=list.filter(x=>!x.p.visited&&x.p.lat!=null).map(x=>({...x,d:dist(S.me,x.p)})).sort((a,b)=>a.d-b.d)[0];
     if(cand)nearTxt=`<div class="near">📍 离你最近的未去地点：<b>${esc(cand.p.name)}</b>（${fmtD(cand.d)}） <a class="sbtn o" style="margin-left:6px" target="_blank" href="${gmaps(cand.p)}">去这里</a></div>`}
   const todo=list.filter(x=>!x.p.visited&&x.p.lat!=null).map(x=>x.p);
   let n=0;
-  return `<div style="position:relative"><div id="map"></div>${S.fixing?`<div class="fixing">👆 点地图，设置「${esc(findP(S.fixing).name)}」的位置 <u style="margin-left:6px;cursor:pointer" onclick="S.fixing=null;render()">取消</u></div>`:''}</div>
-  <div class="days"><span class="day ${S.day<0?'on':''}" onclick="S.day=-1;render()">全部</span>${t.days.map((d,i)=>`<span class="day ${S.day===i?'on':''}" onclick="S.day=${i};render()">${esc(d.label||'第'+(i+1)+'天')}</span>`).join('')}</div>
+  return `<div style="position:relative"><div id="map"></div>${S.fixing?`<div class="fixing">👆 点地图设置「${esc(findP(S.fixing)?.name||'')}」位置 <u style="margin-left:6px;cursor:pointer" onclick="S.fixing=null;render()">取消</u></div>`:''}</div>
+  ${t.roomCode?`<div style="padding:8px 14px 0;font-size:12.5px;color:var(--muted)">
+    ${t.isOwner?(t.shareRoute?'🌐 已向同伴共享本路线（你的「📝记录」和「到过」仍仅自己可见）':'🔒 当前路线<b>未共享</b>给同伴（仅共享位置与共同花费，可在「🤝同伴」页开启）'):(t.shareRoute?'🌐 当前显示创建者共享的景点路线（你的「📝记录」和「到过」仅自己可见）':'🔒 创建者未共享路线，你可以在这里自由添加只属于你自己的个人景点')}
+  </div>`:''}
+  <div class="days"><span class="day ${S.day<0?'on':''}" onclick="S.day=-1;render()">全部</span>${ds.map((d,i)=>`<span class="day ${S.day===i?'on':''}" onclick="S.day=${i};render()">${esc(d.label||'第'+(i+1)+'天')}</span>`).join('')}</div>
   <div class="acts">
-    <button class="sbtn ${S.watch!==null?'on':''}" onclick="toggleMe()">${S.watch!==null?'📍 定位中':'📍 我的位置'}</button>
+    <button class="sbtn ${S.watch!==null?'on':''}" onclick="toggleMe()">${S.watch!==null?'📍 本机定位中':'📍 我的位置'}</button>
     ${todo.length?`<a class="sbtn o" target="_blank" href="${gmaps(todo[todo.length-1],todo.slice(0,-1).slice(0,8))}">🧭 剩余一键导航</a>`:''}
-    <button class="sbtn b" onclick="openExplore('${t.id}')">＋ 选景点加入</button>
-    ${S.day>=0&&list.length>=3?`<button class="sbtn" onclick="reorder()">↕ 按距离顺路重排</button>`:''}
-    ${missingIntro?`<button class="sbtn" ${S.busy?'disabled':''} onclick="enrichTripIntros()">${S.busy?'⏳ 补全中…':`✨ AI补全${missingIntro}处介绍`}</button>`:''}
-    <button class="sbtn" onclick="exportLog()">📤 导出测试记录</button>
+    ${!readOnlyShared?`<button class="sbtn b" onclick="openExplore('${t.id}')">＋ 选景点加入</button>`:''}
+    ${!readOnlyShared&&S.day>=0&&list.length>=3?`<button class="sbtn" onclick="reorder()">↕ 按距离重排</button>`:''}
+    ${!readOnlyShared&&missingIntro?`<button class="sbtn" ${S.busy?'disabled':''} onclick="enrichTripIntros()">${S.busy?'⏳ 补全中…':`✨ AI补全${missingIntro}处介绍`}</button>`:''}
+    <button class="sbtn" onclick="exportLog()">📤 导出记录</button>
   </div>
   ${nearTxt}
-  ${t.summary?`<div class="sub" style="padding:4px 14px">${esc(t.summary)}</div>`:''}
-  ${!list.length?`<div class="card" style="margin:12px 14px;text-align:center;color:var(--muted)">这个行程还没有景点。<br><button class="sbtn o" style="margin-top:8px" onclick="openExplore('${t.id}')">🏛 从景点库挑选加入</button></div>`:''}
+  ${!list.length?`<div class="card" style="margin:12px 14px;text-align:center;color:var(--muted)">
+    ${t.roomCode&&!t.isOwner&&!t.shareRoute?'房间当前只共享「同伴位置」和「共同花费」，路线各自独立。<br>你也可以添加只属于你自己的景点：':'这个行程还没有景点。'}<br>
+    <button class="sbtn o" style="margin-top:8px" onclick="openExplore('${t.id}')">🏛 从景点库挑选加入</button>
+  </div>`:''}
   ${list.map(({p,di})=>{
     n++;const warn=p.geo==='none'||p.geo==='ai'||p.confidence==='low';
     const hasIntro=!!(p.history||p.ticket);
@@ -771,48 +1098,191 @@ function routeTabHTML(){
     </div>
     ${p.desc?`<div class="pdesc">${esc(p.desc)}</div>`:''}
     ${hasIntro&&open?introBoxHTML(p):(!hasIntro&&p.tips?`<div class="ptips">💡 ${esc(p.tips)}</div>`:'')}
-    ${p.note?`<div class="pnote">📝 ${esc(p.note)}</div>`:''}
+    ${p.note?`<div class="pnote">🔒 私密笔记：${esc(p.note)}</div>`:''}
     <div class="pbtns">
       ${p.lat!=null?`<a class="sbtn o" target="_blank" href="${gmaps(p)}">🚶 去这里</a>`:''}
       <button class="sbtn ${p.visited?'on':''}" onclick="toggleV('${p.id}')">${p.visited?'✓ 到过':'到过'}</button>
-      ${hasIntro?`<button class="sbtn" onclick="S.openIntro['${p.id}']=!${open};render()">${open?'收起介绍':'📖 展开介绍'}</button>`:`<button class="sbtn b" ${S.busy?'disabled':''} onclick="enrichTripIntros('${p.id}')">${S.busy?'…':'✨ AI游览介绍'}</button>`}
+      ${hasIntro?`<button class="sbtn" onclick="S.openIntro['${p.id}']=!${open};render()">${open?'收起介绍':'📖 展开介绍'}</button>`:(!readOnlyShared?`<button class="sbtn b" ${S.busy?'disabled':''} onclick="enrichTripIntros('${p.id}')">${S.busy?'…':'✨ AI游览介绍'}</button>`:'')}
       <button class="sbtn" onclick="quickExpenseFromPlace('${p.id}')">💶 记花费</button>
-      <button class="sbtn" onclick="noteP('${p.id}')">📝 记录</button>
-      <button class="sbtn" onclick="S.fixing='${p.id}';render();window.scrollTo(0,0)">📌 改位置</button>
+      <button class="sbtn" onclick="noteP('${p.id}')">📝 私密记录</button>
+      ${!readOnlyShared?`<button class="sbtn" onclick="S.fixing='${p.id}';render();window.scrollTo(0,0)">📌 改位置</button>
       <button class="sbtn" onclick="moveP('${p.id}',-1)">↑</button>
       <button class="sbtn" onclick="moveP('${p.id}',1)">↓</button>
-      <button class="sbtn" onclick="delP('${p.id}')">🗑</button>
+      <button class="sbtn" onclick="delP('${p.id}')">🗑</button>`:''}
     </div></div>`}).join('')}
-  ${t.tips?.length?`<details open><summary>📌 行程通用注意事项</summary><ul>${t.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}`;
+  ${tips?.length?`<details open><summary>📌 行程通用注意事项</summary><ul>${tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}`;
 }
 
-function initMap(){
-  const el=$('map');if(!el)return;
-  if(map){map.remove();map=null}
-  map=L.map('map',{zoomControl:false});
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-  const t=S.trip,list=placesOf(t),pts=[],byDay={};let n=0;
-  list.forEach(({p,di})=>{n++;if(p.lat==null)return;const c=COLORS[di%COLORS.length];
-    L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:`<div class="mk" style="background:${p.visited?'#9ca3af':c}">${n}</div>`,iconSize:[28,28],iconAnchor:[14,14]})})
-      .addTo(map).bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.name_local||'')}${p.ticket?'<br>🎫 '+esc(p.ticket):''}<br><a target="_blank" href="${gmaps(p)}">🚶 谷歌地图步行导航</a>`);
-    (byDay[di]=byDay[di]||[]).push([p.lat,p.lng]);pts.push([p.lat,p.lng])});
-  Object.entries(byDay).forEach(([di,ll])=>L.polyline(ll,{color:COLORS[di%COLORS.length],weight:4,dashArray:'6 8'}).addTo(map));
-  if(S.me){meMk=L.circleMarker([S.me.lat,S.me.lng],{radius:8,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1}).addTo(map);pts.push([S.me.lat,S.me.lng])}
-  if(pts.length)map.fitBounds(pts,{padding:[32,32],maxZoom:16});else map.setView([43.0,12.4],6);
-  map.on('click',e=>{if(!S.fixing)return;const p=findP(S.fixing);p.lat=e.latlng.lat;p.lng=e.latlng.lng;p.geo='manual';S.fixing=null;save();render()});
+/* ---------- Tab 2: Companion Sharing (Locations + Privacy Controls) ---------- */
+function shareTabHTML(){
+  const t=S.trip;
+  if(!t.roomCode){
+    const defNick=t.myName&&t.myName!=='我'?t.myName:S.savedNick;
+    return `<div style="padding:4px 14px 40px">
+      <div class="card">
+        <h2>🤝 开启同伴共享房间</h2>
+        <div class="sub">生成一个专属房间链接/口令发给同伴，不用注册账号就能一起看位置、记共同账单。</div>
+        <div class="priv-box">
+          <b>🔐 你的信息边界严格受控：</b><br>
+          ✅ <b>默认共享</b>：同伴各自主动开启的位置 + 共同/AA 花费<br>
+          🔘 <b>可选开关</b>：是否把本行程的景点路线共享给同伴（默认关闭）<br>
+          🔒 <b>绝不共享</b>：你的「私密个人花费」、「📝私密记录」、其他行程与 API Key
+        </div>
+        <label>你在房间里的昵称（别填“我”，方便同伴认出你）</label>
+        <input id="cNick" value="${esc(defNick)}" placeholder="例如：小盛">
+        <div class="sw-row" style="margin-top:10px">
+          <div>
+            <b style="font-size:14px">🗺 同时共享本行程的景点路线</b>
+            <div class="sub">关闭时各看各的景点，只共享位置与共同花费（创建后也可随时开关）</div>
+          </div>
+          <input id="cShareRoute" type="checkbox" style="width:22px;height:22px;margin:0">
+        </div>
+        <button class="btn" ${S.busy?'disabled':''} onclick="createRoomForTrip()">${S.busy?'正在创建房间…':'🚀 创建共享房间'}</button>
+      </div>
+    </div>`;
+  }
+
+  const isLive=S.liveLocWatch!==null&&S.liveLocRoom===t.roomCode;
+  const myCloudLoc=(t.locations||[]).find(l=>l.member_name===t.myName);
+  return `<div style="padding:4px 14px 40px">
+    <!-- Invite & Room Info Card -->
+    <div class="card" style="margin-top:6px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <div class="sub">房间码（发给同伴输入或直接发邀请链接）</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+            <span class="rcode">${esc(t.roomCode)}</span>
+            <button class="sbtn o" onclick="copyInviteLink()">🔗 复制邀请链接</button>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <span class="tag ${t.isOwner?'o':'m'}" style="${t.isOwner?'background:var(--pri-bg);color:var(--pri)':''}">${t.isOwner?'👑 创建者':'👤 同伴'}：<b>${esc(t.myName)}</b></span>
+          <div class="sub">共 ${t.members.length} 人：${esc(t.members.join('、'))}</div>
+        </div>
+      </div>
+
+      ${t.isOwner?`<div class="sw-row" style="margin-top:10px;padding-bottom:2px">
+        <div>
+          <b style="font-size:14px">🗺 共享本行程的景点路线给同伴</b>
+          <div class="sub">${t.shareRoute?'已开启：同伴可看景点路线（不含你的私密笔记）；关闭即从云端清空路线':'已关闭：仅共享彼此位置与共同花费，景点路线完全私密'}</div>
+        </div>
+        <button class="toggle ${t.shareRoute?'on':''}" onclick="pushRoomSettings(!S.trip.shareRoute)" aria-label="切换路线共享"></button>
+      </div>`:`<div class="sub" style="margin-top:8px;padding-top:8px;border-top:1px solid #f5f5f4">
+        ${t.shareRoute?'🌐 创建者已共享本行程景点路线（你在景点上记的笔记仅自己可见）':'🔒 创建者未开启路线共享，当前房间仅共享「同伴位置」与「共同花费」'}
+      </div>`}
+    </div>
+
+    <!-- My Location Privacy Control Card -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <h2>📍 我的位置共享</h2>
+        <span class="tag ${isLive?'ok':myCloudLoc?'m':''}">${isLive?'🟢 持续实时共享中':myCloudLoc?`🔵 已报单次位置 (${timeAgo(myCloudLoc.updated_at)})`:'⚪ 未共享（同伴不可见）'}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+        <span class="sub" style="margin:0">自动过期：</span>
+        ${[[120,'2小时'],[720,'今天(12h)'],[0,'不过期']].map(([m,lbl])=>`<span class="chip ${(t.locTtl||120)===m?'bOn':''}" style="padding:3px 9px;font-size:12px" onclick="S.trip.locTtl=${m};save();render()">${lbl}</span>`).join('')}
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <button class="btn b" style="margin-top:0;padding:11px 8px;font-size:14px" ${S.busy?'disabled':''} onclick="sendLocationOnce()">📍 发一次当前位置</button>
+        <button class="btn ${isLive?'r':''}" style="margin-top:0;padding:11px 8px;font-size:14px" onclick="toggleLiveLocation()">${isLive?'⏹ 停止持续共享':'🛰 开启持续实时共享'}</button>
+      </div>
+      ${!isLive&&myCloudLoc?`<button class="btn r" style="margin-top:8px;padding:10px;font-size:13.5px" onclick="stopAndClearLocation()">🗑 从云端清除我的单次位置</button>`:''}
+    </div>
+
+    <!-- Companion Live Map & List -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2>🗺 同伴位置地图（${t.locations.length}/${t.members.length} 人可见）</h2>
+        <button class="sbtn" onclick="pullRoomQuiet(true)">🔄 刷新位置</button>
+      </div>
+      <div id="smap"></div>
+      <div style="margin-top:8px">
+        ${t.members.map(m=>{
+          const loc=(t.locations||[]).find(l=>l.member_name===m);
+          const myLoc=S.me||myCloudLoc;
+          const d=(loc&&myLoc&&m!==t.myName)?dist(myLoc,loc):null;
+          return `<div class="exp-row">
+            <div class="exp-ic" style="background:${loc?(loc.mode==='live'?'var(--ok-bg)':'var(--blue-bg)'):'#f5f5f4'};font-size:17px">${loc?(loc.mode==='live'?'🛰':'📍'):'⚪'}</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:700">${esc(m)}${m===t.myName?' (我)':''}</div>
+              <div class="sub">${loc?`${loc.mode==='live'?'实时共享':'单次位置'} · ${timeAgo(loc.updated_at)}${d!==null?' · 距你约 '+fmtD(d):''}`:'暂未共享位置'}</div>
+            </div>
+            ${loc&&m!==t.myName?`<a class="sbtn o" target="_blank" href="${gmaps(loc)}">🚶 去找TA</a>`:''}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:14px">
+      <button class="sbtn r" onclick="leaveLocalRoom()">断开本机与共享房间的连接</button>
+    </div>
+  </div>`;
 }
-function findP(id){for(const d of S.trip.days)for(const p of d.places)if(p.id===id)return p}
+
+function initMap(containerId='map',showPlaces=true){
+  const el=$(containerId);if(!el)return;
+  if(map){map.remove();map=null}
+  map=L.map(containerId,{zoomControl:false});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  const t=S.trip,pts=[];
+  if(showPlaces){
+    const list=placesOf(t),byDay={};let n=0;
+    list.forEach(({p,di})=>{n++;if(p.lat==null)return;const c=COLORS[di%COLORS.length];
+      L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:`<div class="mk" style="background:${p.visited?'#9ca3af':c}">${n}</div>`,iconSize:[28,28],iconAnchor:[14,14]})})
+        .addTo(map).bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.name_local||'')}${p.ticket?'<br>🎫 '+esc(p.ticket):''}<br><a target="_blank" href="${gmaps(p)}">🚶 谷歌地图步行导航</a>`);
+      (byDay[di]=byDay[di]||[]).push([p.lat,p.lng]);pts.push([p.lat,p.lng])});
+    Object.entries(byDay).forEach(([di,ll])=>L.polyline(ll,{color:COLORS[di%COLORS.length],weight:4,dashArray:'6 8'}).addTo(map));
+  }
+  // Overlay companion locations!
+  (t.locations||[]).forEach(loc=>{
+    if(loc.lat==null||loc.lng==null)return;
+    const isMe=loc.member_name===t.myName;
+    L.marker([loc.lat,loc.lng],{zIndexOffset:900,icon:L.divIcon({className:'',html:`<div class="pmk ${loc.mode==='live'?'live':''}">${loc.mode==='live'?'🛰':'📍'} ${esc(loc.member_name)}</div>`,iconSize:[90,28],iconAnchor:[45,14]})})
+      .addTo(map).bindPopup(`<b>${esc(loc.member_name)}</b>（${loc.mode==='live'?'实时共享':'单次位置'} · ${timeAgo(loc.updated_at)}）${!isMe?`<br><a target="_blank" href="${gmaps(loc)}">🚶 谷歌地图步行去找TA</a>`:''}`);
+    pts.push([loc.lat,loc.lng]);
+  });
+  if(S.me&&!(t.locations||[]).some(l=>l.member_name===t.myName)){
+    meMk=L.circleMarker([S.me.lat,S.me.lng],{radius:8,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1}).addTo(map);
+    pts.push([S.me.lat,S.me.lng]);
+  }
+  if(pts.length)map.fitBounds(pts,{padding:[36,36],maxZoom:16});else map.setView([43.0,12.4],6);
+  if(containerId==='map'){
+    map.on('click',e=>{if(!S.fixing)return;const p=findP(S.fixing);if(!p)return;p.lat=e.latlng.lat;p.lng=e.latlng.lng;p.geo='manual';S.fixing=null;save();if(t.roomCode&&t.isOwner&&t.shareRoute)pushRoomSettings();render()});
+  }
+}
+
+function findP(id){for(const d of activeDays(S.trip))for(const p of d.places)if(p.id===id)return p;for(const d of S.trip.days)for(const p of d.places)if(p.id===id)return p}
 function findLoc(id){for(const d of S.trip.days){const i=d.places.findIndex(p=>p.id===id);if(i>=0)return{d,i}}}
-function focusP(id){const p=findP(id);if(p.lat==null){alert('这个地点还没有位置，点「📌 改位置」在地图上点选即可');return}window.scrollTo({top:0,behavior:'smooth'});map.setView([p.lat,p.lng],17)}
-function toggleV(id){const p=findP(id);p.visited=!p.visited;save();render()}
-function noteP(id){const p=findP(id);const v=prompt('随手记录（如：识别很准 / 位置偏了 / 排队30分钟 / 必点墨鱼面）',p.note||'');if(v===null)return;p.note=v.trim();save();render()}
-function moveP(id,k){const{d,i}=findLoc(id);const j=i+k;if(j<0||j>=d.places.length)return;[d.places[i],d.places[j]]=[d.places[j],d.places[i]];save();render()}
-function delP(id){if(!confirm('从行程中移除这个地点？'))return;const{d,i}=findLoc(id);d.places.splice(i,1);save();render()}
-function renameTrip(){const v=prompt('修改名称',S.trip.title);if(v){S.trip.title=v.trim();save();render()}}
-function reorder(){const d=S.trip.days[S.day];const has=d.places.filter(p=>p.lat!=null),no=d.places.filter(p=>p.lat==null);if(has.length<3)return;
+function focusP(id){const p=findP(id);if(!p||p.lat==null){alert('这个地点还没有坐标');return}window.scrollTo({top:0,behavior:'smooth'});map?.setView([p.lat,p.lng],17)}
+function toggleV(id){
+  const t=S.trip;
+  if(t.roomCode&&!t.isOwner&&t.shareRoute){
+    const cur=t.localPlaceState[id]||{};
+    t.localPlaceState[id]={...cur,visited:!cur.visited};
+  }else{
+    const p=findP(id);if(p)p.visited=!p.visited;
+  }
+  save();render();
+}
+function noteP(id){
+  const t=S.trip,p=findP(id);if(!p)return;
+  const v=prompt('🔒 私密记录（仅保存在你自己的手机，不会同步给同伴）',p.note||'');
+  if(v===null)return;
+  if(t.roomCode&&!t.isOwner&&t.shareRoute){
+    const cur=t.localPlaceState[id]||{};
+    t.localPlaceState[id]={...cur,note:v.trim()};
+  }else{
+    p.note=v.trim();
+  }
+  save();render();
+}
+function moveP(id,k){const loc=findLoc(id);if(!loc)return;const{d,i}=loc,j=i+k;if(j<0||j>=d.places.length)return;[d.places[i],d.places[j]]=[d.places[j],d.places[i]];save();if(S.trip.roomCode&&S.trip.isOwner&&S.trip.shareRoute)pushRoomSettings();render()}
+function delP(id){if(!confirm('从行程中移除这个地点？'))return;const loc=findLoc(id);if(!loc)return;loc.d.places.splice(loc.i,1);save();if(S.trip.roomCode&&S.trip.isOwner&&S.trip.shareRoute)pushRoomSettings();render()}
+function renameTrip(){const v=prompt('修改名称',S.trip.title);if(v){S.trip.title=v.trim();save();if(S.trip.roomCode&&S.trip.isOwner)pushRoomSettings();render()}}
+function reorder(){const d=S.trip.days[S.day];if(!d)return;const has=d.places.filter(p=>p.lat!=null),no=d.places.filter(p=>p.lat==null);if(has.length<3)return;
   let cur=S.me||has[0];const out=[],rest=[...has];if(!S.me){out.push(rest.shift());cur=out[0]}
   while(rest.length){rest.sort((a,b)=>dist(cur,a)-dist(cur,b));cur=rest.shift();out.push(cur)}
-  d.places=[...out,...no];save();render()}
+  d.places=[...out,...no];save();if(S.trip.roomCode&&S.trip.isOwner&&S.trip.shareRoute)pushRoomSettings();render()}
 function toggleMe(){
   if(S.watch!==null){navigator.geolocation.clearWatch(S.watch);S.watch=null;S.me=null;render();return}
   if(!navigator.geolocation){alert('这个浏览器不支持定位');return}
@@ -823,13 +1293,19 @@ function toggleMe(){
   render();
 }
 
-/* ================= Feature 3: Expense Tracker (Solo + Multi-person AA) ================= */
+/* ---------- Tab 3: Expenses (Shared AA Sync + Strictly Local Private Spend) ---------- */
 function resetExpForm(overrides={}){
-  const m=S.trip?.members||['我'];
-  S.expForm={title:'',amount:'',currency:'EUR',cat:'餐饮',payer:m[0]||'我',splitMode:m.length>1?'all':'self',consumers:[...m],showMembers:false,...overrides};
+  const t=S.trip;
+  const m=t?.members||['我'];
+  const me=t?.myName||m[0]||'我';
+  const isGroup=!!(t?.roomCode||m.length>1);
+  S.expForm={
+    title:'',amount:'',currency:'EUR',cat:'餐饮',payer:m.includes(me)?me:m[0],
+    splitMode:isGroup?'all':'private',consumers:[...m],showMembers:false,...overrides
+  };
 }
 function quickExpenseFromPlace(pid){
-  const p=findP(pid);
+  const p=findP(pid);if(!p)return;
   const cat=p.type==='餐厅'||p.type==='咖啡'?'餐饮':p.type==='购物'?'购物':p.type==='交通'?'交通':p.type==='住宿'?'住宿':'门票';
   resetExpForm({title:p.name,cat});
   S.tab='exp';render();window.scrollTo({top:0,behavior:'smooth'});
@@ -839,16 +1315,24 @@ function calcLedger(t){
   const rate=t.rate||7.7;
   const paid={},owed={},byCat={};
   t.members.forEach(m=>{paid[m]=0;owed[m]=0});
-  let totalEur=0;
+  let sharedEur=0,privEur=0;
+  // Shared expenses -> AA calculation
   for(const e of t.expenses){
     const eur=toEur(e,rate);
-    totalEur+=eur;
+    sharedEur+=eur;
     byCat[e.cat]=(byCat[e.cat]||0)+eur;
     if(paid[e.payer]===undefined)paid[e.payer]=0;
     paid[e.payer]+=eur;
     const cs=(e.consumers&&e.consumers.length)?e.consumers:[e.payer];
     const share=eur/cs.length;
     cs.forEach(c=>{if(owed[c]===undefined)owed[c]=0;owed[c]+=share});
+  }
+  // Private expenses -> ONLY local total, never touches AA!
+  const privByCat={};
+  for(const e of t.privateExpenses){
+    const eur=toEur(e,rate);
+    privEur+=eur;
+    privByCat[e.cat]=(privByCat[e.cat]||0)+eur;
   }
   const allNames=Array.from(new Set([...t.members,...Object.keys(paid),...Object.keys(owed)]));
   const debtors=[],creditors=[];
@@ -867,56 +1351,76 @@ function calcLedger(t){
     if(debtors[i].amt<=0.01)i++;
     if(creditors[j].amt<=0.01)j++;
   }
-  return{totalEur,paid,owed,byCat,transfers,allNames};
+  return{sharedEur,privEur,paid,owed,byCat,privByCat,transfers,allNames};
 }
 
 function expenseTabHTML(){
-  const t=S.trip,f=S.expForm,isMulti=t.members.length>1;
+  const t=S.trip,f=S.expForm,isGroup=!!(t.roomCode||t.members.length>1);
   const L=calcLedger(t);
-  const me=t.members[0]||'我';
+  const me=t.myName||t.members[0]||'我';
   const myOwed=L.owed[me]||0,myPaid=L.paid[me]||0,myNet=myPaid-myOwed;
+  // Combined timeline sorted by date desc (tagging private vs shared clearly!)
+  const combined=[
+    ...t.expenses.map(e=>({...e,_priv:false})),
+    ...t.privateExpenses.map(e=>({...e,_priv:true}))
+  ].sort((a,b)=>(b.date||0)-(a.date||0));
+  const soloTotal=L.sharedEur+L.privEur;
+  const catSource=isGroup?L.byCat:(Object.keys(L.byCat).length?L.byCat:L.privByCat);
+  const catTotal=isGroup?L.sharedEur:soloTotal;
 
   return `<div style="padding:4px 14px 40px">
-    <!-- Summary & Mode Card -->
+    <!-- Summary Card -->
     <div class="card" style="margin-top:6px">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
         <div>
-          <span class="tag ${isMulti?'m':'ok'}" style="font-size:12px;padding:3px 9px">${isMulti?`👥 ${t.members.length} 人同行 · 自动算 AA`:'👤 1 人（Solo 旅行记账）'}</span>
+          ${t.roomCode?`<span class="tag m" style="font-size:12px;padding:3px 9px">🌐 共享房间 ${esc(t.roomCode)} · ${t.members.length}人</span>`:`<span class="tag ${isGroup?'m':'ok'}" style="font-size:12px;padding:3px 9px">${isGroup?`👥 ${t.members.length} 人本地算 AA`:'👤 1 人（Solo 旅行记账）'}</span>`}
           <span class="sub" style="margin-left:6px;cursor:pointer;text-decoration:underline" onclick="editRate()">1€ ≈ ${t.rate}¥</span>
         </div>
-        <button class="sbtn b" onclick="syncExpDraft();S.expForm.showMembers=!S.expForm.showMembers;render()">${isMulti?'👥 管理同行人':'👥 添加同行人 / 开启AA'}</button>
+        <div style="display:flex;gap:6px">
+          ${!t.roomCode?`<button class="sbtn o" onclick="S.tab='share';render()">🤝 多机共享</button>`:''}
+          <button class="sbtn b" onclick="syncExpDraft();S.expForm.showMembers=!S.expForm.showMembers;render()">👥 同行人(${t.members.length})</button>
+        </div>
       </div>
 
       ${f.showMembers?`<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--bd)">
-        <div class="sub">点「＋加人」自动切换为多人 AA 模式；只有 1 人时为纯净个人记账：</div>
+        <div class="sub">${t.roomCode?'同伴通过房间码加入会自动出现在这里，你也可以手动添加没带手机的同伴：':'点「＋加同行人」可单机算多人 AA；点「🤝多机共享」可让同伴在各自手机上一起记账：'}</div>
         <div class="chips" style="margin-top:8px">
-          ${t.members.map((m,idx)=>`<span class="chip" style="background:#f5f5f4;cursor:default">${esc(m)}${idx===0?' (我)':''} ${idx>0?`<b style="margin-left:5px;color:#dc2626;cursor:pointer" onclick="removeMember(${idx})">×</b>`:`<u style="margin-left:5px;font-size:11px;cursor:pointer" onclick="renameMe()">改名</u>`}</span>`).join('')}
+          ${t.members.map((m,idx)=>`<span class="chip" style="background:#f5f5f4;cursor:default">${esc(m)}${m===me?' (我)':''} ${(!t.roomCode&&idx>0)?`<b style="margin-left:5px;color:#dc2626;cursor:pointer" onclick="removeMember(${idx})">×</b>`:(!t.roomCode&&idx===0)?`<u style="margin-left:5px;font-size:11px;cursor:pointer" onclick="renameMe()">改名</u>`:''}</span>`).join('')}
           <button class="sbtn o" onclick="addMember()">＋ 加同行人</button>
         </div>
       </div>`:''}
 
       <div class="stat-grid">
-        <div class="stat-box">
-          <div class="sub">${isMulti?'全团总支出':'旅行总支出'}</div>
-          <div class="big">${fmtM(L.totalEur)}</div>
-          <div class="sub">≈ ¥${(L.totalEur*t.rate).toFixed(0)}</div>
+        ${isGroup?`<div class="stat-box">
+          <div class="sub">🌐 共同总支出</div>
+          <div class="big">${fmtM(L.sharedEur)}</div>
+          <div class="sub">≈ ¥${(L.sharedEur*t.rate).toFixed(0)}</div>
         </div>
-        ${isMulti?`<div class="stat-box">
-          <div class="sub">${esc(me)}实际分摊</div>
+        <div class="stat-box">
+          <div class="sub">${esc(me)}应摊共同花费</div>
           <div class="big" style="color:var(--pri)">${fmtM(myOwed)}</div>
           <div class="sub">已垫付 ${fmtM(myPaid)} (${myNet>=0?'应收 +':'应付 '}${fmtM(myNet)})</div>
         </div>`:`<div class="stat-box">
+          <div class="sub">旅行总支出</div>
+          <div class="big">${fmtM(soloTotal)}</div>
+          <div class="sub">≈ ¥${(soloTotal*t.rate).toFixed(0)}</div>
+        </div>
+        <div class="stat-box">
           <div class="sub">已记笔数</div>
-          <div class="big">${t.expenses.length} 笔</div>
-          <div class="sub">${t.expenses.length?`日均参考 / 分类汇总如下`:'随时记一笔'}</div>
+          <div class="big">${combined.length} 笔</div>
+          <div class="sub">仅保存在本机</div>
         </div>`}
       </div>
 
-      ${Object.keys(L.byCat).length?`<div style="margin-top:10px">
-        ${Object.entries(L.byCat).sort((a,b)=>b[1]-a[1]).map(([cat,val])=>`<div class="bar-row">
+      ${isGroup&&L.privEur>0?`<div class="priv-box" style="margin-top:8px">
+        🔒 <b>仅你可见</b>：你另有私密个人花费 <b>${fmtM(L.privEur)}</b>（未同步给同伴、不计入群 AA）；你的本次旅行个人总花费 = <b>${fmtM(myOwed+L.privEur)}</b>（≈¥${((myOwed+L.privEur)*t.rate).toFixed(0)}）。
+      </div>`:''}
+
+      ${Object.keys(catSource).length?`<div style="margin-top:10px">
+        ${Object.entries(catSource).sort((a,b)=>b[1]-a[1]).map(([cat,val])=>`<div class="bar-row">
           <span style="width:62px">${catEmoji(cat)} ${esc(cat)}</span>
-          <div class="bar-bg"><div class="bar-fg" style="width:${Math.round(val/(L.totalEur||1)*100)}%"></div></div>
-          <span style="width:92px;text-align:right;font-weight:600">${fmtM(val)} <span style="color:var(--muted);font-weight:400">${Math.round(val/(L.totalEur||1)*100)}%</span></span>
+          <div class="bar-bg"><div class="bar-fg" style="width:${Math.round(val/(catTotal||1)*100)}%"></div></div>
+          <span style="width:94px;text-align:right;font-weight:600">${fmtM(val)} <span style="color:var(--muted);font-weight:400">${Math.round(val/(catTotal||1)*100)}%</span></span>
         </div>`).join('')}
       </div>`:''}
     </div>
@@ -934,42 +1438,44 @@ function expenseTabHTML(){
       <div class="chips" style="margin-top:8px">
         ${CATS.map(c=>`<span class="chip ${f.cat===c.k?'on':''}" onclick="syncExpDraft();S.expForm.cat='${c.k}';render()">${c.e} ${c.k}</span>`).join('')}
       </div>
-      <input id="expTitle" placeholder="花在了哪里？（如：圣马可钟楼 / 晚餐披萨 / 火车票）" value="${esc(f.title)}">
+      <input id="expTitle" placeholder="花在了哪里？（如：圣马可钟楼 / 晚餐披萨 / 纪念品）" value="${esc(f.title)}">
 
-      ${isMulti?`<div style="margin-top:10px;background:#fafaf9;border-radius:12px;padding:10px;border:1px solid var(--bd)">
-        <div style="font-size:13px;font-weight:700">① 谁付的钱？</div>
+      ${isGroup?`<div style="margin-top:10px;background:#fafaf9;border-radius:12px;padding:10px;border:1px solid var(--bd)">
+        <div style="font-size:13px;font-weight:700">① 这笔花费是否共享 & 分摊？</div>
         <div class="chips">
-          ${t.members.map(m=>`<span class="chip ${f.payer===m?'bOn':''}" onclick="syncExpDraft();S.expForm.payer='${esc(m).replace(/'/g,"\\'")}';if(S.expForm.splitMode==='self')S.expForm.consumers=['${esc(m).replace(/'/g,"\\'")}'];render()">${esc(m)}</span>`).join('')}
+          <span class="chip ${f.splitMode==='all'?'on':''}" onclick="setSplitMode('all')">🌐 全员 AA (${t.members.length}人共享)</span>
+          <span class="chip ${f.splitMode==='custom'?'on':''}" onclick="setSplitMode('custom')">🎯 指定几人平摊/代付 (共享)</span>
+          <span class="chip ${f.splitMode==='private'?'pOn':''}" onclick="setSplitMode('private')">🔒 私密个人花费 (不共享)</span>
         </div>
-        <div style="font-size:13px;font-weight:700;margin-top:10px">② 是否需要 AA 分摊？</div>
+
+        ${f.splitMode!=='private'?`<div style="font-size:13px;font-weight:700;margin-top:10px">② 谁付的钱？</div>
         <div class="chips">
-          <span class="chip ${f.splitMode==='all'?'on':''}" onclick="setSplitMode('all')">👥 全员 AA (${t.members.length}人平摊)</span>
-          <span class="chip ${f.splitMode==='self'?'on':''}" onclick="setSplitMode('self')">🙋 不 AA（仅 ${esc(f.payer)} 个人）</span>
-          <span class="chip ${f.splitMode==='custom'?'on':''}" onclick="setSplitMode('custom')">🎯 指定几人 AA</span>
-        </div>
+          ${t.members.map(m=>`<span class="chip ${f.payer===m?'bOn':''}" onclick="syncExpDraft();S.expForm.payer='${esc(m).replace(/'/g,"\\'")}';render()">${esc(m)}</span>`).join('')}
+        </div>`:`<div class="sub" style="color:var(--priv);margin-top:6px">🔒 只保存在你这台手机里，不会上传到共享房间，同伴完全看不到。</div>`}
+
         ${f.splitMode==='custom'?`<div style="margin-top:8px">
-          <div class="sub">勾选参与这笔消费的人（平摊）：</div>
+          <div class="sub">勾选参与分摊的人（勾 1 人即为帮TA代付）：</div>
           <div class="chips">
             ${t.members.map(m=>{const on=f.consumers.includes(m);return `<span class="chip ${on?'bOn':''}" onclick="toggleConsumer('${esc(m).replace(/'/g,"\\'")}')">${on?'✓ ':''}${esc(m)}</span>`}).join('')}
           </div>
         </div>`:''}
       </div>`:''}
 
-      <button class="btn" onclick="addExpense()">💾 保存这笔花费</button>
+      <button class="btn" ${S.busy?'disabled':''} onclick="addExpense()">${S.busy?'正在同步…':(isGroup&&f.splitMode!=='private'?'💾 保存并同步给同伴':'💾 保存到本机')}</button>
     </div>
 
     <!-- AA Settlement Card -->
-    ${isMulti&&t.expenses.length?`<div class="card">
+    ${isGroup&&t.expenses.length?`<div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <h2>🤝 AA 自动结算方案</h2>
-        <button class="sbtn o" onclick="exportExpenses()">📋 复制账单发群</button>
+        <h2>🤝 共同花费 AA 结算</h2>
+        <button class="sbtn o" onclick="exportExpenses()">📋 复制群对账单</button>
       </div>
       ${L.transfers.length?L.transfers.map(tr=>`<div class="aa-line">
         <span><b>${esc(tr.from)}</b> 需转给 <b>${esc(tr.to)}</b></span>
         <b>${fmtM(tr.eur)} <span style="font-weight:400;font-size:12px">(≈¥${(tr.eur*t.rate).toFixed(1)})</span></b>
-      </div>`).join(''):`<div class="sub" style="margin-top:6px">🎉 目前大家刚好两清，无需转账！</div>`}
+      </div>`).join(''):`<div class="sub" style="margin-top:6px">🎉 目前共同账单刚好两清，无需转账！</div>`}
       <table class="mtbl">
-        <tr><th>成员</th><th>已垫付</th><th>应分摊</th><th>净差额</th></tr>
+        <tr><th>成员</th><th>共同垫付</th><th>共同应摊</th><th>净差额</th></tr>
         ${L.allNames.map(m=>{const p=L.paid[m]||0,o=L.owed[m]||0,d=p-o;return `<tr><td><b>${esc(m)}</b></td><td>${fmtM(p)}</td><td>${fmtM(o)}</td><td style="color:${d>0.01?'var(--ok)':d<-0.01?'#dc2626':'var(--muted)'};font-weight:700">${d>=0?'+':''}${fmtM(d)}</td></tr>`}).join('')}
       </table>
     </div>`:''}
@@ -977,28 +1483,30 @@ function expenseTabHTML(){
     <!-- Expense List -->
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <h2>🧾 账单明细（${t.expenses.length}）</h2>
-        ${t.expenses.length?`<button class="sbtn" onclick="exportExpenses()">📤 导出账单</button>`:''}
+        <h2>🧾 账单流水（${combined.length}）</h2>
+        ${combined.length?`<button class="sbtn" onclick="exportExpenses()">📤 导出账单</button>`:''}
       </div>
-      ${!t.expenses.length?`<div class="sub" style="margin-top:8px">还没有记录花费，在上方输入金额即可记第一笔。</div>`:''}
+      ${!combined.length?`<div class="sub" style="margin-top:8px">还没有记录花费，在上方输入金额即可记第一笔。</div>`:''}
       <div style="margin-top:6px">
-        ${t.expenses.map(e=>{
+        ${combined.map(e=>{
           const cs=(e.consumers&&e.consumers.length)?e.consumers:[e.payer];
-          const isAA=cs.length>1;
           const per=Number(e.amount)/cs.length;
           return `<div class="exp-row">
-            <div class="exp-ic">${catEmoji(e.cat)}</div>
+            <div class="exp-ic" style="${e._priv?'background:var(--priv-bg)':''}">${catEmoji(e.cat)}</div>
             <div style="flex:1;min-width:0">
-              <div style="font-weight:700">${esc(e.title||e.cat)}</div>
+              <div style="font-weight:700">
+                ${esc(e.title||e.cat)}
+                ${isGroup?(e._priv?'<span class="tag pv">🔒 私密·仅自己</span>':'<span class="tag m">🌐 共同</span>'):''}
+              </div>
               <div class="sub">${new Date(e.date).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} · ${esc(e.cat)}
-                ${t.members.length>1||isAA?` · <b>${esc(e.payer)}</b>付 · ${isAA?`👥 ${cs.length}人AA (${cs.join('、')} 每人${fmtM(per,e.currency)})`:`🙋 仅${esc(cs[0])}个人(不AA)`}`:''}
+                ${!e._priv&&isGroup?` · <b>${esc(e.payer)}</b>付 · ${cs.length>1?`${cs.length}人AA (${cs.join('、')} 每人${fmtM(per,e.currency)})`:`帮 ${esc(cs[0])} 代付`}`:''}
               </div>
             </div>
             <div style="text-align:right;flex:none">
               <div style="font-weight:800;font-size:15.5px">${fmtM(e.amount,e.currency)}</div>
               ${e.currency==='CNY'?`<div class="sub">≈${fmtM(toEur(e,t.rate))}</div>`:`<div class="sub">≈¥${(e.amount*t.rate).toFixed(0)}</div>`}
             </div>
-            <button class="x" style="border:none;background:none;color:#bbb;font-size:16px;padding:4px;cursor:pointer" onclick="delExpense('${e.id}')">✕</button>
+            <button class="x" style="border:none;background:none;color:#bbb;font-size:16px;padding:4px;cursor:pointer" onclick="delExpense('${e.id}',${e._priv})">✕</button>
           </div>`}).join('')}
       </div>
     </div>
@@ -1014,7 +1522,7 @@ function syncExpDraft(){
 function setSplitMode(mode){
   syncExpDraft();S.expForm.splitMode=mode;
   if(mode==='all')S.expForm.consumers=[...S.trip.members];
-  else if(mode==='self')S.expForm.consumers=[S.expForm.payer];
+  else if(mode==='private')S.expForm.consumers=[S.trip.myName||S.trip.members[0]||'我'];
   else if(!S.expForm.consumers.length)S.expForm.consumers=[...S.trip.members];
   render();
 }
@@ -1024,25 +1532,29 @@ function toggleConsumer(m){
   S.expForm.consumers=cs.includes(m)?(cs.length>1?cs.filter(x=>x!==m):cs):[...cs,m];
   render();
 }
-function addMember(){
+async function addMember(){
   syncExpDraft();
-  const name=prompt('输入同行人名字或昵称（如：小王 / 妈妈 / 室友）',`同伴${S.trip.members.length}`);
+  const name=prompt('输入同行人名字或昵称（如：小王 / 室友）',`同伴${S.trip.members.length}`);
   if(!name||!name.trim())return;
   const n=name.trim();
   if(S.trip.members.includes(n)){alert('名字已存在');return}
   S.trip.members.push(n);
-  if(S.trip.members.length===2&&S.expForm.splitMode==='self')S.expForm.splitMode='all';
+  if(S.trip.members.length===2&&S.expForm.splitMode==='private')S.expForm.splitMode='all';
   if(S.expForm.splitMode==='all')S.expForm.consumers=[...S.trip.members];
-  S.expForm.showMembers=true;save();render();
+  S.expForm.showMembers=true;
+  save();
+  if(S.trip.roomCode)await pushRoomSettings();
+  else render();
 }
 function renameMe(){
   syncExpDraft();
   const old=S.trip.members[0];
-  const n=prompt('修改你的称呼（对账单里会显示这个名字）',old);
+  const n=prompt('修改你的称呼',old);
   if(!n||!n.trim())return;
   const nn=n.trim();
-  S.trip.members[0]=nn;
+  S.trip.members[0]=nn;S.trip.myName=nn;localStorage.setItem('tl_nick',nn);S.savedNick=nn;
   S.trip.expenses.forEach(e=>{if(e.payer===old)e.payer=nn;if(e.consumers)e.consumers=e.consumers.map(c=>c===old?nn:c)});
+  S.trip.privateExpenses.forEach(e=>{if(e.payer===old)e.payer=nn;if(e.consumers)e.consumers=e.consumers.map(c=>c===old?nn:c)});
   if(S.expForm.payer===old)S.expForm.payer=nn;
   S.expForm.consumers=S.expForm.consumers.map(c=>c===old?nn:c);
   save();render();
@@ -1050,36 +1562,75 @@ function renameMe(){
 function removeMember(idx){
   syncExpDraft();
   const m=S.trip.members[idx];
-  if(!confirm(`移除同行人「${m}」？（已记录的历史账单不会丢失）`))return;
+  if(!confirm(`移除同行人「${m}」？`))return;
   S.trip.members.splice(idx,1);
   if(!S.trip.members.includes(S.expForm.payer))S.expForm.payer=S.trip.members[0];
   S.expForm.consumers=S.expForm.consumers.filter(c=>S.trip.members.includes(c));
   if(!S.expForm.consumers.length)S.expForm.consumers=[S.trip.members[0]];
-  if(S.trip.members.length===1)S.expForm.splitMode='self';
+  if(S.trip.members.length===1)S.expForm.splitMode='private';
   save();render();
 }
-function editRate(){
+async function editRate(){
   syncExpDraft();
   const v=prompt('设置欧元兑人民币参考汇率（1 欧元 = ? 人民币）',String(S.trip.rate||7.7));
-  const num= parseFloat(v);
-  if(num>0){S.trip.rate=num;save();render()}
+  const num=parseFloat(v);
+  if(num>0){S.trip.rate=num;save();if(S.trip.roomCode)await pushRoomSettings();else render()}
 }
-function addExpense(){
+
+async function addExpense(){
   syncExpDraft();
   const amt=parseFloat(S.expForm.amount);
   if(!(amt>0)){alert('请输入大于 0 的金额');$('expAmt')?.focus();return}
-  const t=S.trip,f=S.expForm;
-  const consumers=t.members.length===1?[t.members[0]]:(f.splitMode==='all'?[...t.members]:f.splitMode==='self'?[f.payer]:[...f.consumers]);
-  t.expenses.unshift({
+  const t=S.trip,f=S.expForm,isGroup=!!(t.roomCode||t.members.length>1);
+  const isPriv=!isGroup||f.splitMode==='private';
+  const me=t.myName||t.members[0]||'我';
+  const item={
     id:uid(),date:Date.now(),amount:amt,currency:f.currency,cat:f.cat,
-    title:(f.title||'').trim()||f.cat,payer:t.members.length===1?t.members[0]:f.payer,
-    splitMode:t.members.length===1?'self':f.splitMode,consumers
-  });
-  save();resetExpForm({currency:f.currency,payer:f.payer,splitMode:t.members.length>1?f.splitMode:'self'});render();
+    title:(f.title||'').trim()||f.cat,
+    payer:isPriv?me:f.payer,
+    splitMode:isPriv?'private':f.splitMode,
+    consumers:isPriv?[me]:(f.splitMode==='all'?[...t.members]:[...f.consumers]),
+    createdBy:me
+  };
+  if(isPriv){
+    // STRICT PRIVACY: private expenses stay 100% in localStorage, NEVER sent to Supabase!
+    t.privateExpenses.unshift(item);
+    save();
+    resetExpForm({currency:f.currency,payer:f.payer,splitMode:f.splitMode});
+    render();
+    return;
+  }
+  if(t.roomCode){
+    S.busy=true;render();
+    try{
+      const snap=await sbRpc('tl_upsert_expense',{
+        p_code:t.roomCode,p_token:DEV_TOKEN,p_id:item.id,p_title:item.title,p_amount:item.amount,
+        p_currency:item.currency,p_cat:item.cat,p_payer:item.payer,p_split_mode:item.splitMode,
+        p_consumers:item.consumers,p_created_by:me,p_date:item.date
+      });
+      applyRoomSnapshot(t,snap);save();S.busy=false;
+      resetExpForm({currency:f.currency,payer:f.payer,splitMode:f.splitMode});render();
+    }catch(e){S.busy=false;alert(e.message||e);render()}
+  }else{
+    t.expenses.unshift(item);save();
+    resetExpForm({currency:f.currency,payer:f.payer,splitMode:f.splitMode});render();
+  }
 }
-function delExpense(id){
+
+async function delExpense(id,isPriv){
   if(!confirm('删除这笔花费记录？'))return;
-  S.trip.expenses=S.trip.expenses.filter(e=>e.id!==id);save();render();
+  const t=S.trip;
+  if(isPriv){
+    t.privateExpenses=t.privateExpenses.filter(e=>e.id!==id);save();render();return;
+  }
+  if(t.roomCode){
+    try{
+      const snap=await sbRpc('tl_delete_expense',{p_code:t.roomCode,p_token:DEV_TOKEN,p_id:id});
+      applyRoomSnapshot(t,snap);save();render();
+    }catch(e){alert(e.message||e)}
+  }else{
+    t.expenses=t.expenses.filter(e=>e.id!==id);save();render();
+  }
 }
 
 /* ================= Exports ================= */
@@ -1088,32 +1639,49 @@ async function shareOrCopy(title,txt){
   try{await navigator.clipboard.writeText(txt);alert('已复制到剪贴板，可直接粘贴到微信')}catch(e){prompt('复制以下内容',txt)}
 }
 function exportExpenses(){
-  const t=S.trip,L=calcLedger(t),isMulti=t.members.length>1;
-  const lines=[`【${t.title} · 旅行账单】`,`总支出：${fmtM(L.totalEur)}（约 ¥${(L.totalEur*t.rate).toFixed(1)}，按 1€=${t.rate}¥）`];
-  if(isMulti){
-    lines.push(`同行人（${t.members.length}人）：${t.members.join('、')}`);
+  const t=S.trip,L=calcLedger(t),isGroup=!!(t.roomCode||t.members.length>1);
+  if(isGroup){
+    // Group export ONLY includes shared expenses — NEVER exposes privateExpenses!
+    const lines=[`【${t.title} · 共同花费 AA 对账单】`,`共同总支出：${fmtM(L.sharedEur)}（约 ¥${(L.sharedEur*t.rate).toFixed(1)}，按 1€=${t.rate}¥）`,`同行人（${t.members.length}人）：${t.members.join('、')}`];
     lines.push('\n--- AA 结算方案 ---');
     if(L.transfers.length)L.transfers.forEach(tr=>lines.push(`👉 ${tr.from} 转给 ${tr.to}：${fmtM(tr.eur)}（约 ¥${(tr.eur*t.rate).toFixed(1)}）`));
     else lines.push('大家已两清，无需转账');
-    lines.push('\n--- 每人汇总 ---');
+    lines.push('\n--- 每人共同账汇总 ---');
     L.allNames.forEach(m=>lines.push(`${m}：实付 ${fmtM(L.paid[m]||0)} | 应摊 ${fmtM(L.owed[m]||0)}`));
+    lines.push('\n--- 共同花费明细 ---');
+    t.expenses.forEach((e,i)=>{
+      const cs=(e.consumers&&e.consumers.length)?e.consumers:[e.payer];
+      lines.push(`${i+1}. [${e.cat}] ${e.title}：${fmtM(e.amount,e.currency)}（${e.payer}付，${cs.length>1?cs.join('/')+' AA':'帮'+cs[0]+'代付'}）`);
+    });
+    shareOrCopy(t.title+'共同账单',lines.join('\n'));
+  }else{
+    const all=[...t.expenses,...t.privateExpenses].sort((a,b)=>b.date-a.date);
+    const tot=L.sharedEur+L.privEur;
+    const lines=[`【${t.title} · 个人旅行账单】`,`总支出：${fmtM(tot)}（约 ¥${(tot*t.rate).toFixed(1)}）`,'\n--- 明细 ---'];
+    all.forEach((e,i)=>lines.push(`${i+1}. [${e.cat}] ${e.title}：${fmtM(e.amount,e.currency)}`));
+    shareOrCopy(t.title+'账单',lines.join('\n'));
   }
-  lines.push('\n--- 花费明细 ---');
-  t.expenses.forEach((e,i)=>{
-    const cs=(e.consumers&&e.consumers.length)?e.consumers:[e.payer];
-    lines.push(`${i+1}. [${e.cat}] ${e.title}：${fmtM(e.amount,e.currency)}${isMulti?`（${e.payer}付，${cs.length>1?cs.join('/')+' AA':'仅'+cs[0]}）`:''}`);
-  });
-  shareOrCopy(t.title+'账单',lines.join('\n'));
 }
 function exportLog(){
-  const t=S.trip,L=calcLedger(t);
-  const lines=[`【同路测试记录】${t.title}（${t.city||'-'}）`,`花费笔数：${t.expenses.length} 笔（共 ${fmtM(L.totalEur)}） · 模型 ${S.model}`];
-  t.days.forEach(d=>{lines.push('\n'+d.label);d.places.forEach((p,i)=>lines.push(`${i+1}. ${p.name} / ${p.name_local||''} [定位:${({map:'地图',ai:'AI估计',none:'未找到',manual:'手动'})[p.geo]||'-'}]${p.visited?' ✓到过':''}${p.note?' 📝'+p.note:''}`))});
+  const t=S.trip,L=calcLedger(t),ds=activeDays(t);
+  const lines=[`【同路测试记录】${t.title}（${t.city||'-'}）`,`共同花费：${t.expenses.length} 笔（${fmtM(L.sharedEur)}） · 模型 ${S.model}`];
+  ds.forEach(d=>{lines.push('\n'+d.label);d.places.forEach((p,i)=>lines.push(`${i+1}. ${p.name} / ${p.name_local||''} [定位:${({map:'地图',ai:'AI估计',none:'未找到',manual:'手动'})[p.geo]||'-'}]${p.visited?' ✓到过':''}${p.note?' 📝'+p.note:''}`))});
   shareOrCopy('同路测试记录',lines.join('\n'));
 }
 
+/* ================= Startup & Deep-link ?room=CODE ================= */
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-render();
+(function boot(){
+  const params=new URLSearchParams(location.search);
+  const rCode=(params.get('room')||'').trim().toUpperCase();
+  if(rCode){
+    history.replaceState({},'',location.pathname);
+    const existing=S.trips.find(t=>t.roomCode===rCode);
+    if(existing){openTrip(existing.id,'share');return}
+    openJoinModal(rCode);return;
+  }
+  render();
+})();
 </script>
 </body>
 </html>
