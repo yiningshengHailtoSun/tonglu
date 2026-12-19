@@ -3,113 +3,383 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#f97316">
+<meta name="theme-color" content="#ea580c">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<title>同路 · 攻略地图</title>
+<title>同路 · 攻略与旅行伴侣</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff8ef;color:#222;font-size:16px}
-.wrap{max-width:560px;margin:0 auto;padding:16px 14px 60px}
-h1{font-size:24px}h1 span{color:#f97316}
-.sub{color:#777;font-size:13px;margin-top:3px;line-height:1.5}
-.card{background:#fff;border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
-.btn{display:block;width:100%;border:none;border-radius:14px;padding:14px;font-size:17px;font-weight:700;background:#f97316;color:#fff;cursor:pointer;margin-top:12px;text-align:center;text-decoration:none}
-.btn.g{background:#fff;color:#333;border:1px solid #e5e5e5;font-weight:600}
-.btn:disabled{opacity:.5}
-.sbtn{border:1px solid #e5e5e5;background:#fff;border-radius:10px;padding:6px 10px;font-size:13px;cursor:pointer;color:#333;text-decoration:none;display:inline-block}
-.sbtn.o{background:#f97316;color:#fff;border-color:#f97316}
-.sbtn.on{background:#10b981;color:#fff;border-color:#10b981}
-input,textarea{width:100%;border:1px solid #ddd;border-radius:12px;padding:10px;font-size:15px;font-family:inherit;margin-top:6px}
-label{font-size:14px;font-weight:600;display:block;margin-top:10px}
-.warn{background:#fef3c7;color:#92400e;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px;line-height:1.5}
-.err{background:#fee2e2;color:#991b1b;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px;white-space:pre-wrap}
-.trip{display:flex;gap:10px;align-items:center;cursor:pointer}
-.trip .ic{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#fda4af,#f97316);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
-.trip .x{margin-left:auto;border:none;background:none;color:#bbb;font-size:18px;cursor:pointer;padding:6px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--pri:#ea580c;--pri-bg:#fff7ed;--pri-bd:#fed7aa;--bg:#f8f6f2;--card:#ffffff;--txt:#1c1917;--muted:#78716c;--bd:#e7e5e4;--ok:#059669;--ok-bg:#ecfdf5;--blue:#2563eb;--blue-bg:#eff6ff}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.5}
+.wrap{max-width:600px;margin:0 auto;padding:18px 14px 80px}
+h1{font-size:23px;font-weight:800;letter-spacing:-.3px}h1 span{color:var(--pri)}
+h2{font-size:17px;font-weight:700}
+.sub{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.5}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-top:12px;border:1px solid rgba(0,0,0,.05);box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.entry{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px 12px;cursor:pointer;text-align:left;transition:.15s;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.entry:active{transform:scale(.98)}
+.entry.pri{background:linear-gradient(135deg,#ea580c,#f97316);color:#fff;border:none}
+.entry.pri .sub{color:rgba(255,255,255,.88)}
+.entry .eic{font-size:26px;margin-bottom:6px}
+.entry b{font-size:16px;display:block}
+.btn{display:block;width:100%;border:none;border-radius:14px;padding:13px 16px;font-size:16px;font-weight:700;background:var(--pri);color:#fff;cursor:pointer;margin-top:12px;text-align:center;text-decoration:none}
+.btn.g{background:#fff;color:var(--txt);border:1px solid var(--bd);font-weight:600}
+.btn.b{background:var(--blue);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.sbtn{border:1px solid var(--bd);background:#fff;border-radius:10px;padding:6px 10px;font-size:13px;cursor:pointer;color:var(--txt);text-decoration:none;display:inline-flex;align-items:center;gap:4px;font-weight:500}
+.sbtn.o{background:var(--pri);color:#fff;border-color:var(--pri)}
+.sbtn.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.sbtn.b{background:var(--blue-bg);color:var(--blue);border-color:#bfdbfe}
+input,textarea,select{width:100%;border:1px solid #d6d3d1;border-radius:12px;padding:10px 12px;font-size:15px;font-family:inherit;margin-top:6px;background:#fff;color:var(--txt)}
+label{font-size:13px;font-weight:600;display:block;margin-top:10px;color:#44403c}
+.warn{background:#fef3c7;color:#92400e;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:12px;line-height:1.5}
+.err{background:#fee2e2;color:#991b1b;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:12px;white-space:pre-wrap}
+.trip{display:flex;gap:12px;align-items:center;cursor:pointer}
+.trip .ic{width:46px;height:46px;border-radius:13px;background:var(--pri-bg);color:var(--pri);border:1px solid var(--pri-bd);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.trip .x{margin-left:auto;border:none;background:none;color:#a8a29e;font-size:18px;cursor:pointer;padding:6px}
 .thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.thumbs img{width:64px;height:96px;object-fit:cover;border-radius:8px;border:1px solid #eee}
-.step{font-size:14px;padding:4px 0;color:#aaa}.step.done{color:#222}.step.cur{color:#f97316;font-weight:600}
-/* trip view */
-.top{position:sticky;top:0;z-index:500;background:#fff8ef;padding:10px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #f0e6d8}
-.top b{flex:1;font-size:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.back{border:none;background:none;font-size:22px;color:#f97316;cursor:pointer;padding:0 6px}
-#map{height:42vh;min-height:260px;width:100%}
+.thumbs img{width:64px;height:92px;object-fit:cover;border-radius:8px;border:1px solid var(--bd)}
+.step{font-size:14px;padding:4px 0;color:#a8a29e}.step.done{color:var(--txt)}.step.cur{color:var(--pri);font-weight:600}
+
+/* top bar & nav tabs */
+.top{position:sticky;top:0;z-index:500;background:rgba(248,246,242,.95);backdrop-filter:blur(8px);padding:10px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--bd)}
+.top b{flex:1;font-size:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.back{border:none;background:none;font-size:24px;color:var(--pri);cursor:pointer;padding:0 6px 0 0;line-height:1}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 14px;background:var(--bg);max-width:600px;margin:0 auto}
+.seg button{border:1px solid var(--bd);background:#fff;border-radius:12px;padding:9px;font-size:14px;font-weight:700;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--txt);color:#fff;border-color:var(--txt)}
+
+/* map & trip */
+.tmain{max-width:600px;margin:0 auto;padding-bottom:60px}
+#map{height:38vh;min-height:240px;width:100%;border-bottom:1px solid var(--bd)}
 .days{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 4px}.days::-webkit-scrollbar{height:0}
-.day{flex:none;border:1px solid #f3d3b5;background:#fff;border-radius:16px;padding:6px 12px;font-size:14px;cursor:pointer}
-.day.on{background:#f97316;color:#fff;border-color:#f97316}
+.day{flex:none;border:1px solid var(--bd);background:#fff;border-radius:20px;padding:6px 13px;font-size:13px;font-weight:600;cursor:pointer;color:#57534e}
+.day.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 .acts{display:flex;gap:6px;flex-wrap:wrap;padding:6px 14px}
-.place{background:#fff;border-radius:14px;padding:12px;margin:8px 14px 0;box-shadow:0 1px 6px rgba(0,0,0,.05);border-left:5px solid #f97316}
-.place.vis{opacity:.55}
-.place .hd{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
-.num{width:26px;height:26px;border-radius:50%;background:#f97316;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
+.place{background:#fff;border-radius:16px;padding:13px;margin:10px 14px 0;border:1px solid rgba(0,0,0,.06);border-left:5px solid var(--pri);box-shadow:0 2px 6px rgba(0,0,0,.03)}
+.place.vis{opacity:.58}
+.place .hd{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.num{width:26px;height:26px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none;margin-top:1px}
 .pname{font-weight:700;font-size:16px}
-.plocal{font-size:12px;color:#888}
-.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:8px;background:#f3f4f6;color:#555;margin-right:4px}
-.tag.w{background:#fee2e2;color:#b91c1c}.tag.m{background:#dbeafe;color:#1e40af}
-.pdesc{font-size:14px;margin-top:6px;line-height:1.5}
-.ptips{font-size:13px;margin-top:4px;background:#fff7ed;border-radius:8px;padding:6px 8px;line-height:1.5}
-.pnote{font-size:13px;margin-top:4px;background:#eef2ff;color:#3730a3;border-radius:8px;padding:6px 8px}
-.pbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.near{margin:8px 14px 0;background:#ecfdf5;color:#065f46;border-radius:12px;padding:10px 12px;font-size:14px}
-.fixing{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:600;background:#1f2937;color:#fff;padding:8px 12px;border-radius:12px;font-size:13px}
-.mk{width:28px;height:28px;border-radius:50%;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
-details{margin:10px 14px 0;background:#fff;border-radius:14px;padding:10px 12px}
+.plocal{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:8px;background:#f5f5f4;color:#57534e;margin:2px 4px 0 0;font-weight:500}
+.tag.w{background:#fee2e2;color:#b91c1c}.tag.m{background:#dbeafe;color:#1e40af}.tag.ok{background:var(--ok-bg);color:var(--ok)}
+.pdesc{font-size:14px;margin-top:8px;color:#292524}
+.intro{margin-top:8px;background:#fafaf9;border:1px solid #f0efed;border-radius:12px;padding:10px 11px;font-size:13.5px;line-height:1.6}
+.intro-row{margin-top:6px}.intro-row:first-child{margin-top:0}
+.intro-lbl{font-weight:700;color:#44403c;margin-right:4px}
+.intro-ref{font-size:11px;color:var(--muted);margin-top:4px}
+.ptips{font-size:13px;margin-top:6px;background:var(--pri-bg);border-radius:10px;padding:7px 10px;color:#7c2d12}
+.pnote{font-size:13px;margin-top:6px;background:#eef2ff;color:#3730a3;border-radius:10px;padding:7px 10px}
+.pbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.near{margin:8px 14px 0;background:var(--ok-bg);color:#065f46;border-radius:12px;padding:10px 12px;font-size:13.5px}
+.fixing{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:600;background:#1c1917;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;white-space:nowrap}
+.mk{width:28px;height:28px;border-radius:50%;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+details{margin:10px 14px 0;background:#fff;border-radius:14px;padding:11px 13px;border:1px solid rgba(0,0,0,.05)}
 details summary{font-weight:700;cursor:pointer}
-details li{font-size:14px;margin:6px 0 0 18px;line-height:1.5}
+details li{font-size:13.5px;margin:6px 0 0 18px;line-height:1.5}
+
+/* explore & preview checklist */
+.spot{background:#fff;border-radius:16px;padding:13px;margin-top:10px;border:2px solid transparent;box-shadow:0 2px 6px rgba(0,0,0,.03);cursor:pointer;transition:.12s}
+.spot.sel{border-color:var(--pri);background:#fffdf9}
+.spot-hd{display:flex;gap:10px;align-items:flex-start}
+.chk{width:24px;height:24px;border-radius:7px;border:2px solid #d6d3d1;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;flex:none;margin-top:2px}
+.spot.sel .chk{background:var(--pri);border-color:var(--pri)}
+.dock{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border-top:1px solid var(--bd);padding:10px 14px calc(12px + env(safe-area-inset-bottom));z-index:600}
+.dock-in{max-width:600px;margin:0 auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* expenses & AA */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.stat-box{background:#fafaf9;border-radius:12px;padding:10px 12px;border:1px solid var(--bd)}
+.stat-box .big{font-size:20px;font-weight:800;margin-top:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{border:1px solid var(--bd);background:#fff;border-radius:18px;padding:5px 11px;font-size:13px;cursor:pointer;font-weight:500}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.chip.bOn{background:var(--blue);color:#fff;border-color:var(--blue)}
+.exp-row{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #f5f5f4}
+.exp-row:last-child{border-bottom:none}
+.exp-ic{width:38px;height:38px;border-radius:11px;background:#f5f5f4;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.aa-line{background:var(--blue-bg);color:#1e3a8a;border-radius:11px;padding:9px 12px;margin-top:6px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.bar-row{display:flex;align-items:center;gap:8px;font-size:12.5px;margin-top:6px}
+.bar-bg{flex:1;height:7px;background:#f5f5f4;border-radius:4px;overflow:hidden}
+.bar-fg{height:100%;background:var(--pri);border-radius:4px}
+table.mtbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+table.mtbl th,table.mtbl td{padding:6px 4px;text-align:right;border-bottom:1px solid #f5f5f4}
+table.mtbl th:first-child,table.mtbl td:first-child{text-align:left}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
+/* ================= curated Italy 4-city catalog ================= */
+const CATALOG={
+  '威尼斯':{city:'威尼斯',local:'Venezia',tips:['买 1 日/2 日水上巴士 Vaporetto 通票比单次（€9.5/75分钟）划算很多','12 月底可能遇到 acqua alta 涨潮积水，可备防水鞋套','12.25 圣诞节与 1.1 元旦部分博物馆闭馆或缩短时间，12.26 多数正常开放但建议查官网'],spots:[
+    {name:'圣马可广场与圣马可大教堂',name_local:'Basilica di San Marco',type:'景点',lat:45.4345,lng:12.3397,duration:'1.5小时',
+      desc:'威尼斯共和国的精神与政治中心，拜占庭金色镶嵌画杰作',
+      history:'始建于 9 世纪，用以安放从亚历山大港迎回的圣马可遗骨。教堂融合拜占庭圆顶与哥特装饰，内部超过 8000 平方米的金色玻璃马赛克让它被称为“黄金教堂”；二楼露台收藏着四匹古罗马青铜骏马真迹。',
+      ticket:'教堂主殿约 €3–6（官网免排队预约约 €6），黄金祭坛画 Pala d\'Oro 与博物馆另购；钟楼登顶约 €10。',
+      tips:'严禁穿无袖/短裤入内（冬季大衣没问题），大包需免费寄存；广场上花神咖啡馆坐下有现场音乐附加费，站吧台喝则是普通价。'},
+    {name:'总督府与叹息桥',name_local:'Palazzo Ducale & Ponte dei Sospiri',type:'景点',lat:45.4337,lng:12.3404,duration:'2小时',
+      desc:'昔日威尼斯最高权力中心，内部直接走过叹息桥进入古监狱',
+      history:'威尼斯哥特式世俗建筑巅峰，历代总督办公与议会所在地。大议事厅墙上有丁托列托绘制的世界最大油画之一《天堂》。参观路线会亲自走过密封石桥“叹息桥”——因囚犯受审后最后一眼望见潟湖感叹而得名。',
+      ticket:'圣马可广场博物馆通票约 €30（含总督府+科雷尔博物馆，提前 30 天官网买早鸟略便宜，学生凭证有优惠）。',
+      tips:'拍叹息桥外观要去总督府旁边的麦秆桥 Ponte della Paglia，早上 9 点前或傍晚人最少。'},
+    {name:'里亚托桥与里亚托市场',name_local:'Ponte di Rialto',type:'景点',lat:45.4380,lng:12.3359,duration:'45分钟',
+      desc:'大运河上最古老、最具标志性的文艺复兴石拱桥',
+      history:'12 世纪最初为木浮桥，现存单孔石桥建于 1591 年，曾是连接大运河两岸唯一的步行通道。桥旁里亚托市场自 1097 年起就是威尼斯香料、丝绸与海鲜贸易心脏。',
+      ticket:'全天免费开放；旁边德国商馆 Fondaco dei Tedeschi 顶楼观景台若开放需官网免费预约。',
+      tips:'海鲜蔬果市场仅上午营业（周日/节假日休市）；桥台阶人群密集，背包建议背在胸前。'},
+    {name:'All\'Arco 传统小酒馆',name_local:'Bacaro All\'Arco',type:'餐厅',lat:45.4386,lng:12.3343,duration:'40分钟',
+      desc:'里亚托市场巷子里的老字号立吞小酒馆，体验威尼斯 Cicchetti',
+      history:'由父子两代经营的传统威尼斯 Bacaro（街角小酒馆）。过去商贩清晨收市后在这里喝一小杯 Ombra 葡萄酒配一口面包小食 Cicchetti，是威尼斯最地道的生活方式。',
+      ticket:'无需预约，Cicchetti 小食约 €2.5–4/个，杯装酒或 Spritz 约 €3.5–5。',
+      tips:'只开白天（约 10:00–14:30，周日或周三可能店休，去前看一眼地图营业状态），基本站着吃。'},
+    {name:'沉水书店',name_local:'Libreria Acqua Alta',type:'购物',lat:45.4378,lng:12.3428,duration:'30分钟',
+      desc:'把书装进贡多拉和浴缸防潮的奇幻二手书店',
+      history:'因为威尼斯冬季常涨潮淹水（Acqua Alta），店主索性把成千上万本书放进一艘真贡多拉、小船和浴缸里保存；后院用被水泡坏的旧百科全书垒成了一座“书梯”。',
+      ticket:'免费入内。',
+      tips:'店面过道极窄，旺季后院书梯拍照可能排 10–15 分钟队；店里有几只不怕人的猫。'},
+    {name:'学院桥与大运河日落',name_local:'Ponte dell\'Accademia',type:'景点',lat:45.4317,lng:12.3289,duration:'30分钟',
+      desc:'威尼斯公认最经典的明信片机位，正对安康圣母教堂圆顶',
+      history:'大运河四座跨河大桥之一，现存木铁混合拱桥建于 1933 年。站在桥顶向东望去，大运河呈优美 S 形延展，尽头正是安康圣母大教堂的白色巴洛克穹顶。',
+      ticket:'桥面全天免费；桥头的威尼斯学院美术馆（收藏威尼斯画派真迹）门票约 €15。',
+      tips:'12 月威尼斯日落约在 16:30 左右，建议 16:00 前上桥占靠东侧栏杆的位置。'},
+    {name:'安康圣母大教堂',name_local:'Basilica di Santa Maria della Salute',type:'景点',lat:45.4308,lng:12.3346,duration:'35分钟',
+      desc:'为感恩黑死病退去而建的白色八角巴洛克大教堂',
+      history:'1630 年黑死病夺走威尼斯近三分之一人口，议会立誓若瘟疫平息便建堂献给圣母。建筑师隆盖纳设计了独特的八角形与巨型涡卷飞扶壁，地基打下逾百万根木桩。',
+      ticket:'教堂主殿免费开放；圣器室（含提香名画）约 €6。',
+      tips:'中午 12:00–15:00 通常午休闭门，注意避开午休时段；旁边海关角尖端吹风看海景极好。'},
+    {name:'彩色岛',name_local:'Burano',type:'景点',lat:45.4854,lng:12.4167,duration:'3小时',
+      desc:'五彩斑斓的渔民与蕾丝小岛，随手一拍都是高饱和色彩',
+      history:'传说岛上渔民为了在大雾弥漫的冬日潟湖返航时一眼认出自家房子，将外墙刷成鲜艳撞色；如今居民重新粉刷外墙必须向市政府申请配色许可。岛上手工蕾丝工艺传承数百年。',
+      ticket:'登岛免费（需乘 12 路水上巴士，单程约 45 分钟，含在日票内）；蕾丝博物馆约 €5。',
+      tips:'从本岛北侧 Fondamente Nove 码头坐 12 路船；冬天天黑早且海风冷，建议上午出发、下午 3 点前返程。'}
+  ]},
+  '佛罗伦萨':{city:'佛罗伦萨',local:'Firenze',tips:['佛罗伦萨老城极小，全程靠步行即可，不要打车或开车进 ZTL 限行区','乌菲兹与学院美术馆（大卫像）周一定期闭馆，务必提前官网订分时票','吃佛罗伦萨 T 骨牛排 Bistecca 按公斤计价，一般 1kg 起烤，适合 2 人以上分食'],spots:[
+    {name:'圣母百花大教堂与穹顶',name_local:'Cattedrale di Santa Maria del Fiore',type:'景点',lat:43.7731,lng:11.2560,duration:'2小时',
+      desc:'文艺复兴建筑的开端，布鲁内莱斯基无脚手架建成的红砖巨型穹顶',
+      history:'历时 140 余年建成，外墙由粉、白、绿三色大理石拼接。1436 年布鲁内莱斯基首创双层鱼骨砖砌结构封顶，跨度近 45 米，至今仍是世界最大砖石穹顶。',
+      ticket:'教堂主殿免费（排队久且看点少）；强烈建议买官方联票：Brunelleschi Pass 约 €30（含登穹顶+钟楼+洗礼堂+博物馆）或 Giotto Pass 约 €20（含登钟楼，拍穹顶外观更好看）。',
+      tips:'登穹顶必须提前官网抢时段票，共 463 级台阶无电梯；周日主殿不对游客开放。'},
+    {name:'乌菲兹美术馆',name_local:'Galleria degli Uffizi',type:'景点',lat:43.7678,lng:11.2553,duration:'2.5小时',
+      desc:'美第奇家族留下的文艺复兴艺术宝库，藏有《春》《维纳斯的诞生》',
+      history:'原为 1560 年科西莫一世大公建造的政务办公楼（Uffizi 即“办公室”），后美第奇家族将历代收藏陈列于顶层长廊，末代女继承人遗嘱要求所有藏品永远留在佛罗伦萨向公众展示。',
+      ticket:'旺季约 €25 + €4 预约费，冬季淡季（11–2月）官网票常有优惠约 €12–16；周一闭馆。',
+      tips:'一定要认准官网 uffizi.it 订票，提前 15 分钟到 3 号门换票；从二楼按年代顺序逛最顺。'},
+    {name:'佛罗伦萨学院美术馆（大卫像）',name_local:'Galleria dell\'Accademia',type:'景点',lat:43.7769,lng:11.2587,duration:'1小时',
+      desc:'米开朗基罗 26 岁凿出的 5.17 米《大卫》大理石雕像真迹所在地',
+      history:'1501 年年轻的米开朗基罗接手一块曾被两位雕塑家弃用的残损大理石，耗时三年雕出决战歌利亚前目光如炬的大卫（领主广场露天那尊是复制品）。走廊两侧还有他未完成的《囚徒》系列，仿佛人物正从石头中挣脱。',
+      ticket:'约 €16 + €4 预约费（18–25 岁欧盟学生有减免）；周一闭馆。',
+      tips:'馆不大，1 小时足够；没买到预约票现场排队往往要 1–2 小时，建议选早上第一场或傍晚场。'},
+    {name:'老桥（维琪奥桥）',name_local:'Ponte Vecchio',type:'景点',lat:43.7680,lng:11.2531,duration:'30分钟',
+      desc:'阿诺河上唯一幸存的中世纪廊桥，桥上全是百年金银珠宝铺',
+      history:'建于 1345 年，二战德军撤退炸毁佛罗伦萨所有桥梁时唯独保留了它。桥上最初是肉铺和皮革作坊，1593 年美第奇大公嫌气味难闻下令全部改为金匠珠宝店；二楼则是连接旧宫与皮蒂宫的瓦萨里秘密走廊。',
+      ticket:'全天免费通行。',
+      tips:'拍老桥全景最佳机位在它西侧相邻的圣三一桥 Ponte Santa Trinita 上，日落时分金光洒在桥屋上最美。'},
+    {name:'领主广场与旧宫',name_local:'Piazza della Signoria & Palazzo Vecchio',type:'景点',lat:43.7696,lng:11.2558,duration:'45分钟',
+      desc:'露天文艺复兴雕塑博物馆，共和国市政厅高塔耸立',
+      history:'数百年来佛罗伦萨的政治舞台。广场一侧的佣兵凉廊免费陈列着切利尼青铜《珀尔修斯斩女妖美杜莎》与詹波隆那《强掳萨宾妇女》真迹；旧宫五百人大厅气势恢宏。',
+      ticket:'广场与佣兵凉廊全天免费；进入旧宫博物馆或登阿诺尔福塔约 €12.5 起。',
+      tips:'旧宫门口立着大卫等比例复制品和海神喷泉，夜晚亮灯后散步氛围极佳。'},
+    {name:'米开朗基罗广场',name_local:'Piazzale Michelangelo',type:'景点',lat:43.7629,lng:11.2650,duration:'1小时',
+      desc:'俯瞰佛罗伦萨红瓦全城、百花大教堂穹顶与阿诺河的最高观景台',
+      history:'1869 年城市改造时在阿诺河南岸山丘修建的全景露台，中央矗立着青铜版大卫像。从这里能把百花大教堂、乔托钟楼、旧宫塔楼和老桥同时收入一张照片。',
+      ticket:'全天免费开放。',
+      tips:'从老桥步行上山约 20–25 分钟（也可坐 12/13 路公交）；日落前 40 分钟台阶就坐满人，带瓶饮料边听街头吉他边看夕阳，注意天黑下山保暖。'},
+    {name:'中央市场（牛肚包与美食层）',name_local:'Mercato Centrale Firenze',type:'餐厅',lat:43.7764,lng:11.2533,duration:'1小时',
+      desc:'19 世纪铸铁玻璃菜市场，一楼吃老字号牛肚包，二楼美食广场',
+      history:'建于 1874 年佛罗伦萨曾短暂作为意大利首都时期。一楼保留传统生鲜肉铺与传奇摊位 Da Nerbone（1872 年开业），二楼则是营业到深夜的现代意式美食集市。',
+      ticket:'免费进入，牛肚包 Lampredotto 约 €5–6/个，二楼简餐人均 €12–20。',
+      tips:'一楼 Da Nerbone 只开白天且周日休市，点餐记得说要绿酱 salsa verde 和一点辣 piccante；二楼天天营业到深夜。'},
+    {name:'皮蒂宫与波波里花园',name_local:'Palazzo Pitti & Giardino di Boboli',type:'景点',lat:43.7652,lng:11.2500,duration:'2小时',
+      desc:'美第奇家族买下的宏伟王宫与意大利文艺复兴园林典范',
+      history:'原为银行家皮蒂与美第奇斗富所建，结果破产被美第奇家族买下扩建为大公官邸。宫内帕拉蒂纳画廊挂满拉斐尔与提香真迹，后山波波里花园开创了欧洲皇家园林范式。',
+      ticket:'皮蒂宫约 €16，波波里花园约 €10，联票约 €22（冬季略便宜）；周一皮蒂宫闭馆。',
+      tips:'如果博物馆看累了，只逛阿诺河南岸（Oltrarno）手工艺小巷和圣灵广场也非常惬意。'}
+  ]},
+  '罗马':{city:'罗马',local:'Roma',tips:['罗马地铁 A/B 线刷带芯片的非接银行卡或 Apple Pay 可直接进闸机（Tap & Go），超方便','地铁门边、特莱维喷泉、火车站 Termini 小偷较多，手机挂绳、包拉链朝前','斗兽场与梵蒂冈博物馆必须提前官网实名抢票，现场基本没票且黄牛贵一倍'],spots:[
+    {name:'古罗马斗兽场与古罗马广场',name_local:'Colosseo & Foro Romano',type:'景点',lat:41.8902,lng:12.4922,duration:'3小时',
+      desc:'古罗马帝国象征，联票一并游览帕拉蒂尼山与古罗马政治中心遗址',
+      history:'公元 80 年建成的大竞技场，可容纳逾 5 万名观众观看角斗士搏斗与猛兽狩猎，地下设有精密升降机关。紧邻的古罗马广场与帕拉蒂尼山则是罗马建城传说发源地与凯撒、奥古斯都时代的帝国心脏。',
+      ticket:'官方普通联票 €18（24 小时内有效：斗兽场按预约时段进 + 古罗马广场&帕拉蒂尼山 1 次）；含竞技场中央地板或地下层的 Full Experience 约 €24。',
+      tips:'认准官方售票 ticketing.colosseo.it（实名制，入场必查护照原件或照片！）；12.25 与 1.1 闭馆，每月第一个周日免费但不预约要排长队。'},
+    {name:'万神殿',name_local:'Pantheon',type:'景点',lat:41.8986,lng:12.4769,duration:'45分钟',
+      desc:'近两千年完好无损的古罗马无钢筋混凝土穹顶奇迹，拉斐尔长眠于此',
+      history:'哈德良皇帝于公元 125 年前后重建，穹顶直径与高度同为 43.3 米，恰好能装下一个完整球体；顶部直径 9 米的圆孔（Oculus）是唯一采光源，雨水落下由地面微凸排水孔排走。文艺复兴画圣拉斐尔与意大利开国国王均葬于殿内。',
+      ticket:'现已改为收费约 €5（18 岁以下免费，官网 museiitaliani.it 可买或现场排队刷卡/现金两个通道）。',
+      tips:'晴天正午前后光柱斜射进穹顶最震撼；入内需保持安静、脱帽；旁边金杯咖啡 Tazza d\'Oro 值得顺路喝一杯。'},
+    {name:'特莱维喷泉（许愿池）',name_local:'Fontana di Trevi',type:'景点',lat:41.9009,lng:12.4833,duration:'30分钟',
+      desc:'罗马最大的巴洛克喷泉，《罗马假日》经典场景',
+      history:'1762 年竣工，位于古罗马贞女水道桥终点。中央海神驾驭飞马贝壳战车破浪而出，象征大海的狂暴与平静。背对喷泉右手拿硬币从左肩抛入池中：一枚重返罗马，两枚收获爱情。',
+      ticket:'免费（注：罗马市政近年对池边下层台阶实行限流排队管控，甚至讨论过微额预约制，按现场指引排队即可，很快）。',
+      tips:'白天 10 点到晚上 10 点人山人海，早上 8 点前去几乎包场；严禁坐在池沿吃冰淇淋或戏水（会被警察罚款）。'},
+    {name:'梵蒂冈博物馆与西斯廷礼拜堂',name_local:'Musei Vaticani & Cappella Sistina',type:'景点',lat:41.9065,lng:12.4536,duration:'3小时',
+      desc:'历代教皇五百年艺术收藏，终点是米开朗基罗《创世纪》天顶画',
+      history:'世界最顶级博物馆之一，必看《拉奥孔》、拉斐尔画室《雅典学院》、地图廊，以及压轴的西斯廷礼拜堂——米开朗基罗仰头四年绘出《创世纪》与祭坛壁画《最后的审判》。',
+      ticket:'官网 tickets.museivaticani.va 门票 €20 + €5 网订费（学生凭证有优惠）；周日闭馆（每月最后一个周日免费开放半天但队伍极长），12.25、12.26、1.1 闭馆！',
+      tips:'注意 12.26 圣斯德望日梵蒂冈博物馆闭馆，请排在罗马行程的非周日/非节假日！西斯廷礼拜堂内严禁拍照与大声交谈。'},
+    {name:'圣彼得大教堂',name_local:'Basilica di San Pietro',type:'景点',lat:41.9022,lng:12.4539,duration:'1.5小时',
+      desc:'世界最大天主教堂，米开朗基罗设计穹顶并藏有24岁杰作《圣殇》',
+      history:'建于使徒圣彼得墓地之上，由勃拉芒特、拉斐尔、米开朗基罗与贝尔尼尼接力百余年完成。进门右侧第一间礼拜堂便是米开朗基罗唯一署名的雕塑《哀悼基督（圣殇）》，中央为贝尔尼尼青铜华盖。',
+      ticket:'进入大教堂免费（需过安检排队）；登顶俯瞰圣彼得广场钥匙孔全景：乘电梯+爬 320 级约 €10，纯爬 551 级约 €8。',
+      tips:'早上 7:30–8:30 到安检口几乎不用排队；周三上午若有教皇公开接见，教堂可能近中午才开放。'},
+    {name:'圣天使堡与圣天使桥',name_local:'Castel Sant\'Angelo',type:'景点',lat:41.9031,lng:12.4663,duration:'1小时',
+      desc:'从哈德良皇帝陵墓变成教皇避难堡垒，桥上十尊贝尔尼尼天使雕像',
+      history:'公元 139 年作为哈德良皇帝家族陵墓建成，中世纪改建为军事堡垒与监狱，并通过架空密道与梵蒂冈相连供教皇危急时逃生。桥两侧十尊手持受难圣物的天使雕像由贝尔尼尼率弟子雕成。',
+      ticket:'圣天使桥全天免费；进入城堡登顶露台门票约 €16（周一闭馆）。',
+      tips:'就算不进城堡，黄昏时分在圣天使桥上往西拍圣彼得大教堂剪影也是罗马最浪漫的散步路段。'},
+    {name:'纳沃纳广场',name_local:'Piazza Navona',type:'景点',lat:41.8992,lng:12.4731,duration:'35分钟',
+      desc:'建在古罗马竞技场遗址上的狭长巴洛克广场，中央是贝尔尼尼四河喷泉',
+      history:'广场之所以呈标准椭圆形，是因为它完整沿用了公元 1 世纪图密善体育场的跑道轮廓。中央四河喷泉代表四大洲的四条大河（尼罗河、恒河、多瑙河、拉普拉塔河）托起古埃及方尖碑。',
+      ticket:'全天免费；12 月广场上通常有罗马传统的圣诞与主显节集市（Befana）旋转木马与摊位！',
+      tips:'广场正面的餐厅普遍偏贵且味道一般，走进旁边小巷（如 Via del Governo Vecchio 一带）吃意面性价比高得多。'},
+    {name:'西班牙广场',name_local:'Piazza di Spagna',type:'景点',lat:41.9057,lng:12.4823,duration:'30分钟',
+      desc:'135 级巴洛克大台阶与破船喷泉，赫本吃冰淇淋的取景地',
+      history:'因曾设西班牙大使馆得名。18 世纪修建的蝴蝶形台阶连接山上的圣三一教堂与山下的贝尔尼尼父子“破船喷泉”；台阶右侧粉红小楼曾是英国诗人济慈逝世前居住的故居。',
+      ticket:'全天免费。',
+      tips:'切记：罗马现行法规严禁坐在西班牙台阶上休息或吃东西（会有吹哨巡逻员驱赶甚至罚款），站着拍照没问题！'}
+  ]},
+  '那不勒斯':{city:'那不勒斯',local:'Napoli',tips:['那不勒斯乱中有序、极具烟火气，不要戴显眼名表首饰，夜晚避开中央车站 Garibaldi 周边背街小巷','去庞贝从 Garibaldi 地下层坐 Circumvesuviana 私铁到 Pompei Scavi - Villa dei Misteri 站最方便（约 35–40 分钟）','这里是玛格丽特披萨与炸海鲜发源地，物价比罗马/威尼斯便宜一大截！'],spots:[
+    {name:'圣塞维罗礼拜堂（蒙纱的基督）',name_local:'Museo Cappella Sansevero',type:'景点',lat:40.8493,lng:14.2548,duration:'45分钟',
+      desc:'整块大理石雕出薄如轻纱贴肤质感的世界级雕塑奇观',
+      history:'18 世纪博学而神秘的圣塞维罗亲王改建的家族礼拜堂。雕塑家萨马蒂诺在 1753 年用一整块大理石雕出《蒙纱的基督》，覆盖面庞的薄纱褶皱与伤痕逼真到后世传说亲王用炼金术将真纱石化；地下室还有令人惊叹的人体血管解剖模型。',
+      ticket:'成人 €10–12，10–25 岁青年优惠票约 €7；周二闭馆。',
+      tips:'那不勒斯最难买票的景点！现场不售当日票，出发前务必提前几天上官网 museosansevero.it 抢时段票；馆内禁止拍照。'},
+    {name:'那不勒斯国家考古博物馆',name_local:'Museo Archeologico Nazionale di Napoli',type:'景点',lat:40.8534,lng:14.2505,duration:'2小时',
+      desc:'庞贝与赫库兰尼姆出土真迹大本营，去庞贝前/后必看',
+      history:'庞贝古城现场看到的壁画和马赛克大多是复制品，最精华的原作（如《亚历山大大帝伊苏斯之战》巨幅马赛克、法尔内塞大力神巨雕、庞贝秘密内阁）全部保存在这座欧洲最顶级的古典考古博物馆里。',
+      ticket:'成人约 €20（常有下午晚场优惠票），18–25 岁欧盟优惠；周二闭馆。',
+      tips:'如果和庞贝安排在同一天或前后天，先看这里再去庞贝现场，脑海里能瞬间复原古罗马豪宅原本的色彩。'},
+    {name:'斯帕卡那不勒斯老街与圣嘉勒修道院',name_local:'Spaccanapoli & Chiostro di Santa Chiara',type:'景点',lat:40.8469,lng:14.2526,duration:'1.5小时',
+      desc:'像刀切一样把老城一分为二的千年古街，藏着柠檬彩陶花园回廊',
+      history:'沿袭两千多年前古希腊建城时的笔直主街，两侧挂满晾衣绳、圣像龛与圣诞手办街（Via San Gregorio Armeno，12月去气氛正浓！）。街旁的圣嘉勒修道院庭院铺满 18 世纪手绘柠檬葡萄藤彩釉瓷砖，闹中取静。',
+      ticket:'老街与教堂免费；圣嘉勒彩陶回廊花园约 €7（学生约 €5）。',
+      tips:'12 月去一定要拐进旁边的“圣诞微缩手办街” Via San Gregorio Armeno，整条巷子都在做精致的那不勒斯传统马槽微缩模型。'},
+    {name:'庞贝古城遗址',name_local:'Parco Archeologico di Pompei',type:'景点',lat:40.7489,lng:14.4848,duration:'3.5小时',
+      desc:'公元 79 年维苏威火山爆发瞬间凝固的古罗马完整城市',
+      history:'火山灰厚达数米的掩埋反而隔绝了空气与破坏，让两千年前的面包房烤炉、车辙石板路、圆形剧场、浴场、妓院壁画与神秘别墅完好留存至今，是全世界最震撼的考古现场。',
+      ticket:'基础门票 Pompei Express 约 €18，含周边别墅的 Pompei Plus 约 €22（现场门口或官网 ticketone 均可买，实名制带证件）。',
+      tips:'遗址完全露天且石板高低不平，务必穿运动鞋、带水和干粮；冬季下午 17:00 闭园（15:30 停止入场），建议早上 9 点到。'},
+    {name:'L\'Antica Pizzeria da Michele 百年披萨',name_local:'L\'Antica Pizzeria da Michele',type:'餐厅',lat:40.8498,lng:14.2633,duration:'1小时',
+      desc:'1870 年创立的传奇披萨店，菜单百年只卖玛格丽特和玛丽娜拉两种',
+      history:'电影《美食、祈祷和恋爱》取景地，坚持那不勒斯披萨最纯粹传统：果木窑炉 90 秒高温出炉，饼边焦香松软、中间湿润浓郁的番茄与水牛马苏里拉芝士。',
+      ticket:'一张比盘子还大的整只披萨仅 €6–7！',
+      tips:'堂食需门口找店员拿号牌等叫号（饭点可能排 30–50 分钟），不想等可以直接走外卖窗口买带走趁热吃；附近 Sorbillo 也是同级名店。'},
+    {name:'平民表决广场与皇宫、翁贝托长廊',name_local:'Piazza del Plebiscito & Galleria Umberto I',type:'景点',lat:40.8358,lng:14.2486,duration:'1小时',
+      desc:'那不勒斯最开阔的皇家弧形柱廊广场与玻璃穹顶十字商业长廊',
+      history:'广场一侧是波旁王朝皇宫（外墙八尊历代那不勒斯国王雕像），对面模仿罗马万神殿建起保罗圣方济各教堂；不远处的翁贝托一世长廊拥有巨大玻璃铁艺穹顶与十二星座马赛克地面，对面就是世界最古老歌剧院圣卡洛剧院。',
+      ticket:'广场与长廊全天免费；那不勒斯皇宫门票约 €10（周三闭馆）。',
+      tips:'顺路去广场边百年咖啡馆 Gran Caffè Gambrinus 尝一个刚出炉的千层酥 Sfogliatella 或朗姆酒蛋糕 Babà（站吧台吃才 €2–3）。'},
+    {name:'蛋堡外海滨步道（远眺维苏威火山）',name_local:'Castel dell\'Ovo & Lungomare Caracciolo',type:'景点',lat:40.8284,lng:14.2477,duration:'1小时',
+      desc:'那不勒斯湾最美海景散步线，海面尽头就是维苏威火山轮廓',
+      history:'蛋堡建在伸入海中的小岛上，是那不勒斯最古老城堡——中世纪传说古罗马诗人维吉尔在城堡地基藏了一枚魔蛋，蛋若不破，城堡与那不勒斯便永存不倒。',
+      ticket:'海滨步道与小渔港 Borgo Marinari 全天免费（蛋堡内部若遇修缮暂停入内，外围海堤与港口照常可逛）。',
+      tips:'从平民表决广场一路走到蛋堡约 15 分钟，日落时分看维苏威火山染成粉紫色非常治愈，而且这片富人海滨区治安很好。'}
+  ]}
+};
+
+const CATS=[
+  {k:'餐饮',e:'🍝'},{k:'门票',e:'🎫'},{k:'交通',e:'🚆'},{k:'住宿',e:'🏨'},{k:'购物',e:'🛍'},{k:'其他',e:'☕'}
+];
+const catEmoji=k=>(CATS.find(c=>c.k===k)||CATS[5]).e;
+
 /* ================= state ================= */
-const COLORS=['#f97316','#3b82f6','#10b981','#a855f7','#ef4444','#0ea5e9','#eab308'];
+const COLORS=['#ea580c','#2563eb','#059669','#9333ea','#dc2626','#0284c7','#ca8a04'];
+const uid=()=>Math.random().toString(36).slice(2,9);
+function normTrip(t){
+  t.members=Array.isArray(t.members)&&t.members.length?t.members:['我'];
+  t.expenses=Array.isArray(t.expenses)?t.expenses:[];
+  t.rate=Number(t.rate)>0?Number(t.rate):7.7;
+  t.tips=Array.isArray(t.tips)?t.tips:[];
+  t.days=Array.isArray(t.days)&&t.days.length?t.days:[{label:'第1天',places:[]}];
+  t.days.forEach(d=>{d.places=(d.places||[]).map(p=>({id:p.id||uid(),visited:!!p.visited,note:p.note||'',history:p.history||'',ticket:p.ticket||'',tips:p.tips||'',desc:p.desc||'',duration:p.duration||'',type:p.type||'景点',...p}))});
+  return t;
+}
 const S={
-  trips:JSON.parse(localStorage.getItem('tl_trips')||'[]'),
+  trips:JSON.parse(localStorage.getItem('tl_trips')||'[]').map(normTrip),
   key:localStorage.getItem('tl_key')||'',
   model:localStorage.getItem('tl_model')||'gemini-4-hydrogen',
-  view:'home',trip:null,day:-1,images:[],busy:false,step:0,error:'',me:null,watch:null,fixing:null
+  view:'home',trip:null,tab:'route',day:-1,openIntro:{},
+  images:[],busy:false,step:0,error:'',me:null,watch:null,fixing:null,
+  // explore & preview selection
+  exCity:'威尼斯',exCustomCity:'',exCustomSpots:[],exPicked:{},exDays:2,exTarget:'new',
+  preview:null, // {title,city,summary,tips,places,picked,target}
+  // expense form draft
+  expForm:{title:'',amount:'',currency:'EUR',cat:'餐饮',payer:'我',splitMode:'all',consumers:['我'],showMembers:false}
 };
 const save=()=>localStorage.setItem('tl_trips',JSON.stringify(S.trips));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uid=()=>Math.random().toString(36).slice(2,9);
 const $=id=>document.getElementById(id);
 function dist(a,b){const R=6371e3,r=Math.PI/180,dl=(b.lat-a.lat)*r,dg=(b.lng-a.lng)*r;const x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 const fmtD=m=>m<1000?Math.round(m)+' 米':(m/1000).toFixed(1)+' 公里';
+const fmtM=(n,cur='EUR')=>(cur==='CNY'?'¥':'€')+Number(n||0).toFixed(2);
+const toEur=(e,rate)=>e.currency==='CNY'?Number(e.amount)/rate:Number(e.amount);
 const gmaps=(dest,wps,origin)=>`https://www.google.com/maps/dir/?api=1${origin?`&origin=${origin.lat},${origin.lng}`:''}&destination=${dest.lat},${dest.lng}${wps&&wps.length?'&waypoints='+wps.map(p=>p.lat+','+p.lng).join('%7C'):''}&travelmode=walking`;
+function speak(txt){if(!window.speechSynthesis){alert('当前浏览器不支持语音朗读');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='zh-CN';u.rate=.98;speechSynthesis.speak(u)}
 
-/* ================= render ================= */
+/* ================= routing ================= */
 function go(v){S.view=v;S.error='';render();window.scrollTo(0,0)}
 function render(){
-  if(S.view!=='trip'&&S.watch!==null){navigator.geolocation.clearWatch(S.watch);S.watch=null}
+  if((S.view!=='trip'||S.tab!=='route')&&S.watch!==null){navigator.geolocation.clearWatch(S.watch);S.watch=null}
   const a=$('app');
   if(S.view==='home')a.innerHTML=homeHTML();
+  else if(S.view==='explore')a.innerHTML=exploreHTML();
   else if(S.view==='new')a.innerHTML=newHTML();
-  else if(S.view==='trip'){a.innerHTML=tripHTML();initMap()}
+  else if(S.view==='preview')a.innerHTML=previewHTML();
+  else if(S.view==='trip'){a.innerHTML=tripHTML();if(S.tab==='route')initMap()}
 }
+
+/* ================= home ================= */
 function homeHTML(){
-  return `<div class="wrap"><h1>同路 <span>·</span> 攻略地图</h1><div class="sub">把小红书攻略截图变成能走的路线</div>
-  ${!S.key?`<div class="warn">第一次使用：请先在下方「设置」里填写 Gemini API Key（免费），否则只能看示例。</div>`:''}
-  <button class="btn" onclick="go('new')">＋ 导入小红书攻略</button>
-  <button class="btn g" onclick="loadDemo()">👀 看示例：威尼斯两日游</button>
-  ${S.trips.length?`<div style="margin-top:18px;font-weight:700">我的攻略（${S.trips.length}）</div>`:''}
-  ${S.trips.map(t=>`<div class="card trip" onclick="openTrip('${t.id}')"><div class="ic">🗺</div><div><b>${esc(t.title)}</b><div class="sub">${esc(t.city)} · ${t.days.reduce((n,d)=>n+d.places.length,0)} 个地点 · ${new Date(t.created).toLocaleDateString('zh-CN')}</div></div><button class="x" onclick="event.stopPropagation();delTrip('${t.id}')">✕</button></div>`).join('')}
-  <details style="margin:18px 0 0"><summary>⚙️ 设置</summary>
+  return `<div class="wrap">
+  <h1>同路 <span>·</span> 攻略与旅行账本</h1>
+  <div class="sub">先逛景点介绍自由组合，或导入小红书攻略；路上顺手记账算 AA</div>
+  ${!S.key?`<div class="warn">💡 提示：内置了<b>威尼斯 / 佛罗伦萨 / 罗马 / 那不勒斯</b>四大城市精选景点与介绍，免 Key 直接可用！若要 AI 识图导入小红书攻略，请在下方「⚙️ 设置」填入免费 Gemini Key。</div>`:''}
+
+  <div class="grid2">
+    <button class="entry pri" onclick="openExplore('new')">
+      <div class="eic">🏛</div><b>选景点组路线</b>
+      <div class="sub">看历史/门票/避坑介绍，勾选心仪景点排行程</div>
+    </button>
+    <button class="entry" onclick="S.preview=null;go('new')">
+      <div class="eic">📕</div><b>导入小红书攻略</b>
+      <div class="sub">上传截图或文字，AI 提取景点并补全介绍</div>
+    </button>
+  </div>
+  <button class="btn g" style="margin-top:10px" onclick="createLedgerOnly()">💶 新建独立旅行账本（支持单人 / 多人 AA）</button>
+
+  ${S.trips.length?`<div style="margin-top:20px;font-weight:800;font-size:16px">我的行程与账本（${S.trips.length}）</div>`:`<div class="card" style="text-align:center;color:var(--muted);margin-top:16px">还没有行程，点上方「🏛 选景点组路线」秒建你的意大利四城行程吧！</div>`}
+  ${S.trips.map(t=>{
+    const pCnt=t.days.reduce((n,d)=>n+d.places.length,0);
+    const totalEur=t.expenses.reduce((s,e)=>s+toEur(e,t.rate),0);
+    return `<div class="card trip" onclick="openTrip('${t.id}','${pCnt===0&&t.expenses.length?'exp':'route'}')">
+      <div class="ic">${pCnt===0?'💶':'🗺'}</div>
+      <div style="flex:1;min-width:0">
+        <b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title)}</b>
+        <div class="sub">${t.city?esc(t.city)+' · ':''}${pCnt?pCnt+' 个地点 · ':''}${t.expenses.length?`已记 ${t.expenses.length} 笔 (${fmtM(totalEur)})`:'暂无花费'}${t.members.length>1?` · 👥${t.members.length}人AA`:''}</div>
+      </div>
+      <button class="x" onclick="event.stopPropagation();delTrip('${t.id}')">✕</button>
+    </div>`}).join('')}
+
+  <details style="margin:20px 0 0"><summary>⚙️ 设置（API Key & 设备检测）</summary>
     <label>Gemini API Key</label><input id="k" type="password" value="${esc(S.key)}" placeholder="AIza…">
-    <div class="sub">在 <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> 免费申请。Key 只保存在这台手机里。</div>
-    <label>模型名称</label><input id="m" value="${esc(S.model)}">
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+    <div class="sub">在 <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> 免费申请，仅保存在本机浏览器。</div>
+    <label>首选模型</label><input id="m" value="${esc(S.model)}">
+    <div class="chips">
       <button type="button" class="sbtn" onclick="$('m').value='gemini-4-hydrogen'">gemini-4-hydrogen</button>
       <button type="button" class="sbtn" onclick="$('m').value='gemini-3.8-flash'">gemini-3.8-flash</button>
       <button type="button" class="sbtn" onclick="$('m').value='gemini-3.5-flash-lite'">gemini-3.5-flash-lite</button>
     </div>
-    <div class="sub">导入攻略遇到繁忙时，会自动尝试切换到其他免费模型。</div>
+    <div class="sub">遇到模型繁忙会自动切换备用模型。</div>
     <button class="btn" onclick="saveSettings(true)">💾 保存并测试 Key</button>
-    <a class="btn g" href="check.html">📱 设备测试页</a>
+    <a class="btn g" href="check.html">📱 打开手机设备测试页</a>
   </details></div>`;
 }
+
+/* ================= Gemini API with fallback ================= */
 const FALLBACK_MODELS=['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.5-flash-lite'];
 async function callModel(model,parts,jsonMode){
   const body={contents:[{role:'user',parts}]};
@@ -131,61 +401,224 @@ async function callWithFallback(parts,jsonMode){
   let last=null;
   for(const model of order){
     const{r,j}=await callModel(model,parts,jsonMode);
-    if(r.ok)return{model,j};
+    if(r.ok){
+      if(model!==S.model){S.model=model;localStorage.setItem('tl_model',model)}
+      const resParts=j.candidates?.[0]?.content?.parts||[];
+      const raw=(resParts.filter(p=>!p.thought).map(p=>p.text||'').join('')||resParts.map(p=>p.text||'').join(''));
+      return{model,j,raw};
+    }
     const msg=j.error?.message||String(r.status);
     last={status:r.status,msg,model};
     const retryable=r.status===503||r.status===429||r.status===404||/high demand|overloaded|unavailable/i.test(msg);
     if(!retryable)break;
   }
-  throw new Error(last.status===400&&/key/i.test(last.msg)?'API Key 无效，请检查设置':last.status===429?'免费额度达到每分钟上限，等 30 秒再试即可':last.status===503||/high demand/i.test(last.msg)?'Google 免费模型目前都比较繁忙，过 1–2 分钟再试一次（Key 本身没问题）':'AI 请求失败（'+last.model+'）：'+last.msg);
+  throw new Error(last.status===400&&/key/i.test(last.msg)?'API Key 无效，请检查设置':last.status===429?'免费额度达到每分钟上限，等 30 秒再试即可':last.status===503||/high demand/i.test(last.msg)?'Google 免费模型目前都较繁忙，过 1–2 分钟再试一次（Key 本身没问题）':'AI 请求失败（'+last.model+'）：'+last.msg);
 }
 async function saveSettings(test){
   S.key=$('k').value.trim();S.model=$('m').value.trim()||'gemini-4-hydrogen';
   localStorage.setItem('tl_key',S.key);localStorage.setItem('tl_model',S.model);
   if(!test||!S.key){alert('已保存');render();return}
   try{
-    const{model}=await callWithFallback([{text:'回复OK'}],false);
-    const switched=model!==S.model;
-    if(switched){S.model=model;localStorage.setItem('tl_model',model)}
-    alert(switched?`✅ API Key 正常！当前首选模型繁忙，已自动切换到 ${model}。`:`✅ 保存成功，API Key 连接正常（${model}）！可以开始导入攻略了。`);
+    const prev=S.model;const{model}=await callWithFallback([{text:'回复OK'}],false);
+    alert(model!==prev?`✅ API Key 正常！首选模型繁忙，已自动切换到 ${model}。`:`✅ 保存成功，API Key 连接正常（${model}）！`);
   }catch(e){alert('已保存，但测试连接未通过：\n'+(e.message||e))}
   render();
 }
-function delTrip(id){if(!confirm('删除这个攻略？'))return;S.trips=S.trips.filter(t=>t.id!==id);save();render()}
-function openTrip(id){S.trip=S.trips.find(t=>t.id===id);S.day=-1;S.fixing=null;go('trip')}
+function delTrip(id){if(!confirm('删除这个行程及里面的账单记录？'))return;S.trips=S.trips.filter(t=>t.id!==id);save();render()}
+function openTrip(id,tab='route'){S.trip=normTrip(S.trips.find(t=>t.id===id));S.tab=tab;S.day=-1;S.fixing=null;resetExpForm();go('trip')}
+function createLedgerOnly(){
+  const name=prompt('给账本起个名字（例如：意大利四城总账本）','意大利旅行账本');
+  if(!name)return;
+  const t=normTrip({id:uid(),created:Date.now(),title:name.trim(),city:'',summary:'独立旅行花费与 AA 账本',tips:[],days:[{label:'第1天',places:[]}],members:['我'],expenses:[],rate:7.7});
+  S.trips.unshift(t);save();openTrip(t.id,'exp');
+}
 
-const STEPS=['压缩图片','AI 阅读攻略、提取地点','在地图上定位每个地点','生成路线'];
+/* ================= Feature 2A: Explore Attractions & Pick ================= */
+function openExplore(targetTripId='new'){
+  S.exTarget=targetTripId||'new';
+  if(targetTripId!=='new'){
+    const t=S.trips.find(x=>x.id===targetTripId);
+    if(t&&CATALOG[t.city])S.exCity=t.city;
+  }
+  S.exPicked={};
+  curExploreSpots().forEach((_,i)=>S.exPicked[i]=true); // 默认全选方便微调
+  go('explore');
+}
+function curExploreSpots(){return S.exCity==='AI'?S.exCustomSpots:(CATALOG[S.exCity]?.spots||[])}
+function switchExCity(c){
+  S.exCity=c;S.exPicked={};
+  curExploreSpots().forEach((_,i)=>S.exPicked[i]=true);
+  render();
+}
+function exploreHTML(){
+  const cities=[...Object.keys(CATALOG),'AI'];
+  const spots=curExploreSpots();
+  const pickedIdx=spots.map((_,i)=>i).filter(i=>S.exPicked[i]);
+  const cityTips=S.exCity!=='AI'?CATALOG[S.exCity]?.tips||[]:[];
+  return `<div class="top"><button class="back" onclick="${S.exTarget!=='new'?`openTrip('${S.exTarget}')`:`go('home')`}">‹</button><b>🏛 浏览景点 · 勾选组路线</b></div>
+  <div class="wrap" style="padding-top:10px;padding-bottom:130px">
+    <div class="days" style="padding:0 0 8px">
+      ${cities.map(c=>`<span class="day ${S.exCity===c?'on':''}" onclick="switchExCity('${c}')">${c==='AI'?'🔍 其他城市 (AI)':c}</span>`).join('')}
+    </div>
+
+    ${S.exCity==='AI'?`<div class="card" style="margin-top:4px">
+      <label style="margin-top:0">输入你想去的城市，AI 生成必去景点与历史/门票介绍</label>
+      <div style="display:flex;gap:8px;margin-top:6px">
+        <input id="aiCity" value="${esc(S.exCustomCity)}" placeholder="如：米兰 / 比萨 / 慕尼黑 / 巴黎" style="margin-top:0" onkeydown="if(event.key==='Enter')fetchCitySpots()">
+        <button class="sbtn o" style="flex:none;padding:0 14px" ${S.busy?'disabled':''} onclick="fetchCitySpots()">${S.busy?'生成中…':'✨ 搜索'}</button>
+      </div>
+      ${S.error?`<div class="err">${esc(S.error)}</div>`:''}
+    </div>`:''}
+
+    ${spots.length?`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+      <span class="sub">点卡片勾选想去的景点（门票/开放时间仅供参考）</span>
+      <div style="display:flex;gap:6px">
+        <button class="sbtn" onclick="curExploreSpots().forEach((_,i)=>S.exPicked[i]=true);render()">全选</button>
+        <button class="sbtn" onclick="S.exPicked={};render()">清空</button>
+      </div>
+    </div>`:''}
+
+    ${spots.map((p,i)=>spotCardHTML(p,i,!!S.exPicked[i],`S.exPicked[${i}]=!S.exPicked[${i}];render()`)).join('')}
+
+    ${cityTips.length?`<details open style="margin:14px 0 0"><summary>📌 ${esc(S.exCity)}出行注意事项</summary><ul>${cityTips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}
+  </div>
+
+  <div class="dock"><div class="dock-in">
+    <div style="font-size:14px;font-weight:700;margin-right:auto">已选 <span style="color:var(--pri)">${pickedIdx.length}</span> 个</div>
+    <select id="exTargetSel" style="width:auto;margin:0;padding:8px 10px;font-size:13px" onchange="onTargetChange(this.value)">
+      <option value="new1" ${S.exTarget==='new'&&S.exDays===1?'selected':''}>新建 · 排 1 天</option>
+      <option value="new2" ${S.exTarget==='new'&&S.exDays===2?'selected':''}>新建 · 排 2 天</option>
+      <option value="new3" ${S.exTarget==='new'&&S.exDays===3?'selected':''}>新建 · 排 3 天</option>
+      ${S.trips.map(t=>`<option value="trip:${t.id}" ${S.exTarget===t.id?'selected':''}>➕ 加入：${esc(t.title.slice(0,12))}</option>`).join('')}
+    </select>
+    <button class="sbtn o" style="padding:9px 14px;font-size:14px;font-weight:700" ${!pickedIdx.length?'disabled':''} onclick="confirmExplorePick()">🗺 生成路线</button>
+  </div></div>`;
+}
+function spotCardHTML(p,idx,sel,onclickJs){
+  return `<div class="spot ${sel?'sel':''}" onclick="${onclickJs}">
+    <div class="spot-hd">
+      <div class="chk">${sel?'✓':''}</div>
+      <div style="flex:1;min-width:0">
+        <div class="pname">${esc(p.name)}</div>
+        <div class="plocal">${esc(p.name_local||'')}</div>
+        <div><span class="tag">${esc(p.type||'景点')}</span>${p.duration?`<span class="tag">⏱ ${esc(p.duration)}</span>`:''}</div>
+      </div>
+      <button class="sbtn" onclick="event.stopPropagation();speak('${esc((p.name+'。'+(p.history||p.desc||'')+'。'+(p.tips||'')).replace(/'/g,''))}')">🔊</button>
+    </div>
+    ${p.desc?`<div class="pdesc">${esc(p.desc)}</div>`:''}
+    ${introBoxHTML(p)}
+  </div>`;
+}
+function introBoxHTML(p){
+  if(!p.history&&!p.ticket&&!p.tips)return '';
+  return `<div class="intro">
+    ${p.history?`<div class="intro-row"><span class="intro-lbl">🏛 历史与看点：</span>${esc(p.history)}</div>`:''}
+    ${p.ticket?`<div class="intro-row"><span class="intro-lbl">🎫 门票与预约：</span>${esc(p.ticket)}</div>`:''}
+    ${p.tips?`<div class="intro-row"><span class="intro-lbl">⚠️ 注意事项：</span>${esc(p.tips)}</div>`:''}
+    ${p.ticket?`<div class="intro-ref">* 门票与开放时间可能随淡旺季/节假日调整，请以官网或现场为准</div>`:''}
+  </div>`;
+}
+function onTargetChange(val){
+  if(val.startsWith('trip:'))S.exTarget=val.slice(5);
+  else{S.exTarget='new';S.exDays=Number(val.replace('new',''))||2}
+}
+async function fetchCitySpots(){
+  const city=($('aiCity')?.value||'').trim();
+  if(!city){S.error='请输入城市名称';render();return}
+  if(!S.key){S.error='请先回首页「⚙️ 设置」填入免费 Gemini API Key';render();return}
+  S.exCustomCity=city;S.busy=true;S.error='';render();
+  try{
+    const prompt=`请为去「${city}」旅游的游客列出 8 个最值得去的代表性景点或地道体验地。
+要求：只输出 JSON，格式：
+{"city":"${city}","spots":[{"name":"中文名","name_local":"当地官方名称(用于地图定位)","type":"景点|餐厅|购物","duration":"建议游览时长","desc":"一句话亮点(25字内)","history":"历史背景与核心看点介绍(70-120字)","ticket":"参考门票价格与预约建议(不确定注明以官方为准)","tips":"实用避坑或着装/防盗/最佳时间注意事项(40-80字)","lat":0,"lng":0}]}`;
+    const{raw}=await callWithFallback([{text:prompt}],true);
+    const data=JSON.parse(raw.replace(/^```json|```$/g,'').trim());
+    const spots=data.spots||[];
+    for(const p of spots)await geocode(p,city);
+    S.exCustomSpots=spots;S.exPicked={};spots.forEach((_,i)=>S.exPicked[i]=true);S.busy=false;render();
+  }catch(e){S.busy=false;S.error=e.message||String(e);render()}
+}
+
+/* Order places geographically & split into N days */
+function orderPlacesGeo(places){
+  const has=places.filter(p=>p.lat!=null),no=places.filter(p=>p.lat==null);
+  if(has.length<2)return[...has,...no];
+  // start from northernmost point for natural top-down walk
+  const rest=[...has].sort((a,b)=>b.lat-a.lat);
+  const out=[rest.shift()];
+  while(rest.length){
+    const cur=out[out.length-1];
+    rest.sort((a,b)=>dist(cur,a)-dist(cur,b));
+    out.push(rest.shift());
+  }
+  return[...out,...no];
+}
+function confirmExplorePick(){
+  const selVal=$('exTargetSel')?.value||'new2';
+  onTargetChange(selVal);
+  const city=S.exCity==='AI'?(S.exCustomCity||'自选城市'):S.exCity;
+  const rawSpots=curExploreSpots().filter((_,i)=>S.exPicked[i]).map(p=>({...p,id:uid(),city,geo:'map',confidence:'high',visited:false,note:''}));
+  if(!rawSpots.length)return;
+  const ordered=orderPlacesGeo(rawSpots);
+  if(S.exTarget!=='new'){
+    const t=S.trips.find(x=>x.id===S.exTarget);
+    if(t){
+      t.days[t.days.length-1].places.push(...ordered);
+      if(!t.city)t.city=city;
+      save();openTrip(t.id,'route');return;
+    }
+  }
+  const nDays=Math.min(S.exDays||2,ordered.length);
+  const perDay=Math.ceil(ordered.length/nDays);
+  const days=[];
+  for(let i=0;i<nDays;i++){
+    const slice=ordered.slice(i*perDay,(i+1)*perDay);
+    if(slice.length)days.push({label:`第${i+1}天 · ${city}`,places:slice});
+  }
+  const catInfo=CATALOG[S.exCity];
+  const trip=normTrip({
+    id:uid(),created:Date.now(),title:`${city}精选${days.length}日游`,city,
+    summary:`自选 ${ordered.length} 个景点自动顺路串联`,
+    tips:catInfo?.tips?[...catInfo.tips]:[],days,source:{mode:'explore'}
+  });
+  S.trips.unshift(trip);save();openTrip(trip.id,'route');
+}
+
+/* ================= Feature 2B: Import Xiaohongshu Guide -> Preview & Pick ================= */
+const STEPS=['压缩攻略图片','AI 阅读攻略并补充历史/门票介绍','在地图上定位每个地点','展示景点清单供你确认'];
 function newHTML(){
-  return `<div class="wrap"><button class="back" onclick="go('home')">‹</button><h1 style="display:inline">导入攻略</h1>
-  <div class="card"><label style="margin-top:0">① 选择攻略截图（可多张）</label>
+  return `<div class="top"><button class="back" onclick="go('home')">‹</button><b>📕 导入小红书攻略</b></div>
+  <div class="wrap" style="padding-top:8px">
+  <div class="card"><label style="margin-top:0">① 选择攻略截图（可多选，推荐 2–4 张干货图）</label>
     <input type="file" accept="image/*" multiple onchange="pickImages(this.files)">
     <div class="thumbs">${S.images.map(i=>`<img src="${i.url}">`).join('')}</div>
-    <label>② 或者粘贴攻略文字（可选）</label><textarea id="txt" rows="3" placeholder="从小红书复制正文粘贴到这里"></textarea>
-    <label>③ 补充说明（可选）</label><input id="note" placeholder="例：12.27 在威尼斯玩一天，住火车站附近，不想太累">
+    <label>② 或者粘贴攻略正文文字（可与截图一起传）</label><textarea id="txt" rows="3" placeholder="从小红书复制正文粘贴到这里"></textarea>
+    <label>③ 补充说明（可选）</label><input id="note" placeholder="例：12.27 在威尼斯玩一天，住火车站附近">
   </div>
   ${S.busy?`<div class="card">${STEPS.map((s,i)=>`<div class="step ${i<S.step?'done':i===S.step?'cur':''}">${i<S.step?'✔':i===S.step?'⏳':'○'} ${s}</div>`).join('')}</div>`:''}
   ${S.error?`<div class="err">${esc(S.error)}</div>`:''}
-  <button class="btn" ${S.busy?'disabled':''} onclick="analyze()">${S.busy?'识别中，请稍等…':'✨ AI 识别并生成路线'}</button>
-  ${!S.key?`<div class="warn">还没有填写 API Key，请先回首页「设置」。</div>`:''}</div>`;
+  <button class="btn" ${S.busy?'disabled':''} onclick="analyze()">${S.busy?'AI 正在识别并补充景点介绍…':'✨ AI 识别景点（下一步可勾选组合）'}</button>
+  ${!S.key?`<div class="warn">还没有填写 API Key，请先回首页底部「⚙️ 设置」。</div>`:''}</div>`;
 }
 async function pickImages(files){const keep={t:$('txt')?.value,n:$('note')?.value};S.images=[];for(const f of files){S.images.push({file:f,url:URL.createObjectURL(f)})}render();$('txt').value=keep.t||'';$('note').value=keep.n||''}
-
-/* ================= AI pipeline ================= */
-function compress(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const max=2400;let{width:w,height:h}=img;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+function compress(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const max=2200;let{width:w,height:h}=img;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
   const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);res(c.toDataURL('image/jpeg',.82).split(',')[1])};img.onerror=rej;img.src=URL.createObjectURL(file)})}
-const PROMPT=`你是旅行攻略解析助手。用户提供了小红书等平台的旅行攻略截图和/或文字。
-任务：提取攻略中提到的所有具体地点（景点、餐厅、咖啡馆、店铺、观景点、车站等），按攻略建议的天数和顺序整理。
+
+const PROMPT=`你是旅行攻略解析与导览助手。用户提供了小红书等平台的旅行攻略截图和/或文字。
+任务：提取攻略中提到的所有具体地点（景点、餐厅、咖啡馆、店铺、观景点、车站等），按攻略建议的天数和顺路步行顺序整理，并为每个地点补充详实的游览介绍！
 规则：
-1. 只提取攻略里真实出现的地点，不要自己添加。
-2. 攻略没写顺序时，按地理位置排出顺路的步行顺序。
-3. 某项信息攻略里没有就填空字符串，不要编造。
-4. name_local 填当地语言或官方英文名（用于地图搜索），尽量准确。
-5. lat/lng 给出你对坐标的最佳估计，不确定就填 null。
-只输出 JSON，格式：
-{"title":"攻略标题（中文，简短）","city":"主要城市","summary":"一句话概括","general_tips":["通用注意事项，如交通票、预约、避坑"],
-"days":[{"label":"第1天 · 城市名","places":[{"name":"中文名","name_local":"当地名称","city":"所在城市","type":"景点|餐厅|咖啡|购物|交通|住宿|其他","desc":"攻略里的描述，30字内","tips":"攻略里的具体建议：推荐菜、门票、开放时间、拍照位置等，60字内","duration":"建议停留时间","lat":0,"lng":0,"confidence":"high|medium|low"}]}]}`;
+1. 只提取攻略里真实出现的地点，不要无中生有添加地点。
+2. name_local 填当地语言或官方英文名（用于地图搜索定位），尽量准确。
+3. history：结合可靠常识补充该地点的历史背景、建筑文化故事或核心看点（60-110字；若是餐厅/小店则写招牌特色与来历）。
+4. ticket：补充门票参考价、是否需要提前预约、常见闭馆日（如周一闭馆等，40字内；免费写“免费开放”）。
+5. tips：优先保留原攻略里的推荐菜/机位/避坑建议，并补充实用游览注意事项（如着装要求、防盗、排队时间等，60字内）。
+6. lat/lng 给出坐标最佳估计，不确定填 null。
+只输出 JSON：
+{"title":"攻略标题（中文简短）","city":"主要城市","summary":"一句话概括","general_tips":["通用注意事项"],
+"days":[{"label":"第1天 · 城市名","places":[{"name":"中文名","name_local":"当地名称","city":"城市","type":"景点|餐厅|咖啡|购物|交通|住宿|其他","desc":"攻略里的一句话描述(25字内)","history":"历史与核心看点","ticket":"门票与预约参考","tips":"攻略建议与注意事项","duration":"建议停留时间","lat":0,"lng":0,"confidence":"high|medium|low"}]}]}`;
+
 async function analyze(){
-  if(!S.key){S.error='请先在首页「设置」里填写 Gemini API Key';render();return}
+  if(!S.key){S.error='请先回首页「⚙️ 设置」里填写 Gemini API Key';render();return}
   const txt=$('txt').value.trim(),note=$('note').value.trim();
   if(!S.images.length&&!txt){S.error='请至少选一张截图或粘贴一段文字';render();return}
   S.busy=true;S.error='';S.step=0;render();$('txt').value=txt;$('note').value=note;
@@ -196,19 +629,57 @@ async function analyze(){
     if(txt)parts.push({text:'攻略文字：\n'+txt});
     if(note)parts.push({text:'用户补充说明：'+note});
     S.step=1;render();keep();
-    const{model:usedModel,j}=await callWithFallback(parts,true);
-    if(usedModel!==S.model){S.model=usedModel;localStorage.setItem('tl_model',usedModel)}
-    const resParts=j.candidates?.[0]?.content?.parts||[];
-    const raw=(resParts.filter(p=>!p.thought).map(p=>p.text||'').join('')||resParts.map(p=>p.text||'').join(''));
-    let data;try{data=JSON.parse(raw.replace(/^```json|```$/g,'').trim())}catch(e){throw new Error('AI 返回的格式无法解析，请重试一次')}
-    if(!data.days?.length)throw new Error('没有从攻略里识别到地点，换张更清楚的截图试试');
+    const{raw}=await callWithFallback(parts,true);
+    let data;try{data=JSON.parse(raw.replace(/^```json|```$/g,'').trim())}catch(e){throw new Error('AI 返回格式解析失败，请再点一次识别')}
+    if(!data.days?.length)throw new Error('没有从攻略里识别到具体地点，换张含店名/景点名的截图试试');
     S.step=2;render();keep();
-    for(const d of data.days)for(const p of d.places){p.id=uid();p.visited=false;p.note='';await geocode(p,data.city)}
-    S.step=3;render();keep();
-    const trip={id:uid(),created:Date.now(),title:data.title||'未命名攻略',city:data.city||'',summary:data.summary||'',tips:data.general_tips||[],days:data.days,source:{images:S.images.length,text:!!txt}};
-    S.trips.unshift(trip);save();S.images=[];S.busy=false;openTrip(trip.id);
+    const picked={};
+    for(const d of data.days)for(const p of d.places){
+      p.id=uid();p.visited=false;p.note='';picked[p.id]=true;
+      await geocode(p,data.city);
+    }
+    S.step=3;
+    S.preview={data,picked,target:'new',source:{images:S.images.length,text:!!txt}};
+    S.images=[];S.busy=false;go('preview');
   }catch(e){S.busy=false;S.error=e.message||String(e);render();keep()}
 }
+
+function previewHTML(){
+  const pv=S.preview;if(!pv){go('home');return''}
+  const allP=pv.data.days.flatMap(d=>d.places);
+  const selCnt=allP.filter(p=>pv.picked[p.id]).length;
+  return `<div class="top"><button class="back" onclick="go('new')">‹</button><b>确认景点 · ${esc(pv.data.title||'攻略预览')}</b></div>
+  <div class="wrap" style="padding-top:10px;padding-bottom:130px">
+    <div class="sub">AI 已提取 <b>${allP.length}</b> 个地点并附上介绍。勾选你想去的地点，组合成路线或并入已有行程：</div>
+    ${pv.data.days.map(d=>`<div style="margin-top:12px;font-weight:700;color:var(--pri)">${esc(d.label)}</div>
+      ${d.places.map((p,i)=>spotCardHTML(p,i,!!pv.picked[p.id],`S.preview.picked['${p.id}']=!S.preview.picked['${p.id}'];render()`)).join('')}`).join('')}
+  </div>
+  <div class="dock"><div class="dock-in">
+    <div style="font-size:14px;font-weight:700;margin-right:auto">保留 <span style="color:var(--pri)">${selCnt}</span>/${allP.length} 个</div>
+    <select id="pvTarget" style="width:auto;margin:0;padding:8px 10px;font-size:13px">
+      <option value="new">🗺 生成新行程</option>
+      ${S.trips.map(t=>`<option value="${t.id}">➕ 并入：${esc(t.title.slice(0,12))}</option>`).join('')}
+    </select>
+    <button class="sbtn o" style="padding:9px 14px;font-size:14px;font-weight:700" ${!selCnt?'disabled':''} onclick="confirmPreview()">确认生成</button>
+  </div></div>`;
+}
+function confirmPreview(){
+  const pv=S.preview,target=$('pvTarget')?.value||'new';
+  const days=pv.data.days.map(d=>({...d,places:d.places.filter(p=>pv.picked[p.id])})).filter(d=>d.places.length);
+  if(!days.length)return;
+  if(target!=='new'){
+    const t=S.trips.find(x=>x.id===target);
+    if(t){
+      const flat=days.flatMap(d=>d.places);
+      t.days[t.days.length-1].places.push(...flat);
+      (pv.data.general_tips||[]).forEach(x=>{if(!t.tips.includes(x))t.tips.push(x)});
+      save();S.preview=null;openTrip(t.id,'route');return;
+    }
+  }
+  const trip=normTrip({id:uid(),created:Date.now(),title:pv.data.title||'未命名攻略',city:pv.data.city||'',summary:pv.data.summary||'',tips:pv.data.general_tips||[],days,source:pv.source});
+  S.trips.unshift(trip);save();S.preview=null;openTrip(trip.id,'route');
+}
+
 async function geocode(p,city){
   const ai=(typeof p.lat==='number'&&typeof p.lng==='number'&&p.lat)?{lat:p.lat,lng:p.lng}:null;
   const q=[p.name_local||p.name,p.city||city].filter(Boolean).join(', ');
@@ -222,62 +693,124 @@ async function geocode(p,city){
   p.lat=null;p.lng=null;p.geo='none';
 }
 
-/* ================= trip view ================= */
-let map=null,layer=null,meMk=null;
-const placesOf=t=>S.day<0?t.days.flatMap((d,di)=>d.places.map(p=>({p,di}))):t.days[S.day].places.map(p=>({p,di:S.day}));
+/* Enrich existing places lacking history/ticket via AI */
+async function enrichTripIntros(singlePlaceId){
+  if(!S.key){alert('请先回首页「⚙️ 设置」填入免费 Gemini API Key');return}
+  const targets=S.trip.days.flatMap(d=>d.places).filter(p=>singlePlaceId?p.id===singlePlaceId:(!p.history||!p.ticket));
+  if(!targets.length){alert('所有景点都已有游览介绍啦！');return}
+  S.busy=true;render();
+  try{
+    const listStr=targets.map(p=>`{"id":"${p.id}","name":"${p.name}","name_local":"${p.name_local||''}","city":"${p.city||S.trip.city||''}"}`).join(',');
+    const prompt=`请为以下旅行地点补充详实准确的游览介绍（历史与核心看点 60-110字、门票与预约参考 40字内、游览避坑注意事项 50字内）。
+地点列表：[${listStr}]
+只输出 JSON：{"items":[{"id":"原id","history":"...","ticket":"...","tips":"..."}]}`;
+    const{raw}=await callWithFallback([{text:prompt}],true);
+    const data=JSON.parse(raw.replace(/^```json|```$/g,'').trim());
+    (data.items||[]).forEach(it=>{
+      const p=findP(it.id);
+      if(p){if(it.history)p.history=it.history;if(it.ticket)p.ticket=it.ticket;if(it.tips&&!p.tips)p.tips=it.tips;else if(it.tips&&singlePlaceId)p.tips=it.tips;S.openIntro[p.id]=true}
+    });
+    save();S.busy=false;render();
+  }catch(e){S.busy=false;alert('补充介绍失败：'+(e.message||e));render()}
+}
+
+/* ================= Trip View (Route Tab + Expense Tab) ================= */
+let map=null,meMk=null;
+const placesOf=t=>S.day<0?t.days.flatMap((d,di)=>d.places.map(p=>({p,di}))):(t.days[S.day]?.places||[]).map(p=>({p,di:S.day}));
+
 function tripHTML(){
+  const t=S.trip;
+  const pCnt=t.days.reduce((n,d)=>n+d.places.length,0);
+  const totalEur=t.expenses.reduce((s,e)=>s+toEur(e,t.rate),0);
+  return `<div class="top"><button class="back" onclick="go('home')">‹</button><b>${esc(t.title)}</b><button class="sbtn" onclick="renameTrip()">改名</button></div>
+  <div class="seg">
+    <button class="${S.tab==='route'?'on':''}" onclick="S.tab='route';render()">🗺 路线与景点 (${pCnt})</button>
+    <button class="${S.tab==='exp'?'on':''}" onclick="S.tab='exp';render()">💶 花费与AA (${fmtM(totalEur)})</button>
+  </div>
+  <div class="tmain">${S.tab==='route'?routeTabHTML():expenseTabHTML()}</div>`;
+}
+
+function routeTabHTML(){
   const t=S.trip,list=placesOf(t);
+  const missingIntro=list.filter(({p})=>!p.history&&!p.ticket).length;
   let nearTxt='';
   if(S.me){const cand=list.filter(x=>!x.p.visited&&x.p.lat!=null).map(x=>({...x,d:dist(S.me,x.p)})).sort((a,b)=>a.d-b.d)[0];
-    if(cand)nearTxt=`<div class="near">📍 离你最近的未去地点：<b>${esc(cand.p.name)}</b>，约 ${fmtD(cand.d)} <a class="sbtn o" style="margin-left:6px" target="_blank" href="${gmaps(cand.p)}">去这里</a></div>`}
+    if(cand)nearTxt=`<div class="near">📍 离你最近的未去地点：<b>${esc(cand.p.name)}</b>（${fmtD(cand.d)}） <a class="sbtn o" style="margin-left:6px" target="_blank" href="${gmaps(cand.p)}">去这里</a></div>`}
   const todo=list.filter(x=>!x.p.visited&&x.p.lat!=null).map(x=>x.p);
   let n=0;
-  return `<div class="top"><button class="back" onclick="go('home')">‹</button><b>${esc(t.title)}</b><button class="sbtn" onclick="renameTrip()">改名</button></div>
-  <div style="position:relative"><div id="map"></div>${S.fixing?`<div class="fixing">点地图，设置「${esc(findP(S.fixing).name)}」的位置 <u onclick="S.fixing=null;render()">取消</u></div>`:''}</div>
+  return `<div style="position:relative"><div id="map"></div>${S.fixing?`<div class="fixing">👆 点地图，设置「${esc(findP(S.fixing).name)}」的位置 <u style="margin-left:6px;cursor:pointer" onclick="S.fixing=null;render()">取消</u></div>`:''}</div>
   <div class="days"><span class="day ${S.day<0?'on':''}" onclick="S.day=-1;render()">全部</span>${t.days.map((d,i)=>`<span class="day ${S.day===i?'on':''}" onclick="S.day=${i};render()">${esc(d.label||'第'+(i+1)+'天')}</span>`).join('')}</div>
   <div class="acts">
     <button class="sbtn ${S.watch!==null?'on':''}" onclick="toggleMe()">${S.watch!==null?'📍 定位中':'📍 我的位置'}</button>
-    ${todo.length?`<a class="sbtn o" target="_blank" href="${gmaps(todo[todo.length-1],todo.slice(0,-1).slice(0,8))}">🧭 剩余地点一键导航</a>`:''}
-    ${S.day>=0?`<button class="sbtn" onclick="reorder()">↕ 按距离重排</button>`:''}
+    ${todo.length?`<a class="sbtn o" target="_blank" href="${gmaps(todo[todo.length-1],todo.slice(0,-1).slice(0,8))}">🧭 剩余一键导航</a>`:''}
+    <button class="sbtn b" onclick="openExplore('${t.id}')">＋ 选景点加入</button>
+    ${S.day>=0&&list.length>=3?`<button class="sbtn" onclick="reorder()">↕ 按距离顺路重排</button>`:''}
+    ${missingIntro?`<button class="sbtn" ${S.busy?'disabled':''} onclick="enrichTripIntros()">${S.busy?'⏳ 补全中…':`✨ AI补全${missingIntro}处介绍`}</button>`:''}
     <button class="sbtn" onclick="exportLog()">📤 导出测试记录</button>
   </div>
   ${nearTxt}
   ${t.summary?`<div class="sub" style="padding:4px 14px">${esc(t.summary)}</div>`:''}
-  ${list.map(({p,di})=>{n++;const warn=p.geo==='none'||p.geo==='ai'||p.confidence==='low';return `<div class="place ${p.visited?'vis':''}" style="border-left-color:${COLORS[di%COLORS.length]}">
-    <div class="hd" onclick="focusP('${p.id}')"><div class="num" style="background:${COLORS[di%COLORS.length]}">${n}</div><div style="flex:1"><div class="pname">${esc(p.name)}</div><div class="plocal">${esc(p.name_local)}</div>
-      <div style="margin-top:3px"><span class="tag">${esc(p.type||'地点')}</span>${p.duration?`<span class="tag">⏱ ${esc(p.duration)}</span>`:''}${p.geo==='manual'?'<span class="tag m">已手动定位</span>':warn?`<span class="tag w">⚠️ ${p.geo==='none'?'没找到位置':'位置待确认'}</span>`:''}</div></div></div>
-    ${p.desc?`<div class="pdesc">${esc(p.desc)}</div>`:''}${p.tips?`<div class="ptips">💡 ${esc(p.tips)}</div>`:''}${p.note?`<div class="pnote">📝 ${esc(p.note)}</div>`:''}
-    <div class="pbtns">${p.lat!=null?`<a class="sbtn o" target="_blank" href="${gmaps(p)}">🚶 去这里</a>`:''}<button class="sbtn ${p.visited?'on':''}" onclick="toggleV('${p.id}')">${p.visited?'✓ 到过':'到过'}</button>
-      <button class="sbtn" onclick="noteP('${p.id}')">📝 记录</button><button class="sbtn" onclick="S.fixing='${p.id}';render();window.scrollTo(0,0)">📌 改位置</button>
-      <button class="sbtn" onclick="moveP('${p.id}',-1)">↑</button><button class="sbtn" onclick="moveP('${p.id}',1)">↓</button><button class="sbtn" onclick="delP('${p.id}')">🗑</button></div></div>`}).join('')}
-  ${t.tips?.length?`<details open><summary>📌 攻略里的注意事项</summary><ul>${t.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}
-  <div style="height:40px"></div>`;
+  ${!list.length?`<div class="card" style="margin:12px 14px;text-align:center;color:var(--muted)">这个行程还没有景点。<br><button class="sbtn o" style="margin-top:8px" onclick="openExplore('${t.id}')">🏛 从景点库挑选加入</button></div>`:''}
+  ${list.map(({p,di})=>{
+    n++;const warn=p.geo==='none'||p.geo==='ai'||p.confidence==='low';
+    const hasIntro=!!(p.history||p.ticket);
+    const open=S.openIntro[p.id]!==undefined?S.openIntro[p.id]:true;
+    return `<div class="place ${p.visited?'vis':''}" style="border-left-color:${COLORS[di%COLORS.length]}">
+    <div class="hd" onclick="focusP('${p.id}')">
+      <div class="num" style="background:${COLORS[di%COLORS.length]}">${n}</div>
+      <div style="flex:1;min-width:0">
+        <div class="pname">${esc(p.name)}</div>
+        <div class="plocal">${esc(p.name_local||'')}</div>
+        <div>
+          <span class="tag">${esc(p.type||'景点')}</span>
+          ${p.duration?`<span class="tag">⏱ ${esc(p.duration)}</span>`:''}
+          ${p.geo==='manual'?'<span class="tag m">已手动定位</span>':warn?`<span class="tag w">⚠️ ${p.geo==='none'?'没找到位置':'位置待确认'}</span>`:''}
+        </div>
+      </div>
+      ${(hasIntro||p.tips)?`<button class="sbtn" onclick="event.stopPropagation();speak('${esc((p.name+'。'+(p.history||p.desc||'')+'。'+(p.tips||'')).replace(/'/g,''))}')">🔊 讲解</button>`:''}
+    </div>
+    ${p.desc?`<div class="pdesc">${esc(p.desc)}</div>`:''}
+    ${hasIntro&&open?introBoxHTML(p):(!hasIntro&&p.tips?`<div class="ptips">💡 ${esc(p.tips)}</div>`:'')}
+    ${p.note?`<div class="pnote">📝 ${esc(p.note)}</div>`:''}
+    <div class="pbtns">
+      ${p.lat!=null?`<a class="sbtn o" target="_blank" href="${gmaps(p)}">🚶 去这里</a>`:''}
+      <button class="sbtn ${p.visited?'on':''}" onclick="toggleV('${p.id}')">${p.visited?'✓ 到过':'到过'}</button>
+      ${hasIntro?`<button class="sbtn" onclick="S.openIntro['${p.id}']=!${open};render()">${open?'收起介绍':'📖 展开介绍'}</button>`:`<button class="sbtn b" ${S.busy?'disabled':''} onclick="enrichTripIntros('${p.id}')">${S.busy?'…':'✨ AI游览介绍'}</button>`}
+      <button class="sbtn" onclick="quickExpenseFromPlace('${p.id}')">💶 记花费</button>
+      <button class="sbtn" onclick="noteP('${p.id}')">📝 记录</button>
+      <button class="sbtn" onclick="S.fixing='${p.id}';render();window.scrollTo(0,0)">📌 改位置</button>
+      <button class="sbtn" onclick="moveP('${p.id}',-1)">↑</button>
+      <button class="sbtn" onclick="moveP('${p.id}',1)">↓</button>
+      <button class="sbtn" onclick="delP('${p.id}')">🗑</button>
+    </div></div>`}).join('')}
+  ${t.tips?.length?`<details open><summary>📌 行程通用注意事项</summary><ul>${t.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}`;
 }
+
 function initMap(){
+  const el=$('map');if(!el)return;
   if(map){map.remove();map=null}
   map=L.map('map',{zoomControl:false});
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-  const t=S.trip,list=placesOf(t),pts=[];let n=0;
-  const byDay={};
+  const t=S.trip,list=placesOf(t),pts=[],byDay={};let n=0;
   list.forEach(({p,di})=>{n++;if(p.lat==null)return;const c=COLORS[di%COLORS.length];
     L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:`<div class="mk" style="background:${p.visited?'#9ca3af':c}">${n}</div>`,iconSize:[28,28],iconAnchor:[14,14]})})
-      .addTo(map).bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.name_local)}<br><a target="_blank" href="${gmaps(p)}">🚶 去这里</a>`).on('click',()=>{});
+      .addTo(map).bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.name_local||'')}${p.ticket?'<br>🎫 '+esc(p.ticket):''}<br><a target="_blank" href="${gmaps(p)}">🚶 谷歌地图步行导航</a>`);
     (byDay[di]=byDay[di]||[]).push([p.lat,p.lng]);pts.push([p.lat,p.lng])});
   Object.entries(byDay).forEach(([di,ll])=>L.polyline(ll,{color:COLORS[di%COLORS.length],weight:4,dashArray:'6 8'}).addTo(map));
   if(S.me){meMk=L.circleMarker([S.me.lat,S.me.lng],{radius:8,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1}).addTo(map);pts.push([S.me.lat,S.me.lng])}
-  if(pts.length)map.fitBounds(pts,{padding:[30,30],maxZoom:16});else map.setView([41.9,12.5],5);
+  if(pts.length)map.fitBounds(pts,{padding:[32,32],maxZoom:16});else map.setView([43.0,12.4],6);
   map.on('click',e=>{if(!S.fixing)return;const p=findP(S.fixing);p.lat=e.latlng.lat;p.lng=e.latlng.lng;p.geo='manual';S.fixing=null;save();render()});
 }
 function findP(id){for(const d of S.trip.days)for(const p of d.places)if(p.id===id)return p}
 function findLoc(id){for(const d of S.trip.days){const i=d.places.findIndex(p=>p.id===id);if(i>=0)return{d,i}}}
-function focusP(id){const p=findP(id);if(p.lat==null){alert('这个地点还没有位置，点「改位置」在地图上点选');return}window.scrollTo({top:0,behavior:'smooth'});map.setView([p.lat,p.lng],17)}
+function focusP(id){const p=findP(id);if(p.lat==null){alert('这个地点还没有位置，点「📌 改位置」在地图上点选即可');return}window.scrollTo({top:0,behavior:'smooth'});map.setView([p.lat,p.lng],17)}
 function toggleV(id){const p=findP(id);p.visited=!p.visited;save();render()}
-function noteP(id){const p=findP(id);const v=prompt('记录一下（例如：识别错了 / 位置不对 / 很好玩 / 排队太久）',p.note||'');if(v===null)return;p.note=v.trim();save();render()}
+function noteP(id){const p=findP(id);const v=prompt('随手记录（如：识别很准 / 位置偏了 / 排队30分钟 / 必点墨鱼面）',p.note||'');if(v===null)return;p.note=v.trim();save();render()}
 function moveP(id,k){const{d,i}=findLoc(id);const j=i+k;if(j<0||j>=d.places.length)return;[d.places[i],d.places[j]]=[d.places[j],d.places[i]];save();render()}
-function delP(id){if(!confirm('删除这个地点？'))return;const{d,i}=findLoc(id);d.places.splice(i,1);save();render()}
-function renameTrip(){const v=prompt('新名字',S.trip.title);if(v){S.trip.title=v;save();render()}}
+function delP(id){if(!confirm('从行程中移除这个地点？'))return;const{d,i}=findLoc(id);d.places.splice(i,1);save();render()}
+function renameTrip(){const v=prompt('修改名称',S.trip.title);if(v){S.trip.title=v.trim();save();render()}}
 function reorder(){const d=S.trip.days[S.day];const has=d.places.filter(p=>p.lat!=null),no=d.places.filter(p=>p.lat==null);if(has.length<3)return;
-  let cur=S.me||has[0];const out=[];const rest=[...has];if(!S.me){out.push(rest.shift());cur=out[0]}
+  let cur=S.me||has[0];const out=[],rest=[...has];if(!S.me){out.push(rest.shift());cur=out[0]}
   while(rest.length){rest.sort((a,b)=>dist(cur,a)-dist(cur,b));cur=rest.shift();out.push(cur)}
   d.places=[...out,...no];save();render()}
 function toggleMe(){
@@ -289,31 +822,294 @@ function toggleMe(){
     e=>{alert('定位失败：'+e.message);navigator.geolocation.clearWatch(S.watch);S.watch=null;render()},{enableHighAccuracy:true,maximumAge:10000});
   render();
 }
-async function exportLog(){
-  const t=S.trip;const lines=[`【同路测试记录】${t.title}（${t.city}）`,`来源：${t.source?.images||0} 张截图${t.source?.text?' + 文字':''} · 模型 ${S.model}`];
-  t.days.forEach(d=>{lines.push('\n'+d.label);d.places.forEach((p,i)=>lines.push(`${i+1}. ${p.name} / ${p.name_local} [定位:${({map:'地图',ai:'AI估计',none:'未找到',manual:'手动'})[p.geo]||'-'}${p.confidence?' 把握:'+p.confidence:''}]${p.visited?' ✓到过':''}${p.note?' 📝'+p.note:''}`))});
-  const txt=lines.join('\n');
-  if(navigator.share){try{await navigator.share({title:'同路测试记录',text:txt});return}catch(e){}}
-  try{await navigator.clipboard.writeText(txt);alert('已复制到剪贴板')}catch(e){prompt('复制下面的内容',txt)}
+
+/* ================= Feature 3: Expense Tracker (Solo + Multi-person AA) ================= */
+function resetExpForm(overrides={}){
+  const m=S.trip?.members||['我'];
+  S.expForm={title:'',amount:'',currency:'EUR',cat:'餐饮',payer:m[0]||'我',splitMode:m.length>1?'all':'self',consumers:[...m],showMembers:false,...overrides};
+}
+function quickExpenseFromPlace(pid){
+  const p=findP(pid);
+  const cat=p.type==='餐厅'||p.type==='咖啡'?'餐饮':p.type==='购物'?'购物':p.type==='交通'?'交通':p.type==='住宿'?'住宿':'门票';
+  resetExpForm({title:p.name,cat});
+  S.tab='exp';render();window.scrollTo({top:0,behavior:'smooth'});
+  setTimeout(()=>$('expAmt')?.focus(),50);
+}
+function calcLedger(t){
+  const rate=t.rate||7.7;
+  const paid={},owed={},byCat={};
+  t.members.forEach(m=>{paid[m]=0;owed[m]=0});
+  let totalEur=0;
+  for(const e of t.expenses){
+    const eur=toEur(e,rate);
+    totalEur+=eur;
+    byCat[e.cat]=(byCat[e.cat]||0)+eur;
+    if(paid[e.payer]===undefined)paid[e.payer]=0;
+    paid[e.payer]+=eur;
+    const cs=(e.consumers&&e.consumers.length)?e.consumers:[e.payer];
+    const share=eur/cs.length;
+    cs.forEach(c=>{if(owed[c]===undefined)owed[c]=0;owed[c]+=share});
+  }
+  const allNames=Array.from(new Set([...t.members,...Object.keys(paid),...Object.keys(owed)]));
+  const debtors=[],creditors=[];
+  allNames.forEach(m=>{
+    const net=(paid[m]||0)-(owed[m]||0);
+    if(net<-0.01)debtors.push({m,amt:-net});
+    else if(net>0.01)creditors.push({m,amt:net});
+  });
+  debtors.sort((a,b)=>b.amt-a.amt);creditors.sort((a,b)=>b.amt-a.amt);
+  const transfers=[];
+  let i=0,j=0;
+  while(i<debtors.length&&j<creditors.length){
+    const x=Math.min(debtors[i].amt,creditors[j].amt);
+    if(x>0.01)transfers.push({from:debtors[i].m,to:creditors[j].m,eur:x});
+    debtors[i].amt-=x;creditors[j].amt-=x;
+    if(debtors[i].amt<=0.01)i++;
+    if(creditors[j].amt<=0.01)j++;
+  }
+  return{totalEur,paid,owed,byCat,transfers,allNames};
 }
 
-/* ================= demo ================= */
-function loadDemo(){
-  const P=(name,name_local,type,lat,lng,desc,tips,duration)=>({id:uid(),name,name_local,city:'Venezia',type,lat,lng,desc,tips,duration,geo:'map',confidence:'high',visited:false,note:''});
-  const t={id:uid(),created:Date.now(),title:'示例 · 威尼斯两日游',city:'威尼斯',summary:'经典路线 + 彩色岛，适合第一次去威尼斯（示例数据）',source:{images:0,text:false},
-    tips:['买 1 日/2 日水上巴士 Vaporetto 通票更划算','圣马可大教堂建议提前网上预约，免排队','12 月可能有 acqua alta 涨水，备一双防水鞋套','叹息桥附近人多，注意保管手机钱包'],
-    days:[{label:'第1天 · 本岛',places:[
-      P('里亚托桥','Ponte di Rialto','景点',45.4380,12.3359,'大运河上最古老的桥','早上 8 点前人少，桥中央拍大运河','30分钟'),
-      P('All\'Arco 小酒馆','All\'Arco','餐厅',45.4386,12.3343,'里亚托市场旁的老牌 bacaro','推荐 cicchetti 小食，2–3 欧一个，站着吃','45分钟'),
-      P('沉水书店','Libreria Acqua Alta','购物',45.4378,12.3428,'书堆在贡多拉和浴缸里的书店','后院书梯可以拍照，排队约 15 分钟','30分钟'),
-      P('圣马可广场','Piazza San Marco','景点',45.4341,12.3388,'威尼斯的客厅','大教堂需提前预约；花神咖啡馆坐下有音乐费','1.5小时'),
-      P('叹息桥','Ponte dei Sospiri','景点',45.4340,12.3410,'连接总督府与监狱的桥','在 Ponte della Paglia 上拍正面','15分钟'),
-      P('安康圣母教堂','Basilica di Santa Maria della Salute','景点',45.4308,12.3346,'大运河口的白色穹顶教堂','免费进入','30分钟'),
-      P('学院桥','Ponte dell\'Accademia','景点',45.4316,12.3283,'看大运河日落的最佳位置','日落前 20 分钟到','30分钟')]},
-     {label:'第2天 · 彩色岛',places:[
-      P('彩色岛','Burano','景点',45.4853,12.4167,'彩色房子小岛','从 Fondamente Nove 坐 12 路船，约 45 分钟','3小时'),
-      P('Trattoria al Gatto Nero','Trattoria al Gatto Nero','餐厅',45.4856,12.4179,'岛上有名的海鲜餐厅','推荐墨鱼汁面，需提前订位','1.5小时')]}]};
-  S.trips.unshift(t);save();openTrip(t.id);
+function expenseTabHTML(){
+  const t=S.trip,f=S.expForm,isMulti=t.members.length>1;
+  const L=calcLedger(t);
+  const me=t.members[0]||'我';
+  const myOwed=L.owed[me]||0,myPaid=L.paid[me]||0,myNet=myPaid-myOwed;
+
+  return `<div style="padding:4px 14px 40px">
+    <!-- Summary & Mode Card -->
+    <div class="card" style="margin-top:6px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <div>
+          <span class="tag ${isMulti?'m':'ok'}" style="font-size:12px;padding:3px 9px">${isMulti?`👥 ${t.members.length} 人同行 · 自动算 AA`:'👤 1 人（Solo 旅行记账）'}</span>
+          <span class="sub" style="margin-left:6px;cursor:pointer;text-decoration:underline" onclick="editRate()">1€ ≈ ${t.rate}¥</span>
+        </div>
+        <button class="sbtn b" onclick="syncExpDraft();S.expForm.showMembers=!S.expForm.showMembers;render()">${isMulti?'👥 管理同行人':'👥 添加同行人 / 开启AA'}</button>
+      </div>
+
+      ${f.showMembers?`<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--bd)">
+        <div class="sub">点「＋加人」自动切换为多人 AA 模式；只有 1 人时为纯净个人记账：</div>
+        <div class="chips" style="margin-top:8px">
+          ${t.members.map((m,idx)=>`<span class="chip" style="background:#f5f5f4;cursor:default">${esc(m)}${idx===0?' (我)':''} ${idx>0?`<b style="margin-left:5px;color:#dc2626;cursor:pointer" onclick="removeMember(${idx})">×</b>`:`<u style="margin-left:5px;font-size:11px;cursor:pointer" onclick="renameMe()">改名</u>`}</span>`).join('')}
+          <button class="sbtn o" onclick="addMember()">＋ 加同行人</button>
+        </div>
+      </div>`:''}
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="sub">${isMulti?'全团总支出':'旅行总支出'}</div>
+          <div class="big">${fmtM(L.totalEur)}</div>
+          <div class="sub">≈ ¥${(L.totalEur*t.rate).toFixed(0)}</div>
+        </div>
+        ${isMulti?`<div class="stat-box">
+          <div class="sub">${esc(me)}实际分摊</div>
+          <div class="big" style="color:var(--pri)">${fmtM(myOwed)}</div>
+          <div class="sub">已垫付 ${fmtM(myPaid)} (${myNet>=0?'应收 +':'应付 '}${fmtM(myNet)})</div>
+        </div>`:`<div class="stat-box">
+          <div class="sub">已记笔数</div>
+          <div class="big">${t.expenses.length} 笔</div>
+          <div class="sub">${t.expenses.length?`日均参考 / 分类汇总如下`:'随时记一笔'}</div>
+        </div>`}
+      </div>
+
+      ${Object.keys(L.byCat).length?`<div style="margin-top:10px">
+        ${Object.entries(L.byCat).sort((a,b)=>b[1]-a[1]).map(([cat,val])=>`<div class="bar-row">
+          <span style="width:62px">${catEmoji(cat)} ${esc(cat)}</span>
+          <div class="bar-bg"><div class="bar-fg" style="width:${Math.round(val/(L.totalEur||1)*100)}%"></div></div>
+          <span style="width:92px;text-align:right;font-weight:600">${fmtM(val)} <span style="color:var(--muted);font-weight:400">${Math.round(val/(L.totalEur||1)*100)}%</span></span>
+        </div>`).join('')}
+      </div>`:''}
+    </div>
+
+    <!-- Add Expense Form -->
+    <div class="card">
+      <h2>＋ 记一笔花费</h2>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <input id="expAmt" type="number" inputmode="decimal" step="0.01" placeholder="金额 (如 18.5)" value="${esc(f.amount)}" style="flex:1;margin-top:0;font-size:17px;font-weight:700">
+        <select id="expCur" style="width:105px;margin-top:0;font-weight:700" onchange="syncExpDraft();S.expForm.currency=this.value;render()">
+          <option value="EUR" ${f.currency==='EUR'?'selected':''}>€ 欧元</option>
+          <option value="CNY" ${f.currency==='CNY'?'selected':''}>¥ 人民币</option>
+        </select>
+      </div>
+      <div class="chips" style="margin-top:8px">
+        ${CATS.map(c=>`<span class="chip ${f.cat===c.k?'on':''}" onclick="syncExpDraft();S.expForm.cat='${c.k}';render()">${c.e} ${c.k}</span>`).join('')}
+      </div>
+      <input id="expTitle" placeholder="花在了哪里？（如：圣马可钟楼 / 晚餐披萨 / 火车票）" value="${esc(f.title)}">
+
+      ${isMulti?`<div style="margin-top:10px;background:#fafaf9;border-radius:12px;padding:10px;border:1px solid var(--bd)">
+        <div style="font-size:13px;font-weight:700">① 谁付的钱？</div>
+        <div class="chips">
+          ${t.members.map(m=>`<span class="chip ${f.payer===m?'bOn':''}" onclick="syncExpDraft();S.expForm.payer='${esc(m).replace(/'/g,"\\'")}';if(S.expForm.splitMode==='self')S.expForm.consumers=['${esc(m).replace(/'/g,"\\'")}'];render()">${esc(m)}</span>`).join('')}
+        </div>
+        <div style="font-size:13px;font-weight:700;margin-top:10px">② 是否需要 AA 分摊？</div>
+        <div class="chips">
+          <span class="chip ${f.splitMode==='all'?'on':''}" onclick="setSplitMode('all')">👥 全员 AA (${t.members.length}人平摊)</span>
+          <span class="chip ${f.splitMode==='self'?'on':''}" onclick="setSplitMode('self')">🙋 不 AA（仅 ${esc(f.payer)} 个人）</span>
+          <span class="chip ${f.splitMode==='custom'?'on':''}" onclick="setSplitMode('custom')">🎯 指定几人 AA</span>
+        </div>
+        ${f.splitMode==='custom'?`<div style="margin-top:8px">
+          <div class="sub">勾选参与这笔消费的人（平摊）：</div>
+          <div class="chips">
+            ${t.members.map(m=>{const on=f.consumers.includes(m);return `<span class="chip ${on?'bOn':''}" onclick="toggleConsumer('${esc(m).replace(/'/g,"\\'")}')">${on?'✓ ':''}${esc(m)}</span>`}).join('')}
+          </div>
+        </div>`:''}
+      </div>`:''}
+
+      <button class="btn" onclick="addExpense()">💾 保存这笔花费</button>
+    </div>
+
+    <!-- AA Settlement Card -->
+    ${isMulti&&t.expenses.length?`<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2>🤝 AA 自动结算方案</h2>
+        <button class="sbtn o" onclick="exportExpenses()">📋 复制账单发群</button>
+      </div>
+      ${L.transfers.length?L.transfers.map(tr=>`<div class="aa-line">
+        <span><b>${esc(tr.from)}</b> 需转给 <b>${esc(tr.to)}</b></span>
+        <b>${fmtM(tr.eur)} <span style="font-weight:400;font-size:12px">(≈¥${(tr.eur*t.rate).toFixed(1)})</span></b>
+      </div>`).join(''):`<div class="sub" style="margin-top:6px">🎉 目前大家刚好两清，无需转账！</div>`}
+      <table class="mtbl">
+        <tr><th>成员</th><th>已垫付</th><th>应分摊</th><th>净差额</th></tr>
+        ${L.allNames.map(m=>{const p=L.paid[m]||0,o=L.owed[m]||0,d=p-o;return `<tr><td><b>${esc(m)}</b></td><td>${fmtM(p)}</td><td>${fmtM(o)}</td><td style="color:${d>0.01?'var(--ok)':d<-0.01?'#dc2626':'var(--muted)'};font-weight:700">${d>=0?'+':''}${fmtM(d)}</td></tr>`}).join('')}
+      </table>
+    </div>`:''}
+
+    <!-- Expense List -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2>🧾 账单明细（${t.expenses.length}）</h2>
+        ${t.expenses.length?`<button class="sbtn" onclick="exportExpenses()">📤 导出账单</button>`:''}
+      </div>
+      ${!t.expenses.length?`<div class="sub" style="margin-top:8px">还没有记录花费，在上方输入金额即可记第一笔。</div>`:''}
+      <div style="margin-top:6px">
+        ${t.expenses.map(e=>{
+          const cs=(e.consumers&&e.consumers.length)?e.consumers:[e.payer];
+          const isAA=cs.length>1;
+          const per=Number(e.amount)/cs.length;
+          return `<div class="exp-row">
+            <div class="exp-ic">${catEmoji(e.cat)}</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:700">${esc(e.title||e.cat)}</div>
+              <div class="sub">${new Date(e.date).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} · ${esc(e.cat)}
+                ${t.members.length>1||isAA?` · <b>${esc(e.payer)}</b>付 · ${isAA?`👥 ${cs.length}人AA (${cs.join('、')} 每人${fmtM(per,e.currency)})`:`🙋 仅${esc(cs[0])}个人(不AA)`}`:''}
+              </div>
+            </div>
+            <div style="text-align:right;flex:none">
+              <div style="font-weight:800;font-size:15.5px">${fmtM(e.amount,e.currency)}</div>
+              ${e.currency==='CNY'?`<div class="sub">≈${fmtM(toEur(e,t.rate))}</div>`:`<div class="sub">≈¥${(e.amount*t.rate).toFixed(0)}</div>`}
+            </div>
+            <button class="x" style="border:none;background:none;color:#bbb;font-size:16px;padding:4px;cursor:pointer" onclick="delExpense('${e.id}')">✕</button>
+          </div>`}).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function syncExpDraft(){
+  const a=$('expAmt'),ti=$('expTitle'),c=$('expCur');
+  if(a)S.expForm.amount=a.value;
+  if(ti)S.expForm.title=ti.value;
+  if(c)S.expForm.currency=c.value;
+}
+function setSplitMode(mode){
+  syncExpDraft();S.expForm.splitMode=mode;
+  if(mode==='all')S.expForm.consumers=[...S.trip.members];
+  else if(mode==='self')S.expForm.consumers=[S.expForm.payer];
+  else if(!S.expForm.consumers.length)S.expForm.consumers=[...S.trip.members];
+  render();
+}
+function toggleConsumer(m){
+  syncExpDraft();
+  const cs=S.expForm.consumers;
+  S.expForm.consumers=cs.includes(m)?(cs.length>1?cs.filter(x=>x!==m):cs):[...cs,m];
+  render();
+}
+function addMember(){
+  syncExpDraft();
+  const name=prompt('输入同行人名字或昵称（如：小王 / 妈妈 / 室友）',`同伴${S.trip.members.length}`);
+  if(!name||!name.trim())return;
+  const n=name.trim();
+  if(S.trip.members.includes(n)){alert('名字已存在');return}
+  S.trip.members.push(n);
+  if(S.trip.members.length===2&&S.expForm.splitMode==='self')S.expForm.splitMode='all';
+  if(S.expForm.splitMode==='all')S.expForm.consumers=[...S.trip.members];
+  S.expForm.showMembers=true;save();render();
+}
+function renameMe(){
+  syncExpDraft();
+  const old=S.trip.members[0];
+  const n=prompt('修改你的称呼（对账单里会显示这个名字）',old);
+  if(!n||!n.trim())return;
+  const nn=n.trim();
+  S.trip.members[0]=nn;
+  S.trip.expenses.forEach(e=>{if(e.payer===old)e.payer=nn;if(e.consumers)e.consumers=e.consumers.map(c=>c===old?nn:c)});
+  if(S.expForm.payer===old)S.expForm.payer=nn;
+  S.expForm.consumers=S.expForm.consumers.map(c=>c===old?nn:c);
+  save();render();
+}
+function removeMember(idx){
+  syncExpDraft();
+  const m=S.trip.members[idx];
+  if(!confirm(`移除同行人「${m}」？（已记录的历史账单不会丢失）`))return;
+  S.trip.members.splice(idx,1);
+  if(!S.trip.members.includes(S.expForm.payer))S.expForm.payer=S.trip.members[0];
+  S.expForm.consumers=S.expForm.consumers.filter(c=>S.trip.members.includes(c));
+  if(!S.expForm.consumers.length)S.expForm.consumers=[S.trip.members[0]];
+  if(S.trip.members.length===1)S.expForm.splitMode='self';
+  save();render();
+}
+function editRate(){
+  syncExpDraft();
+  const v=prompt('设置欧元兑人民币参考汇率（1 欧元 = ? 人民币）',String(S.trip.rate||7.7));
+  const num= parseFloat(v);
+  if(num>0){S.trip.rate=num;save();render()}
+}
+function addExpense(){
+  syncExpDraft();
+  const amt=parseFloat(S.expForm.amount);
+  if(!(amt>0)){alert('请输入大于 0 的金额');$('expAmt')?.focus();return}
+  const t=S.trip,f=S.expForm;
+  const consumers=t.members.length===1?[t.members[0]]:(f.splitMode==='all'?[...t.members]:f.splitMode==='self'?[f.payer]:[...f.consumers]);
+  t.expenses.unshift({
+    id:uid(),date:Date.now(),amount:amt,currency:f.currency,cat:f.cat,
+    title:(f.title||'').trim()||f.cat,payer:t.members.length===1?t.members[0]:f.payer,
+    splitMode:t.members.length===1?'self':f.splitMode,consumers
+  });
+  save();resetExpForm({currency:f.currency,payer:f.payer,splitMode:t.members.length>1?f.splitMode:'self'});render();
+}
+function delExpense(id){
+  if(!confirm('删除这笔花费记录？'))return;
+  S.trip.expenses=S.trip.expenses.filter(e=>e.id!==id);save();render();
+}
+
+/* ================= Exports ================= */
+async function shareOrCopy(title,txt){
+  if(navigator.share){try{await navigator.share({title,text:txt});return}catch(e){}}
+  try{await navigator.clipboard.writeText(txt);alert('已复制到剪贴板，可直接粘贴到微信')}catch(e){prompt('复制以下内容',txt)}
+}
+function exportExpenses(){
+  const t=S.trip,L=calcLedger(t),isMulti=t.members.length>1;
+  const lines=[`【${t.title} · 旅行账单】`,`总支出：${fmtM(L.totalEur)}（约 ¥${(L.totalEur*t.rate).toFixed(1)}，按 1€=${t.rate}¥）`];
+  if(isMulti){
+    lines.push(`同行人（${t.members.length}人）：${t.members.join('、')}`);
+    lines.push('\n--- AA 结算方案 ---');
+    if(L.transfers.length)L.transfers.forEach(tr=>lines.push(`👉 ${tr.from} 转给 ${tr.to}：${fmtM(tr.eur)}（约 ¥${(tr.eur*t.rate).toFixed(1)}）`));
+    else lines.push('大家已两清，无需转账');
+    lines.push('\n--- 每人汇总 ---');
+    L.allNames.forEach(m=>lines.push(`${m}：实付 ${fmtM(L.paid[m]||0)} | 应摊 ${fmtM(L.owed[m]||0)}`));
+  }
+  lines.push('\n--- 花费明细 ---');
+  t.expenses.forEach((e,i)=>{
+    const cs=(e.consumers&&e.consumers.length)?e.consumers:[e.payer];
+    lines.push(`${i+1}. [${e.cat}] ${e.title}：${fmtM(e.amount,e.currency)}${isMulti?`（${e.payer}付，${cs.length>1?cs.join('/')+' AA':'仅'+cs[0]}）`:''}`);
+  });
+  shareOrCopy(t.title+'账单',lines.join('\n'));
+}
+function exportLog(){
+  const t=S.trip,L=calcLedger(t);
+  const lines=[`【同路测试记录】${t.title}（${t.city||'-'}）`,`花费笔数：${t.expenses.length} 笔（共 ${fmtM(L.totalEur)}） · 模型 ${S.model}`];
+  t.days.forEach(d=>{lines.push('\n'+d.label);d.places.forEach((p,i)=>lines.push(`${i+1}. ${p.name} / ${p.name_local||''} [定位:${({map:'地图',ai:'AI估计',none:'未找到',manual:'手动'})[p.geo]||'-'}]${p.visited?' ✓到过':''}${p.note?' 📝'+p.note:''}`))});
+  shareOrCopy('同路测试记录',lines.join('\n'));
 }
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
