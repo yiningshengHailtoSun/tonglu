@@ -487,9 +487,7 @@ function homeHTML(){
       <button class="x" onclick="event.stopPropagation();delTrip('${t.id}')">✕</button>
     </div>`}).join('')}
 
-  <a class="btn g" style="margin-top:16px" href="demo.html">🎭 体验「父母端 × 子女端」双屏互动概念原型 →</a>
-
-  <details style="margin:12px 0 0"><summary>⚙️ 设置（口令 / 自有 API Key / 设备检测）</summary>
+  <details style="margin:20px 0 0"><summary>⚙️ 设置（口令 / 自有 API Key / 设备检测）</summary>
     <label>朋友体验口令（免填 API Key 直接使用云端 AI）</label>
     <input id="pcode" value="${esc(S.passcode)}" placeholder="输入朋友给的体验口令">
     <label>或使用你自己的 Gemini API Key（可选，仅存本机）</label><input id="k" type="password" value="${esc(S.key)}" placeholder="留空则默认走云端免 Key 通道">
