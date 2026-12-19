@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f97316">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>同路 · 攻略地图</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff8ef;color:#222;font-size:16px}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:24px}h1 span{color:#f97316}
+.sub{color:#777;font-size:13px;margin-top:3px;line-height:1.5}
+.card{background:#fff;border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.btn{display:block;width:100%;border:none;border-radius:14px;padding:14px;font-size:17px;font-weight:700;background:#f97316;color:#fff;cursor:pointer;margin-top:12px;text-align:center;text-decoration:none}
+.btn.g{background:#fff;color:#333;border:1px solid #e5e5e5;font-weight:600}
+.btn:disabled{opacity:.5}
+.sbtn{border:1px solid #e5e5e5;background:#fff;border-radius:10px;padding:6px 10px;font-size:13px;cursor:pointer;color:#333;text-decoration:none;display:inline-block}
+.sbtn.o{background:#f97316;color:#fff;border-color:#f97316}
+.sbtn.on{background:#10b981;color:#fff;border-color:#10b981}
+input,textarea{width:100%;border:1px solid #ddd;border-radius:12px;padding:10px;font-size:15px;font-family:inherit;margin-top:6px}
+label{font-size:14px;font-weight:600;display:block;margin-top:10px}
+.warn{background:#fef3c7;color:#92400e;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px;line-height:1.5}
+.err{background:#fee2e2;color:#991b1b;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px;white-space:pre-wrap}
+.trip{display:flex;gap:10px;align-items:center;cursor:pointer}
+.trip .ic{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#fda4af,#f97316);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.trip .x{margin-left:auto;border:none;background:none;color:#bbb;font-size:18px;cursor:pointer;padding:6px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.thumbs img{width:64px;height:96px;object-fit:cover;border-radius:8px;border:1px solid #eee}
+.step{font-size:14px;padding:4px 0;color:#aaa}.step.done{color:#222}.step.cur{color:#f97316;font-weight:600}
+/* trip view */
+.top{position:sticky;top:0;z-index:500;background:#fff8ef;padding:10px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #f0e6d8}
+.top b{flex:1;font-size:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.back{border:none;background:none;font-size:22px;color:#f97316;cursor:pointer;padding:0 6px}
+#map{height:42vh;min-height:260px;width:100%}
+.days{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 4px}.days::-webkit-scrollbar{height:0}
+.day{flex:none;border:1px solid #f3d3b5;background:#fff;border-radius:16px;padding:6px 12px;font-size:14px;cursor:pointer}
+.day.on{background:#f97316;color:#fff;border-color:#f97316}
+.acts{display:flex;gap:6px;flex-wrap:wrap;padding:6px 14px}
+.place{background:#fff;border-radius:14px;padding:12px;margin:8px 14px 0;box-shadow:0 1px 6px rgba(0,0,0,.05);border-left:5px solid #f97316}
+.place.vis{opacity:.55}
+.place .hd{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.num{width:26px;height:26px;border-radius:50%;background:#f97316;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
+.pname{font-weight:700;font-size:16px}
+.plocal{font-size:12px;color:#888}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:8px;background:#f3f4f6;color:#555;margin-right:4px}
+.tag.w{background:#fee2e2;color:#b91c1c}.tag.m{background:#dbeafe;color:#1e40af}
+.pdesc{font-size:14px;margin-top:6px;line-height:1.5}
+.ptips{font-size:13px;margin-top:4px;background:#fff7ed;border-radius:8px;padding:6px 8px;line-height:1.5}
+.pnote{font-size:13px;margin-top:4px;background:#eef2ff;color:#3730a3;border-radius:8px;padding:6px 8px}
+.pbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.near{margin:8px 14px 0;background:#ecfdf5;color:#065f46;border-radius:12px;padding:10px 12px;font-size:14px}
+.fixing{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:600;background:#1f2937;color:#fff;padding:8px 12px;border-radius:12px;font-size:13px}
+.mk{width:28px;height:28px;border-radius:50%;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+details{margin:10px 14px 0;background:#fff;border-radius:14px;padding:10px 12px}
+details summary{font-weight:700;cursor:pointer}
+details li{font-size:14px;margin:6px 0 0 18px;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ================= state ================= */
+const COLORS=['#f97316','#3b82f6','#10b981','#a855f7','#ef4444','#0ea5e9','#eab308'];
+const S={
+  trips:JSON.parse(localStorage.getItem('tl_trips')||'[]'),
+  key:localStorage.getItem('tl_key')||'',
+  model:localStorage.getItem('tl_model')||'gemini-4-hydrogen',
+  view:'home',trip:null,day:-1,images:[],busy:false,step:0,error:'',me:null,watch:null,fixing:null
+};
+const save=()=>localStorage.setItem('tl_trips',JSON.stringify(S.trips));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const $=id=>document.getElementById(id);
+function dist(a,b){const R=6371e3,r=Math.PI/180,dl=(b.lat-a.lat)*r,dg=(b.lng-a.lng)*r;const x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+const fmtD=m=>m<1000?Math.round(m)+' 米':(m/1000).toFixed(1)+' 公里';
+const gmaps=(dest,wps,origin)=>`https://www.google.com/maps/dir/?api=1${origin?`&origin=${origin.lat},${origin.lng}`:''}&destination=${dest.lat},${dest.lng}${wps&&wps.length?'&waypoints='+wps.map(p=>p.lat+','+p.lng).join('%7C'):''}&travelmode=walking`;
+
+/* ================= render ================= */
+function go(v){S.view=v;S.error='';render();window.scrollTo(0,0)}
+function render(){
+  if(S.view!=='trip'&&S.watch!==null){navigator.geolocation.clearWatch(S.watch);S.watch=null}
+  const a=$('app');
+  if(S.view==='home')a.innerHTML=homeHTML();
+  else if(S.view==='new')a.innerHTML=newHTML();
+  else if(S.view==='trip'){a.innerHTML=tripHTML();initMap()}
+}
+function homeHTML(){
+  return `<div class="wrap"><h1>同路 <span>·</span> 攻略地图</h1><div class="sub">把小红书攻略截图变成能走的路线</div>
+  ${!S.key?`<div class="warn">第一次使用：请先在下方「设置」里填写 Gemini API Key（免费），否则只能看示例。</div>`:''}
+  <button class="btn" onclick="go('new')">＋ 导入小红书攻略</button>
+  <button class="btn g" onclick="loadDemo()">👀 看示例：威尼斯两日游</button>
+  ${S.trips.length?`<div style="margin-top:18px;font-weight:700">我的攻略（${S.trips.length}）</div>`:''}
+  ${S.trips.map(t=>`<div class="card trip" onclick="openTrip('${t.id}')"><div class="ic">🗺</div><div><b>${esc(t.title)}</b><div class="sub">${esc(t.city)} · ${t.days.reduce((n,d)=>n+d.places.length,0)} 个地点 · ${new Date(t.created).toLocaleDateString('zh-CN')}</div></div><button class="x" onclick="event.stopPropagation();delTrip('${t.id}')">✕</button></div>`).join('')}
+  <details style="margin:18px 0 0"><summary>⚙️ 设置</summary>
+    <label>Gemini API Key</label><input id="k" type="password" value="${esc(S.key)}" placeholder="AIza…">
+    <div class="sub">在 <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> 免费申请。Key 只保存在这台手机里。</div>
+    <label>模型名称</label><input id="m" value="${esc(S.model)}">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+      <button type="button" class="sbtn" onclick="$('m').value='gemini-4-hydrogen'">gemini-4-hydrogen（推荐）</button>
+      <button type="button" class="sbtn" onclick="$('m').value='gemini-2.5-flash'">gemini-2.5-flash</button>
+    </div>
+    <div class="sub">对应你 AI Studio 页面里显示的免费模型名。</div>
+    <button class="btn" onclick="saveSettings(true)">💾 保存并测试 Key</button>
+    <a class="btn g" href="check.html">📱 设备测试页</a>
+  </details></div>`;
+}
+async function saveSettings(test){
+  S.key=$('k').value.trim();S.model=$('m').value.trim()||'gemini-4-hydrogen';
+  localStorage.setItem('tl_key',S.key);localStorage.setItem('tl_model',S.model);
+  if(!test||!S.key){alert('已保存');render();return}
+  try{
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.model)}:generateContent?key=${encodeURIComponent(S.key)}`,
+      {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:'回复OK'}]}]})});
+    const j=await r.json();
+    if(!r.ok)throw new Error(j.error?.message||r.status);
+    alert('✅ 保存成功，API Key 连接正常！可以开始导入攻略了。');
+  }catch(e){alert('已保存，但测试连接未通过：\n'+(e.message||e)+'\n可切换下方另一个模型名再试。')}
+  render();
+}
+function delTrip(id){if(!confirm('删除这个攻略？'))return;S.trips=S.trips.filter(t=>t.id!==id);save();render()}
+function openTrip(id){S.trip=S.trips.find(t=>t.id===id);S.day=-1;S.fixing=null;go('trip')}
+
+const STEPS=['压缩图片','AI 阅读攻略、提取地点','在地图上定位每个地点','生成路线'];
+function newHTML(){
+  return `<div class="wrap"><button class="back" onclick="go('home')">‹</button><h1 style="display:inline">导入攻略</h1>
+  <div class="card"><label style="margin-top:0">① 选择攻略截图（可多张）</label>
+    <input type="file" accept="image/*" multiple onchange="pickImages(this.files)">
+    <div class="thumbs">${S.images.map(i=>`<img src="${i.url}">`).join('')}</div>
+    <label>② 或者粘贴攻略文字（可选）</label><textarea id="txt" rows="3" placeholder="从小红书复制正文粘贴到这里"></textarea>
+    <label>③ 补充说明（可选）</label><input id="note" placeholder="例：12.27 在威尼斯玩一天，住火车站附近，不想太累">
+  </div>
+  ${S.busy?`<div class="card">${STEPS.map((s,i)=>`<div class="step ${i<S.step?'done':i===S.step?'cur':''}">${i<S.step?'✔':i===S.step?'⏳':'○'} ${s}</div>`).join('')}</div>`:''}
+  ${S.error?`<div class="err">${esc(S.error)}</div>`:''}
+  <button class="btn" ${S.busy?'disabled':''} onclick="analyze()">${S.busy?'识别中，请稍等…':'✨ AI 识别并生成路线'}</button>
+  ${!S.key?`<div class="warn">还没有填写 API Key，请先回首页「设置」。</div>`:''}</div>`;
+}
+async function pickImages(files){const keep={t:$('txt')?.value,n:$('note')?.value};S.images=[];for(const f of files){S.images.push({file:f,url:URL.createObjectURL(f)})}render();$('txt').value=keep.t||'';$('note').value=keep.n||''}
+
+/* ================= AI pipeline ================= */
+function compress(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const max=2400;let{width:w,height:h}=img;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);res(c.toDataURL('image/jpeg',.82).split(',')[1])};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+const PROMPT=`你是旅行攻略解析助手。用户提供了小红书等平台的旅行攻略截图和/或文字。
+任务：提取攻略中提到的所有具体地点（景点、餐厅、咖啡馆、店铺、观景点、车站等），按攻略建议的天数和顺序整理。
+规则：
+1. 只提取攻略里真实出现的地点，不要自己添加。
+2. 攻略没写顺序时，按地理位置排出顺路的步行顺序。
+3. 某项信息攻略里没有就填空字符串，不要编造。
+4. name_local 填当地语言或官方英文名（用于地图搜索），尽量准确。
+5. lat/lng 给出你对坐标的最佳估计，不确定就填 null。
+只输出 JSON，格式：
+{"title":"攻略标题（中文，简短）","city":"主要城市","summary":"一句话概括","general_tips":["通用注意事项，如交通票、预约、避坑"],
+"days":[{"label":"第1天 · 城市名","places":[{"name":"中文名","name_local":"当地名称","city":"所在城市","type":"景点|餐厅|咖啡|购物|交通|住宿|其他","desc":"攻略里的描述，30字内","tips":"攻略里的具体建议：推荐菜、门票、开放时间、拍照位置等，60字内","duration":"建议停留时间","lat":0,"lng":0,"confidence":"high|medium|low"}]}]}`;
+async function analyze(){
+  if(!S.key){S.error='请先在首页「设置」里填写 Gemini API Key';render();return}
+  const txt=$('txt').value.trim(),note=$('note').value.trim();
+  if(!S.images.length&&!txt){S.error='请至少选一张截图或粘贴一段文字';render();return}
+  S.busy=true;S.error='';S.step=0;render();$('txt').value=txt;$('note').value=note;
+  const keep=()=>{const t=$('txt'),n=$('note');if(t){t.value=txt;n.value=note}};
+  try{
+    const parts=[{text:PROMPT}];
+    for(const im of S.images)parts.push({inlineData:{mimeType:'image/jpeg',data:await compress(im.file)}});
+    if(txt)parts.push({text:'攻略文字：\n'+txt});
+    if(note)parts.push({text:'用户补充说明：'+note});
+    S.step=1;render();keep();
+    const callAI=cfg=>fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.model)}:generateContent?key=${encodeURIComponent(S.key)}`,
+      {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:cfg})});
+    let r=await callAI({responseMimeType:'application/json',...(S.model.includes('gemini-4')?{thinkingConfig:{thinkingLevel:'low'}}:{temperature:.2})});
+    if(r.status===400&&S.model.includes('gemini-4'))r=await callAI({responseMimeType:'application/json'});
+    const j=await r.json();
+    if(!r.ok){const m=j.error?.message||r.status;throw new Error(r.status===400&&/key/i.test(m)?'API Key 无效，请检查设置':r.status===404?'模型不存在：'+S.model+'\n请在设置里切换另一个模型名':r.status===429?'免费额度达到每分钟上限，等 30 秒再试即可':'AI 请求失败：'+m)}
+    const resParts=j.candidates?.[0]?.content?.parts||[];
+    const raw=(resParts.filter(p=>!p.thought).map(p=>p.text||'').join('')||resParts.map(p=>p.text||'').join(''));
+    let data;try{data=JSON.parse(raw.replace(/^```json|```$/g,'').trim())}catch(e){throw new Error('AI 返回的格式无法解析，请重试一次')}
+    if(!data.days?.length)throw new Error('没有从攻略里识别到地点，换张更清楚的截图试试');
+    S.step=2;render();keep();
+    for(const d of data.days)for(const p of d.places){p.id=uid();p.visited=false;p.note='';await geocode(p,data.city)}
+    S.step=3;render();keep();
+    const trip={id:uid(),created:Date.now(),title:data.title||'未命名攻略',city:data.city||'',summary:data.summary||'',tips:data.general_tips||[],days:data.days,source:{images:S.images.length,text:!!txt}};
+    S.trips.unshift(trip);save();S.images=[];S.busy=false;openTrip(trip.id);
+  }catch(e){S.busy=false;S.error=e.message||String(e);render();keep()}
+}
+async function geocode(p,city){
+  const ai=(typeof p.lat==='number'&&typeof p.lng==='number'&&p.lat)?{lat:p.lat,lng:p.lng}:null;
+  const q=[p.name_local||p.name,p.city||city].filter(Boolean).join(', ');
+  try{
+    const r=await fetch(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(q)}${ai?`&lat=${ai.lat}&lon=${ai.lng}`:''}`);
+    const j=await r.json();const f=j.features?.[0];
+    if(f){const g={lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0]};
+      if(!ai||dist(ai,g)<15000){Object.assign(p,g,{geo:'map'});return}}
+  }catch(e){}
+  if(ai){Object.assign(p,ai,{geo:'ai'});return}
+  p.lat=null;p.lng=null;p.geo='none';
+}
+
+/* ================= trip view ================= */
+let map=null,layer=null,meMk=null;
+const placesOf=t=>S.day<0?t.days.flatMap((d,di)=>d.places.map(p=>({p,di}))):t.days[S.day].places.map(p=>({p,di:S.day}));
+function tripHTML(){
+  const t=S.trip,list=placesOf(t);
+  let nearTxt='';
+  if(S.me){const cand=list.filter(x=>!x.p.visited&&x.p.lat!=null).map(x=>({...x,d:dist(S.me,x.p)})).sort((a,b)=>a.d-b.d)[0];
+    if(cand)nearTxt=`<div class="near">📍 离你最近的未去地点：<b>${esc(cand.p.name)}</b>，约 ${fmtD(cand.d)} <a class="sbtn o" style="margin-left:6px" target="_blank" href="${gmaps(cand.p)}">去这里</a></div>`}
+  const todo=list.filter(x=>!x.p.visited&&x.p.lat!=null).map(x=>x.p);
+  let n=0;
+  return `<div class="top"><button class="back" onclick="go('home')">‹</button><b>${esc(t.title)}</b><button class="sbtn" onclick="renameTrip()">改名</button></div>
+  <div style="position:relative"><div id="map"></div>${S.fixing?`<div class="fixing">点地图，设置「${esc(findP(S.fixing).name)}」的位置 <u onclick="S.fixing=null;render()">取消</u></div>`:''}</div>
+  <div class="days"><span class="day ${S.day<0?'on':''}" onclick="S.day=-1;render()">全部</span>${t.days.map((d,i)=>`<span class="day ${S.day===i?'on':''}" onclick="S.day=${i};render()">${esc(d.label||'第'+(i+1)+'天')}</span>`).join('')}</div>
+  <div class="acts">
+    <button class="sbtn ${S.watch!==null?'on':''}" onclick="toggleMe()">${S.watch!==null?'📍 定位中':'📍 我的位置'}</button>
+    ${todo.length?`<a class="sbtn o" target="_blank" href="${gmaps(todo[todo.length-1],todo.slice(0,-1).slice(0,8))}">🧭 剩余地点一键导航</a>`:''}
+    ${S.day>=0?`<button class="sbtn" onclick="reorder()">↕ 按距离重排</button>`:''}
+    <button class="sbtn" onclick="exportLog()">📤 导出测试记录</button>
+  </div>
+  ${nearTxt}
+  ${t.summary?`<div class="sub" style="padding:4px 14px">${esc(t.summary)}</div>`:''}
+  ${list.map(({p,di})=>{n++;const warn=p.geo==='none'||p.geo==='ai'||p.confidence==='low';return `<div class="place ${p.visited?'vis':''}" style="border-left-color:${COLORS[di%COLORS.length]}">
+    <div class="hd" onclick="focusP('${p.id}')"><div class="num" style="background:${COLORS[di%COLORS.length]}">${n}</div><div style="flex:1"><div class="pname">${esc(p.name)}</div><div class="plocal">${esc(p.name_local)}</div>
+      <div style="margin-top:3px"><span class="tag">${esc(p.type||'地点')}</span>${p.duration?`<span class="tag">⏱ ${esc(p.duration)}</span>`:''}${p.geo==='manual'?'<span class="tag m">已手动定位</span>':warn?`<span class="tag w">⚠️ ${p.geo==='none'?'没找到位置':'位置待确认'}</span>`:''}</div></div></div>
+    ${p.desc?`<div class="pdesc">${esc(p.desc)}</div>`:''}${p.tips?`<div class="ptips">💡 ${esc(p.tips)}</div>`:''}${p.note?`<div class="pnote">📝 ${esc(p.note)}</div>`:''}
+    <div class="pbtns">${p.lat!=null?`<a class="sbtn o" target="_blank" href="${gmaps(p)}">🚶 去这里</a>`:''}<button class="sbtn ${p.visited?'on':''}" onclick="toggleV('${p.id}')">${p.visited?'✓ 到过':'到过'}</button>
+      <button class="sbtn" onclick="noteP('${p.id}')">📝 记录</button><button class="sbtn" onclick="S.fixing='${p.id}';render();window.scrollTo(0,0)">📌 改位置</button>
+      <button class="sbtn" onclick="moveP('${p.id}',-1)">↑</button><button class="sbtn" onclick="moveP('${p.id}',1)">↓</button><button class="sbtn" onclick="delP('${p.id}')">🗑</button></div></div>`}).join('')}
+  ${t.tips?.length?`<details open><summary>📌 攻略里的注意事项</summary><ul>${t.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}
+  <div style="height:40px"></div>`;
+}
+function initMap(){
+  if(map){map.remove();map=null}
+  map=L.map('map',{zoomControl:false});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  const t=S.trip,list=placesOf(t),pts=[];let n=0;
+  const byDay={};
+  list.forEach(({p,di})=>{n++;if(p.lat==null)return;const c=COLORS[di%COLORS.length];
+    L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:`<div class="mk" style="background:${p.visited?'#9ca3af':c}">${n}</div>`,iconSize:[28,28],iconAnchor:[14,14]})})
+      .addTo(map).bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.name_local)}<br><a target="_blank" href="${gmaps(p)}">🚶 去这里</a>`).on('click',()=>{});
+    (byDay[di]=byDay[di]||[]).push([p.lat,p.lng]);pts.push([p.lat,p.lng])});
+  Object.entries(byDay).forEach(([di,ll])=>L.polyline(ll,{color:COLORS[di%COLORS.length],weight:4,dashArray:'6 8'}).addTo(map));
+  if(S.me){meMk=L.circleMarker([S.me.lat,S.me.lng],{radius:8,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1}).addTo(map);pts.push([S.me.lat,S.me.lng])}
+  if(pts.length)map.fitBounds(pts,{padding:[30,30],maxZoom:16});else map.setView([41.9,12.5],5);
+  map.on('click',e=>{if(!S.fixing)return;const p=findP(S.fixing);p.lat=e.latlng.lat;p.lng=e.latlng.lng;p.geo='manual';S.fixing=null;save();render()});
+}
+function findP(id){for(const d of S.trip.days)for(const p of d.places)if(p.id===id)return p}
+function findLoc(id){for(const d of S.trip.days){const i=d.places.findIndex(p=>p.id===id);if(i>=0)return{d,i}}}
+function focusP(id){const p=findP(id);if(p.lat==null){alert('这个地点还没有位置，点「改位置」在地图上点选');return}window.scrollTo({top:0,behavior:'smooth'});map.setView([p.lat,p.lng],17)}
+function toggleV(id){const p=findP(id);p.visited=!p.visited;save();render()}
+function noteP(id){const p=findP(id);const v=prompt('记录一下（例如：识别错了 / 位置不对 / 很好玩 / 排队太久）',p.note||'');if(v===null)return;p.note=v.trim();save();render()}
+function moveP(id,k){const{d,i}=findLoc(id);const j=i+k;if(j<0||j>=d.places.length)return;[d.places[i],d.places[j]]=[d.places[j],d.places[i]];save();render()}
+function delP(id){if(!confirm('删除这个地点？'))return;const{d,i}=findLoc(id);d.places.splice(i,1);save();render()}
+function renameTrip(){const v=prompt('新名字',S.trip.title);if(v){S.trip.title=v;save();render()}}
+function reorder(){const d=S.trip.days[S.day];const has=d.places.filter(p=>p.lat!=null),no=d.places.filter(p=>p.lat==null);if(has.length<3)return;
+  let cur=S.me||has[0];const out=[];const rest=[...has];if(!S.me){out.push(rest.shift());cur=out[0]}
+  while(rest.length){rest.sort((a,b)=>dist(cur,a)-dist(cur,b));cur=rest.shift();out.push(cur)}
+  d.places=[...out,...no];save();render()}
+function toggleMe(){
+  if(S.watch!==null){navigator.geolocation.clearWatch(S.watch);S.watch=null;S.me=null;render();return}
+  if(!navigator.geolocation){alert('这个浏览器不支持定位');return}
+  let first=true;
+  S.watch=navigator.geolocation.watchPosition(pos=>{S.me={lat:pos.coords.latitude,lng:pos.coords.longitude};
+    if(first){first=false;render()}else if(meMk)meMk.setLatLng([S.me.lat,S.me.lng])},
+    e=>{alert('定位失败：'+e.message);navigator.geolocation.clearWatch(S.watch);S.watch=null;render()},{enableHighAccuracy:true,maximumAge:10000});
+  render();
+}
+async function exportLog(){
+  const t=S.trip;const lines=[`【同路测试记录】${t.title}（${t.city}）`,`来源：${t.source?.images||0} 张截图${t.source?.text?' + 文字':''} · 模型 ${S.model}`];
+  t.days.forEach(d=>{lines.push('\n'+d.label);d.places.forEach((p,i)=>lines.push(`${i+1}. ${p.name} / ${p.name_local} [定位:${({map:'地图',ai:'AI估计',none:'未找到',manual:'手动'})[p.geo]||'-'}${p.confidence?' 把握:'+p.confidence:''}]${p.visited?' ✓到过':''}${p.note?' 📝'+p.note:''}`))});
+  const txt=lines.join('\n');
+  if(navigator.share){try{await navigator.share({title:'同路测试记录',text:txt});return}catch(e){}}
+  try{await navigator.clipboard.writeText(txt);alert('已复制到剪贴板')}catch(e){prompt('复制下面的内容',txt)}
+}
+
+/* ================= demo ================= */
+function loadDemo(){
+  const P=(name,name_local,type,lat,lng,desc,tips,duration)=>({id:uid(),name,name_local,city:'Venezia',type,lat,lng,desc,tips,duration,geo:'map',confidence:'high',visited:false,note:''});
+  const t={id:uid(),created:Date.now(),title:'示例 · 威尼斯两日游',city:'威尼斯',summary:'经典路线 + 彩色岛，适合第一次去威尼斯（示例数据）',source:{images:0,text:false},
+    tips:['买 1 日/2 日水上巴士 Vaporetto 通票更划算','圣马可大教堂建议提前网上预约，免排队','12 月可能有 acqua alta 涨水，备一双防水鞋套','叹息桥附近人多，注意保管手机钱包'],
+    days:[{label:'第1天 · 本岛',places:[
+      P('里亚托桥','Ponte di Rialto','景点',45.4380,12.3359,'大运河上最古老的桥','早上 8 点前人少，桥中央拍大运河','30分钟'),
+      P('All\'Arco 小酒馆','All\'Arco','餐厅',45.4386,12.3343,'里亚托市场旁的老牌 bacaro','推荐 cicchetti 小食，2–3 欧一个，站着吃','45分钟'),
+      P('沉水书店','Libreria Acqua Alta','购物',45.4378,12.3428,'书堆在贡多拉和浴缸里的书店','后院书梯可以拍照，排队约 15 分钟','30分钟'),
+      P('圣马可广场','Piazza San Marco','景点',45.4341,12.3388,'威尼斯的客厅','大教堂需提前预约；花神咖啡馆坐下有音乐费','1.5小时'),
+      P('叹息桥','Ponte dei Sospiri','景点',45.4340,12.3410,'连接总督府与监狱的桥','在 Ponte della Paglia 上拍正面','15分钟'),
+      P('安康圣母教堂','Basilica di Santa Maria della Salute','景点',45.4308,12.3346,'大运河口的白色穹顶教堂','免费进入','30分钟'),
+      P('学院桥','Ponte dell\'Accademia','景点',45.4316,12.3283,'看大运河日落的最佳位置','日落前 20 分钟到','30分钟')]},
+     {label:'第2天 · 彩色岛',places:[
+      P('彩色岛','Burano','景点',45.4853,12.4167,'彩色房子小岛','从 Fondamente Nove 坐 12 路船，约 45 分钟','3小时'),
+      P('Trattoria al Gatto Nero','Trattoria al Gatto Nero','餐厅',45.4856,12.4179,'岛上有名的海鲜餐厅','推荐墨鱼汁面，需提前订位','1.5小时')]}]};
+  S.trips.unshift(t);save();openTrip(t.id);
+}
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+</script>
+</body>
+</html>

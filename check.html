@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f97316">
+<link rel="manifest" href="manifest.json">
+<title>同路 · 设备测试</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff8ef;color:#222;padding:16px 14px 40px;font-size:16px}
+h1{font-size:22px}
+.sub{color:#777;font-size:13px;margin:4px 0 12px;line-height:1.5}
+.t{background:#fff;border-radius:14px;padding:12px;margin-top:10px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.row{display:flex;align-items:center;gap:8px}
+.row b{flex:1}
+.st{font-size:20px}
+button{border:none;background:#f97316;color:#fff;border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer}
+button.g{background:#eee;color:#333}
+.d{font-size:13px;color:#555;margin-top:6px;white-space:pre-wrap;word-break:break-all}
+.big{width:100%;padding:14px;font-size:17px;margin-top:12px}
+video{width:100%;border-radius:10px;margin-top:6px;display:none}
+textarea{width:100%;height:180px;margin-top:8px;border-radius:10px;border:1px solid #ddd;padding:8px;font-size:12px}
+</style>
+</head>
+<body>
+<h1>📱 同路 · 设备测试</h1>
+<div class="sub">帮忙测一下这台手机能不能用「同路」的功能。从上往下逐个点「测试」，弹出权限请求时选「允许」。最后点底部「复制结果」发给我，谢谢！<br>⚠️ 请用 Chrome 或手机自带浏览器打开，<b>不要在微信里打开</b>。</div>
+
+<div id="tests"></div>
+<button class="big" onclick="copyAll()">📋 复制结果（发给我）</button>
+<textarea id="out" readonly></textarea>
+
+<script>
+const R={};
+const T=[
+ {k:'info',n:'设备与浏览器',f:testInfo,auto:true},
+ {k:'geo',n:'定位',f:testGeo},
+ {k:'cam',n:'相机',f:testCam},
+ {k:'mic',n:'麦克风 + 录音',f:testMic},
+ {k:'tts',n:'中文语音播报',f:testTTS},
+ {k:'wake',n:'屏幕常亮',f:testWake},
+ {k:'noti',n:'本地通知',f:testNoti},
+ {k:'push',n:'推送服务（是否有谷歌服务）',f:testPush},
+ {k:'bg',n:'锁屏后定位（需 1–2 分钟）',f:testBg},
+];
+document.getElementById('tests').innerHTML=T.map(t=>`<div class="t"><div class="row"><span class="st" id="s_${t.k}">⚪</span><b>${t.n}</b><button id="b_${t.k}" onclick="run('${t.k}')">测试</button></div><div class="d" id="d_${t.k}"></div>${t.k==='cam'?'<video id="vid" playsinline muted></video>':''}${t.k==='mic'?'<audio id="aud" controls style="width:100%;display:none;margin-top:6px"></audio>':''}</div>`).join('');
+function set(k,ok,msg){R[k]={ok,msg};document.getElementById('s_'+k).textContent=ok===true?'✅':ok===false?'❌':ok==='warn'?'⚠️':'⏳';document.getElementById('d_'+k).innerHTML=msg;render()}
+async function run(k){const t=T.find(x=>x.k===k);set(k,null,'测试中…');try{await t.f()}catch(e){set(k,false,'出错：'+(e.name||'')+' '+(e.message||e))}}
+function render(){document.getElementById('out').value='【同路设备测试结果】\n'+T.map(t=>`${R[t.k]?(R[t.k].ok===true?'✅':R[t.k].ok===false?'❌':R[t.k].ok==='warn'?'⚠️':'⏳'):'⚪'} ${t.n}：${R[t.k]?R[t.k].msg.replace(/<[^>]+>/g,''):'未测'}`).join('\n')}
+function copyAll(){render();const o=document.getElementById('out');o.select();try{navigator.clipboard.writeText(o.value);alert('已复制，可以粘贴到微信发给我')}catch(e){document.execCommand('copy');alert('已复制')}}
+
+function testInfo(){const ua=navigator.userAgent;let br='其他';
+ if(/MicroMessenger/i.test(ua))br='微信内置浏览器（请换 Chrome/系统浏览器打开）';else if(/HuaweiBrowser/i.test(ua))br='华为浏览器';else if(/MiuiBrowser|XiaoMi/i.test(ua))br='小米浏览器';else if(/HeyTap|OppoBrowser/i.test(ua))br='OPPO 浏览器';else if(/VivoBrowser/i.test(ua))br='vivo 浏览器';else if(/SamsungBrowser/i.test(ua))br='三星浏览器';else if(/EdgA|Edg\//.test(ua))br='Edge';else if(/Firefox/i.test(ua))br='Firefox';else if(/Chrome/i.test(ua))br='Chrome';else if(/Safari/i.test(ua))br='Safari';
+ const standalone=matchMedia('(display-mode: standalone)').matches;
+ const ok=!/MicroMessenger/i.test(ua)&&isSecureContext;
+ set('info',ok?true:'warn',`浏览器：${br}\n已添加到主屏幕运行：${standalone?'是':'否'}\nHTTPS 安全环境：${isSecureContext?'是':'否'}\n屏幕：${screen.width}×${screen.height}\nUA：${ua}`)}
+function testGeo(){return new Promise(res=>{if(!navigator.geolocation){set('geo',false,'不支持定位');return res()}const t0=Date.now();
+ navigator.geolocation.getCurrentPosition(p=>{set('geo',p.coords.accuracy<100?true:'warn',`精度约 ${Math.round(p.coords.accuracy)} 米，用时 ${((Date.now()-t0)/1000).toFixed(1)} 秒\n(${p.coords.latitude.toFixed(4)}, ${p.coords.longitude.toFixed(4)})`);res()},
+ e=>{set('geo',false,'失败：'+e.message+'（code '+e.code+'）');res()},{enableHighAccuracy:true,timeout:20000})})}
+async function testCam(){const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=document.getElementById('vid');v.style.display='block';v.srcObject=s;await v.play();
+ const tr=s.getVideoTracks()[0].getSettings();set('cam',true,`后置相机可用 ${tr.width||''}×${tr.height||''}`);setTimeout(()=>{s.getTracks().forEach(t=>t.stop());v.style.display='none'},2500)}
+async function testMic(){const s=await navigator.mediaDevices.getUserMedia({audio:true});if(!window.MediaRecorder){set('mic','warn','能拿到麦克风，但不支持录音 MediaRecorder');return}
+ const mr=new MediaRecorder(s),ch=[];mr.ondataavailable=e=>ch.push(e.data);set('mic',null,'🎙 正在录音 3 秒，请说句话…');mr.start();
+ await new Promise(r=>setTimeout(r,3000));mr.stop();await new Promise(r=>mr.onstop=r);s.getTracks().forEach(t=>t.stop());
+ const b=new Blob(ch,{type:mr.mimeType});const a=document.getElementById('aud');a.src=URL.createObjectURL(b);a.style.display='block';
+ set('mic',true,`录音成功（${mr.mimeType||'未知格式'}，${Math.round(b.size/1024)} KB），点下方播放听听`)}
+async function testTTS(){if(!window.speechSynthesis){set('tts',false,'不支持语音播报');return}
+ let v=speechSynthesis.getVoices();if(!v.length){await new Promise(r=>{speechSynthesis.onvoiceschanged=r;setTimeout(r,1500)});v=speechSynthesis.getVoices()}
+ const zh=v.filter(x=>/zh|cmn/i.test(x.lang));const u=new SpeechSynthesisUtterance('妈妈你好，我是同路，我们出发吧');u.lang='zh-CN';speechSynthesis.cancel();speechSynthesis.speak(u);
+ set('tts','warn',`中文语音包：${zh.length?zh.map(x=>x.name).join('、'):'未找到（可能读不出中文）'}\n刚才听到中文播报了吗？ <button onclick="set('tts',true,'听到了 · 中文语音 ${zh.length} 个')">听到了</button> <button class="g" onclick="set('tts',false,'没听到 · 中文语音 ${zh.length} 个')">没听到</button>`)}
+async function testWake(){if(!('wakeLock' in navigator)){set('wake',false,'不支持屏幕常亮 API');return}const l=await navigator.wakeLock.request('screen');set('wake',true,'可以保持屏幕常亮');setTimeout(()=>l.release(),3000)}
+async function getReg(){if(!('serviceWorker' in navigator))throw new Error('不支持 Service Worker');return await navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready)}
+async function testNoti(){if(!('Notification' in window)){set('noti',false,'不支持通知');return}const p=await Notification.requestPermission();if(p!=='granted'){set('noti',false,'通知权限：'+p);return}
+ const reg=await getReg();await reg.showNotification('同路',{body:'这是一条测试通知 👋',icon:'icon-192.png'});set('noti',true,'已发送，状态栏看到通知了吗？')}
+async function testPush(){if(!('PushManager' in window)){set('push',false,'不支持推送（PushManager 不存在）');return}
+ const reg=await getReg();if(Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){set('push',false,'需要先允许通知');return}}
+ const kp=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']);const raw=await crypto.subtle.exportKey('raw',kp.publicKey);
+ try{const old=await reg.pushManager.getSubscription();if(old)await old.unsubscribe();const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});
+  const host=new URL(sub.endpoint).host;await sub.unsubscribe();set('push',true,'可以注册推送 ✔\n推送服务：'+host+(host.includes('google')?'（谷歌 FCM，说明有谷歌服务）':''))}
+ catch(e){set('push',false,'注册推送失败：'+e.name+' '+e.message+'\n很可能这台手机没有谷歌服务（GMS）')}}
+let bgW=null;
+function testBg(){if(bgW!==null){navigator.geolocation.clearWatch(bgW);bgW=null;return}
+ const log=[];let hidden=null,hiddenCount=0,last=Date.now(),maxGap=0;
+ const b=document.getElementById('b_bg');b.textContent='结束';
+ set('bg',null,'已开始记录。现在请<b>锁屏 1 分钟</b>（拿着手机走动更好），然后解锁回来点「结束」。');
+ const onVis=()=>{if(document.hidden){hidden=Date.now();hiddenCount=0}else if(hidden){log.push(`锁屏 ${Math.round((Date.now()-hidden)/1000)} 秒，期间收到 ${hiddenCount} 次位置更新`);hidden=null}};
+ document.addEventListener('visibilitychange',onVis);
+ bgW=navigator.geolocation.watchPosition(p=>{const n=Date.now();maxGap=Math.max(maxGap,n-last);last=n;if(document.hidden)hiddenCount++},()=>{},{enableHighAccuracy:true});
+ b.onclick=()=>{navigator.geolocation.clearWatch(bgW);bgW=null;document.removeEventListener('visibilitychange',onVis);b.textContent='测试';b.onclick=()=>run('bg');
+  if(!log.length){set('bg','warn','没有检测到锁屏，请重新测试');return}
+  const got=log.some(l=>!/收到 0 次/.test(l));set('bg',got?true:'warn',log.join('\n')+`\n最长更新间隔 ${Math.round(maxGap/1000)} 秒\n${got?'锁屏后仍有位置更新':'锁屏后位置停止更新（网页应用的正常限制）'}`)}}
+testInfo();
+</script>
+</body>
+</html>
