@@ -121,6 +121,21 @@ table.mtbl th:first-child,table.mtbl td:first-child{text-align:left}
 .toggle::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
 .toggle.on{background:var(--ok)}.toggle.on::after{left:23px}
 .priv-box{background:var(--priv-bg);color:#4c1d95;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin-top:8px}
+/* in-app street routing & live turn-by-turn nav */
+.leg-bar{margin:6px 14px -4px 32px;padding:4px 10px;font-size:12px;color:#57534e;display:inline-flex;align-items:center;gap:6px;background:#f5f3ef;border-radius:12px;border:1px dashed #d6d3d1}
+.nav-hud{background:#1c1917;color:#fff;padding:12px 14px;border-bottom:2px solid var(--pri)}
+.nav-main{display:flex;align-items:center;gap:12px}
+.nav-ic{width:46px;height:46px;border-radius:13px;background:var(--pri);color:#fff;font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.nav-step{font-size:16.5px;font-weight:800;line-height:1.35}
+.nav-meta{font-size:12.5px;color:#d6d3d1;margin-top:3px}
+.nav-bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.nav-bar button,.nav-bar a{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:5px 10px;font-size:12.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.nav-bar button.on{background:var(--ok);border-color:var(--ok)}
+.nav-bar button.pri{background:var(--pri);border-color:var(--pri);font-weight:700}
+.step-drawer{max-height:210px;overflow-y:auto;background:#292524;border-radius:11px;padding:8px 10px;margin-top:8px;font-size:13px}
+.step-item{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;gap:8px;cursor:pointer}
+.step-item.cur{color:#fdba74;font-weight:700}
+.me-nav{width:18px;height:18px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 6px rgba(37,99,235,.28)}
 </style>
 </head>
 <body>
@@ -374,6 +389,8 @@ const S={
   // room live location sharing watch & poll
   liveLocWatch:null,liveLocRoom:null,pollTimer:null,syncing:false,
   joinModalCode:'',joinNick:'',
+  // in-app street routing & live navigation
+  legInfo:{},nav:null,wakeLock:null,
   // explore & preview selection
   exCity:'威尼斯',exCustomCity:'',exCustomSpots:[],exPicked:{},exDays:2,exTarget:'new',
   preview:null,
@@ -387,7 +404,247 @@ function dist(a,b){const R=6371e3,r=Math.PI/180,dl=(b.lat-a.lat)*r,dg=(b.lng-a.l
 const fmtD=m=>m<1000?Math.round(m)+' 米':(m/1000).toFixed(1)+' 公里';
 const fmtM=(n,cur='EUR')=>(cur==='CNY'?'¥':'€')+Number(n||0).toFixed(2);
 const toEur=(e,rate)=>e.currency==='CNY'?Number(e.amount)/rate:Number(e.amount);
-const gmaps=(dest,wps,origin)=>`https://www.google.com/maps/dir/?api=1${origin?`&origin=${origin.lat},${origin.lng}`:''}&destination=${dest.lat},${dest.lng}${wps&&wps.length?'&waypoints='+wps.map(p=>p.lat+','+p.lng).join('%7C'):''}&travelmode=walking`;
+function gmaps(dest,wps,origin,mode='walking'){
+  return `https://www.google.com/maps/dir/?api=1${origin?`&origin=${origin.lat},${origin.lng}`:''}&destination=${dest.lat},${dest.lng}${wps&&wps.length?'&waypoints='+wps.map(p=>p.lat+','+p.lng).join('%7C'):''}&travelmode=${mode}`;
+}
+const fmtDur=sec=>sec<60?'1 分钟':sec<3600?Math.round(sec/60)+' 分钟':Math.floor(sec/3600)+'小时'+Math.round((sec%3600)/60)+'分';
+
+/* ================= Real Street Foot Routing & In-App Navigation ================= */
+const OSRM_FOOT='https://routing.openstreetmap.de/routed-foot/route/v1/foot';
+const ROUTE_MEM=new Map();
+(function loadRouteCache(){
+  try{const raw=JSON.parse(localStorage.getItem('tl_rcache_v1')||'{}');Object.entries(raw).forEach(([k,v])=>ROUTE_MEM.set(k,v))}catch(e){}
+})();
+function saveRouteCache(){
+  try{
+    const obj={};const keys=Array.from(ROUTE_MEM.keys()).slice(-50);
+    keys.forEach(k=>{if(!k.startsWith('S:'))obj[k]=ROUTE_MEM.get(k)});
+    localStorage.setItem('tl_rcache_v1',JSON.stringify(obj));
+  }catch(e){}
+}
+async function fetchFootRoute(pts,withSteps=false){
+  if(!pts||pts.length<2)return null;
+  const key=(withSteps?'S:':'O:')+pts.map(p=>p.lat.toFixed(4)+','+p.lng.toFixed(4)).join(';');
+  if(ROUTE_MEM.has(key))return ROUTE_MEM.get(key);
+  const coordStr=pts.map(p=>`${p.lng.toFixed(5)},${p.lat.toFixed(5)}`).join(';');
+  const r=await fetch(`${OSRM_FOOT}/${coordStr}?overview=full&geometries=geojson&steps=${withSteps?'true':'false'}`);
+  const j=await r.json();
+  if(!r.ok||j.code!=='Ok'||!j.routes?.[0])throw new Error('路径规划暂不可用');
+  const rt=j.routes[0];
+  const coords=(rt.geometry?.coordinates||[]).map(c=>[c[1],c[0]]);
+  const legs=(rt.legs||[]).map(l=>({
+    distance:l.distance||0,
+    duration:l.duration||0,
+    hasFerry:(l.steps||[]).some(s=>s.mode==='ferry'),
+    steps:withSteps?(l.steps||[]).map(fmtStepZH).filter(Boolean):[]
+  }));
+  const res={coords,distance:rt.distance||0,duration:rt.duration||0,legs};
+  ROUTE_MEM.set(key,res);
+  if(!withSteps)saveRouteCache();
+  return res;
+}
+function fmtStepZH(s){
+  if(!s||!s.maneuver)return null;
+  const tp=s.maneuver.type,md=s.maneuver.modifier||'',nm=(s.name||'').trim();
+  const d=Math.round(s.distance||0);
+  if(tp!=='arrive'&&tp!=='depart'&&d<4&&!nm)return null;
+  const modMap={'left':['↰','左转'],'slight left':['↖','向左前方走'],'sharp left':['↩','向左急转'],'right':['↱','右转'],'slight right':['↗','向右前方走'],'sharp right':['↪','向右急转'],'uturn':['🔄','掉头'],'straight':['↑','直行']};
+  const [ic,mtxt]=modMap[md]||['↑','继续前行'];
+  const road=nm?`沿 ${nm} `:'';
+  const into=nm?`进入 ${nm}`:'';
+  let icon=ic,text='';
+  if(s.mode==='ferry'){icon='⛴';text=`乘船/水上巴士${nm?'（'+nm+'）':''}`}
+  else if(tp==='depart'){icon='🚶';text=`出发，${road}前行`}
+  else if(tp==='arrive'){icon='🏁';text='到达目的地'}
+  else if(tp==='roundabout'||tp==='rotary'){icon='🔄';text=`进环岛后${mtxt}${into}`}
+  else if(tp==='fork'){text=`岔路口${mtxt}${into}`}
+  else if(tp==='end of road'){text=`走到路尽头${mtxt}${into}`}
+  else if(tp==='continue'||tp==='new name'){text=md&&md!=='straight'?`${mtxt}${into}`:`继续${road}直行`}
+  else{text=`${mtxt}${into}`}
+  return{icon,text,dist:d,dur:Math.round(s.duration||0),loc:[s.maneuver.location[1],s.maneuver.location[0]],mode:s.mode||'walking'};
+}
+
+async function acquireWakeLock(){
+  try{if('wakeLock' in navigator&&!S.wakeLock)S.wakeLock=await navigator.wakeLock.request('screen')}catch(e){}
+}
+function releaseWakeLock(){
+  if(S.wakeLock){try{S.wakeLock.release()}catch(e){}S.wakeLock=null}
+}
+
+function stopNav(){
+  if(S.nav?.simTimer){clearInterval(S.nav.simTimer);S.nav.simTimer=null}
+  S.nav=null;releaseWakeLock();render();
+}
+
+function ensureNavGps(){
+  if(S.watch!==null||!navigator.geolocation)return;
+  S.watch=navigator.geolocation.watchPosition(pos=>{
+    S.me={lat:pos.coords.latitude,lng:pos.coords.longitude};
+    onNavPositionUpdate();
+  },()=>{},{enableHighAccuracy:true,maximumAge:4000});
+}
+
+async function startNavToPlace(pid){
+  const t=S.trip,list=placesOf(t);
+  const idx=list.findIndex(x=>x.p.id===pid);
+  const target=idx>=0?list[idx].p:findP(pid);
+  if(!target||target.lat==null){alert('该地点暂无坐标，请先点「📌 改位置」');return}
+  const prevP=idx>0?list[idx-1].p:(list.length>1?list[1].p:null);
+  await launchInAppNav([target],target.name,target.id,prevP);
+}
+
+async function startNavRemaining(){
+  const list=placesOf(S.trip).filter(x=>!x.p.visited&&x.p.lat!=null).map(x=>x.p);
+  if(!list.length){alert('当前没有未去的地点啦');return}
+  if(list.length===1){await startNavToPlace(list[0].id);return}
+  await launchInAppNav(list.slice(0,8),`${list[0].name} 等 ${Math.min(8,list.length)} 站`,list[list.length-1].id,null);
+}
+
+async function startNavToCompanion(name,lat,lng){
+  S.tab='route';
+  await launchInAppNav([{lat,lng,name}],`同伴 ${name}`,null,null);
+}
+
+async function launchInAppNav(targets,label,targetPlaceId,fallbackPrev){
+  if(S.nav?.simTimer)clearInterval(S.nav.simTimer);
+  S.tab='route';
+  // Try quick GPS fix if S.me not yet obtained
+  if(!S.me&&navigator.geolocation){
+    await new Promise(res=>{
+      navigator.geolocation.getCurrentPosition(p=>{S.me={lat:p.coords.latitude,lng:p.coords.longitude};res()},()=>res(),{enableHighAccuracy:true,timeout:3500});
+    });
+  }
+  const firstDest=targets[0];
+  let origin=null,originLabel='',isPreview=false;
+  if(S.me&&dist(S.me,firstDest)<=25000){
+    origin=S.me;originLabel='我的实时位置';isPreview=false;
+    ensureNavGps();acquireWakeLock();
+  }else{
+    isPreview=true;
+    if(targets.length>=2){
+      // Multi-stop tour preview: start directly at stop #1 -> #2 -> ...
+      origin=null;originLabel=targets[0].name;
+    }else if(fallbackPrev&&fallbackPrev.lat!=null&&fallbackPrev.id!==targetPlaceId&&dist(fallbackPrev,firstDest)<=25000){
+      origin={lat:fallbackPrev.lat,lng:fallbackPrev.lng};originLabel=fallbackPrev.name+'（上一站）';
+    }else{
+      origin={lat:firstDest.lat+0.0032,lng:firstDest.lng-0.0035};originLabel='附近起点（预览）';
+    }
+  }
+  const waypoints=origin?[origin,...targets]:targets;
+  // Guard super long inter-city jumps (>25km)
+  for(let i=1;i<waypoints.length;i++){
+    if(dist(waypoints[i-1],waypoints[i])>25000){
+      alert(`两地相距 ${(dist(waypoints[i-1],waypoints[i])/1000).toFixed(1)} 公里，超出步行范围，建议乘坐火车或公共交通（可点卡片上的「↗ 公交/谷歌」查班次）。`);
+      return;
+    }
+  }
+  S.busy=true;render();window.scrollTo({top:0,behavior:'smooth'});
+  try{
+    const rt=await fetchFootRoute(waypoints,true);
+    const allSteps=rt.legs.flatMap((l,li)=>{
+      const st=[...l.steps];
+      if(li<rt.legs.length-1&&st.length&&st[st.length-1].text==='到达目的地'){
+        st[st.length-1]={...st[st.length-1],icon:'📍',text:`途经：${targets[origin?li:li+1]?.name||'下一站'}`};
+      }
+      return st;
+    });
+    S.nav={
+      targetName:label,targetPlaceId,dest:targets[targets.length-1],targets,
+      originLabel,isPreviewOrigin:isPreview,
+      coords:rt.coords,steps:allSteps.length?allSteps:[{icon:'🚶',text:'沿路线步行前往目的地',dist:Math.round(rt.distance),dur:Math.round(rt.duration),loc:[firstDest.lat,firstDest.lng]}],
+      stepIdx:0,remDist:rt.distance,remSec:rt.duration,
+      voice:true,showSteps:false,follow:true,simTimer:null,simIdx:0,arrived:false,recalcBusy:false,
+      hasFerry:rt.legs.some(l=>l.hasFerry)
+    };
+    S.busy=false;render();
+    if(S.nav.voice&&S.nav.steps[0])speak(`开始步行导航前往${label}。${S.nav.steps[0].text}`);
+  }catch(e){
+    S.busy=false;alert('步行路线计算失败：'+(e.message||e));render();
+  }
+}
+
+function toggleNavSim(){
+  const nv=S.nav;if(!nv)return;
+  if(nv.simTimer){clearInterval(nv.simTimer);nv.simTimer=null;render();return}
+  if(!nv.coords?.length)return;
+  if(nv.arrived){nv.arrived=false;nv.simIdx=0;nv.stepIdx=0}
+  const stride=Math.max(1,Math.floor(nv.coords.length/45));
+  nv.simTimer=setInterval(()=>{
+    if(!S.nav){return}
+    nv.simIdx=Math.min(nv.coords.length-1,nv.simIdx+stride);
+    const pt=nv.coords[nv.simIdx];
+    S.me={lat:pt[0],lng:pt[1]};
+    onNavPositionUpdate(true);
+    if(nv.simIdx>=nv.coords.length-1){
+      clearInterval(nv.simTimer);nv.simTimer=null;
+      triggerNavArrival();
+    }
+  },700);
+  render();
+}
+
+function triggerNavArrival(){
+  const nv=S.nav;if(!nv||nv.arrived)return;
+  nv.arrived=true;nv.remDist=0;nv.remSec=0;nv.stepIdx=nv.steps.length-1;
+  if(nv.voice)speak(`已到达${nv.targetName}`);
+  render();
+}
+
+async function onNavPositionUpdate(isSim=false){
+  const nv=S.nav;
+  if(meMk&&S.me)meMk.setLatLng([S.me.lat,S.me.lng]);
+  else if(map&&S.me){
+    meMk=L.marker([S.me.lat,S.me.lng],{zIndexOffset:1000,icon:L.divIcon({className:'',html:'<div class="me-nav"></div>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(map);
+  }
+  if(!nv||!S.me)return;
+  if(nv.follow&&map)map.panTo([S.me.lat,S.me.lng],{animate:true});
+  const dDest=dist(S.me,nv.dest);
+  nv.remDist=dDest;nv.remSec=Math.round(dDest/1.25);
+  if(dDest<32&&!nv.arrived){triggerNavArrival();return}
+
+  // Advance turn-by-turn step when close to next maneuver point
+  for(let k=nv.stepIdx+1;k<Math.min(nv.steps.length,nv.stepIdx+4);k++){
+    const st=nv.steps[k];
+    if(st?.loc&&dist(S.me,{lat:st.loc[0],lng:st.loc[1]})<28){
+      nv.stepIdx=k;
+      if(nv.voice)speak(st.text);
+      updateNavHudDom();
+      break;
+    }
+  }
+  updateNavHudDom();
+
+  // Off-route check (only for real live GPS, not simulation or remote preview)
+  if(!isSim&&!nv.isPreviewOrigin&&!nv.recalcBusy&&nv.coords?.length){
+    let minD=Infinity;
+    for(let i=0;i<nv.coords.length;i+=2){
+      const d=dist(S.me,{lat:nv.coords[i][0],lng:nv.coords[i][1]});
+      if(d<minD)minD=d;
+    }
+    if(minD>65){
+      nv.recalcBusy=true;
+      try{
+        const rt=await fetchFootRoute([S.me,nv.dest],true);
+        nv.coords=rt.coords;nv.steps=rt.legs.flatMap(l=>l.steps);nv.stepIdx=0;nv.remDist=rt.distance;nv.remSec=rt.duration;
+        if(nv.voice)speak('偏离原路线，已为你重新规划');
+        nv.recalcBusy=false;render();
+      }catch(e){nv.recalcBusy=false}
+    }
+  }
+}
+
+function updateNavHudDom(){
+  const nv=S.nav;if(!nv)return;
+  const cur=nv.steps[nv.stepIdx]||nv.steps[0];
+  const next=nv.steps[nv.stepIdx+1];
+  const icEl=$('navIc'),txEl=$('navTx'),mtEl=$('navMt');
+  if(icEl&&cur)icEl.textContent=nv.arrived?'🎉':cur.icon;
+  if(txEl&&cur){
+    const dNext=(S.me&&next?.loc)?Math.round(dist(S.me,{lat:next.loc[0],lng:next.loc[1]})):cur.dist;
+    txEl.textContent=nv.arrived?`已到达：${nv.targetName}！`:(next&&dNext>0?`${dNext} 米后 · ${next.text}`:cur.text);
+  }
+  if(mtEl)mtEl.textContent=`目标：${nv.targetName} · 剩余 ${fmtD(nv.remDist)}（约 ${fmtDur(nv.remSec)}）${nv.isPreviewOrigin?' · 起点：'+nv.originLabel:''}`;
+}
 function speak(txt){if(!window.speechSynthesis){alert('当前浏览器不支持语音朗读');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='zh-CN';u.rate=.98;speechSynthesis.speak(u)}
 function timeAgo(iso){
   if(!iso)return'';
@@ -780,6 +1037,8 @@ async function saveSettings(test){
 }
 function delTrip(id){if(!confirm('从本机删除这个行程及账本记录？'))return;S.trips=S.trips.filter(t=>t.id!==id);save();render()}
 function openTrip(id,tab='route'){
+  if(S.nav?.simTimer)clearInterval(S.nav.simTimer);
+  S.nav=null;releaseWakeLock();
   S.trip=normTrip(S.trips.find(t=>t.id===id));S.tab=tab;S.day=-1;S.fixing=null;
   resetExpForm();go('trip');
   if(S.trip.roomCode)pullRoomQuiet();
@@ -1077,24 +1336,74 @@ function tripHTML(){
   <div class="tmain">${S.tab==='route'?routeTabHTML():S.tab==='share'?shareTabHTML():expenseTabHTML()}</div>`;
 }
 
+function navHudHTML(){
+  const nv=S.nav;if(!nv)return'';
+  const cur=nv.steps[nv.stepIdx]||nv.steps[0]||{icon:'🚶',text:'步行前往',dist:0};
+  const next=nv.steps[nv.stepIdx+1];
+  const dNext=(S.me&&next?.loc)?Math.round(dist(S.me,{lat:next.loc[0],lng:next.loc[1]})):cur.dist;
+  const headline=nv.arrived?`已到达：${nv.targetName}！`:(next&&dNext>0?`${dNext} 米后 · ${next.text}`:cur.text);
+  const tp=nv.targetPlaceId?findP(nv.targetPlaceId):null;
+  return `<div class="nav-hud">
+    <div class="nav-main">
+      <div class="nav-ic" id="navIc">${nv.arrived?'🎉':cur.icon}</div>
+      <div style="flex:1;min-width:0">
+        <div class="nav-step" id="navTx">${esc(headline)}</div>
+        <div class="nav-meta" id="navMt">目标：${esc(nv.targetName)} · 剩余 ${fmtD(nv.remDist)}（约 ${fmtDur(nv.remSec)}）${nv.isPreviewOrigin?' · 起点：'+esc(nv.originLabel):''}</div>
+      </div>
+    </div>
+    ${nv.isPreviewOrigin?`<div style="font-size:11.5px;color:#fdba74;margin-top:6px">💡 当前不在目的地附近，已展示真实街道步行路线预览（到当地开启定位后将自动从你的实时位置导航）</div>`:''}
+    ${nv.hasFerry?`<div style="font-size:11.5px;color:#93c5fd;margin-top:4px">⛴ 注意：路线包含水上巴士/渡轮乘船航段</div>`:''}
+    <div class="nav-bar">
+      ${nv.arrived&&tp?`<button class="pri" onclick="toggleV('${tp.id}')">${tp.visited?'✓ 已打卡':'✓ 标记到过'}</button>
+        ${(tp.history||tp.desc)?`<button class="pri" onclick="speak('${esc((tp.name+'。'+(tp.history||tp.desc||'')+'。'+(tp.tips||'')).replace(/'/g,''))}')">🔊 听景点讲解</button>`:''}`:''}
+      <button class="${nv.simTimer?'pri':''}" onclick="toggleNavSim()">${nv.simTimer?'⏸ 暂停模拟':'▶ 模拟走一遍'}</button>
+      <button class="${nv.voice?'on':''}" onclick="S.nav.voice=!S.nav.voice;render()">${nv.voice?'🔊 语音开':'🔇 语音关'}</button>
+      <button onclick="S.nav.showSteps=!S.nav.showSteps;render()">📋 分步路书(${nv.steps.length})</button>
+      <a target="_blank" href="${gmaps(nv.dest,null,null,'transit')}">🚇 查公交/船</a>
+      <button onclick="stopNav()" style="margin-left:auto">✕ 退出</button>
+    </div>
+    ${nv.showSteps?`<div class="step-drawer">
+      ${nv.steps.map((st,i)=>`<div class="step-item ${i===nv.stepIdx?'cur':''}" onclick="S.nav.stepIdx=${i};if(map&&S.nav.steps[${i}].loc)map.setView(S.nav.steps[${i}].loc,17);updateNavHudDom()">
+        <span>${st.icon} ${esc(st.text)}</span>
+        <span style="color:#a8a29e;flex:none">${st.dist?st.dist+'米':''}</span>
+      </div>`).join('')}
+    </div>`:''}
+  </div>`;
+}
+
+function legConnectorHTML(prevP,curP){
+  if(!prevP||prevP.lat==null||curP.lat==null)return'';
+  const key=prevP.id+'->'+curP.id;
+  const info=S.legInfo[key];
+  const straight=dist(prevP,curP);
+  if(straight>=15000){
+    return `<div class="leg-bar" id="leg_${prevP.id}_${curP.id}">🚆 距上一站 ${fmtD(straight)} · 建议乘火车/公交 <a target="_blank" href="${gmaps(curP,null,prevP,'transit')}" style="color:var(--blue);font-weight:600">查班次↗</a></div>`;
+  }
+  if(!info){
+    return `<div class="leg-bar" id="leg_${prevP.id}_${curP.id}">🚶 正在计算真实街道步行距离…（直线 ${fmtD(straight)}）</div>`;
+  }
+  return `<div class="leg-bar" id="leg_${prevP.id}_${curP.id}">${info.hasFerry?'⛴ 含乘船/水上巴士':'🚶 真实街道步行'} <b>${fmtD(info.distance)}</b> · 约 <b>${fmtDur(info.duration)}</b></div>`;
+}
+
 /* ---------- Tab 1: Route & Places ---------- */
 function routeTabHTML(){
   const t=S.trip,ds=activeDays(t),tips=activeTips(t),list=placesOf(t);
   const readOnlyShared=!!(t.roomCode&&!t.isOwner&&t.shareRoute);
   const missingIntro=list.filter(({p})=>!p.history&&!p.ticket).length;
   let nearTxt='';
-  if(S.me){const cand=list.filter(x=>!x.p.visited&&x.p.lat!=null).map(x=>({...x,d:dist(S.me,x.p)})).sort((a,b)=>a.d-b.d)[0];
-    if(cand)nearTxt=`<div class="near">📍 离你最近的未去地点：<b>${esc(cand.p.name)}</b>（${fmtD(cand.d)}） <a class="sbtn o" style="margin-left:6px" target="_blank" href="${gmaps(cand.p)}">去这里</a></div>`}
+  if(S.me&&!S.nav){const cand=list.filter(x=>!x.p.visited&&x.p.lat!=null).map(x=>({...x,d:dist(S.me,x.p)})).sort((a,b)=>a.d-b.d)[0];
+    if(cand)nearTxt=`<div class="near">📍 离你最近的未去地点：<b>${esc(cand.p.name)}</b>（${fmtD(cand.d)}） <button class="sbtn o" style="margin-left:6px" onclick="startNavToPlace('${cand.p.id}')">🧭 程序内导航</button></div>`}
   const todo=list.filter(x=>!x.p.visited&&x.p.lat!=null).map(x=>x.p);
   let n=0;
-  return `<div style="position:relative"><div id="map"></div>${S.fixing?`<div class="fixing">👆 点地图设置「${esc(findP(S.fixing)?.name||'')}」位置 <u style="margin-left:6px;cursor:pointer" onclick="S.fixing=null;render()">取消</u></div>`:''}</div>
+  return `${navHudHTML()}
+  <div style="position:relative"><div id="map"></div>${S.fixing?`<div class="fixing">👆 点地图设置「${esc(findP(S.fixing)?.name||'')}」位置 <u style="margin-left:6px;cursor:pointer" onclick="S.fixing=null;render()">取消</u></div>`:''}</div>
   ${t.roomCode?`<div style="padding:8px 14px 0;font-size:12.5px;color:var(--muted)">
     ${t.isOwner?(t.shareRoute?'🌐 已向同伴共享本路线（你的「📝记录」和「到过」仍仅自己可见）':'🔒 当前路线<b>未共享</b>给同伴（仅共享位置与共同花费，可在「🤝同伴」页开启）'):(t.shareRoute?'🌐 当前显示创建者共享的景点路线（你的「📝记录」和「到过」仅自己可见）':'🔒 创建者未共享路线，你可以在这里自由添加只属于你自己的个人景点')}
   </div>`:''}
   <div class="days"><span class="day ${S.day<0?'on':''}" onclick="S.day=-1;render()">全部</span>${ds.map((d,i)=>`<span class="day ${S.day===i?'on':''}" onclick="S.day=${i};render()">${esc(d.label||'第'+(i+1)+'天')}</span>`).join('')}</div>
   <div class="acts">
     <button class="sbtn ${S.watch!==null?'on':''}" onclick="toggleMe()">${S.watch!==null?'📍 本机定位中':'📍 我的位置'}</button>
-    ${todo.length?`<a class="sbtn o" target="_blank" href="${gmaps(todo[todo.length-1],todo.slice(0,-1).slice(0,8))}">🧭 剩余一键导航</a>`:''}
+    ${todo.length?`<button class="sbtn o" onclick="startNavRemaining()">🧭 程序内全程步行导航</button>`:''}
     ${!readOnlyShared?`<button class="sbtn b" onclick="openExplore('${t.id}')">＋ 选景点加入</button>`:''}
     ${!readOnlyShared&&S.day>=0&&list.length>=3?`<button class="sbtn" onclick="reorder()">↕ 按距离重排</button>`:''}
     ${!readOnlyShared&&missingIntro?`<button class="sbtn" ${S.busy?'disabled':''} onclick="enrichTripIntros()">${S.busy?'⏳ 补全中…':`✨ AI补全${missingIntro}处介绍`}</button>`:''}
@@ -1105,11 +1414,13 @@ function routeTabHTML(){
     ${t.roomCode&&!t.isOwner&&!t.shareRoute?'房间当前只共享「同伴位置」和「共同花费」，路线各自独立。<br>你也可以添加只属于你自己的景点：':'这个行程还没有景点。'}<br>
     <button class="sbtn o" style="margin-top:8px" onclick="openExplore('${t.id}')">🏛 从景点库挑选加入</button>
   </div>`:''}
-  ${list.map(({p,di})=>{
+  ${list.map(({p,di},idx)=>{
     n++;const warn=p.geo==='none'||p.geo==='ai'||p.confidence==='low';
     const hasIntro=!!(p.history||p.ticket);
     const open=S.openIntro[p.id]!==undefined?S.openIntro[p.id]:true;
-    return `<div class="place ${p.visited?'vis':''}" style="border-left-color:${COLORS[di%COLORS.length]}">
+    const prevItem=(idx>0&&list[idx-1].di===di)?list[idx-1].p:null;
+    return `${prevItem?legConnectorHTML(prevItem,p):''}
+    <div class="place ${p.visited?'vis':''}" style="border-left-color:${COLORS[di%COLORS.length]}">
     <div class="hd" onclick="focusP('${p.id}')">
       <div class="num" style="background:${COLORS[di%COLORS.length]}">${n}</div>
       <div style="flex:1;min-width:0">
@@ -1127,7 +1438,8 @@ function routeTabHTML(){
     ${hasIntro&&open?introBoxHTML(p):(!hasIntro&&p.tips?`<div class="ptips">💡 ${esc(p.tips)}</div>`:'')}
     ${p.note?`<div class="pnote">🔒 私密笔记：${esc(p.note)}</div>`:''}
     <div class="pbtns">
-      ${p.lat!=null?`<a class="sbtn o" target="_blank" href="${gmaps(p)}">🚶 去这里</a>`:''}
+      ${p.lat!=null?`<button class="sbtn o" onclick="startNavToPlace('${p.id}')">🧭 程序内导航</button>
+      <a class="sbtn" target="_blank" href="${gmaps(p,null,null,'transit')}" title="查公交/水上巴士或用谷歌地图打开">🚇 公交/谷歌↗</a>`:''}
       <button class="sbtn ${p.visited?'on':''}" onclick="toggleV('${p.id}')">${p.visited?'✓ 到过':'到过'}</button>
       ${hasIntro?`<button class="sbtn" onclick="S.openIntro['${p.id}']=!${open};render()">${open?'收起介绍':'📖 展开介绍'}</button>`:(!readOnlyShared?`<button class="sbtn b" ${S.busy?'disabled':''} onclick="enrichTripIntros('${p.id}')">${S.busy?'…':'✨ AI游览介绍'}</button>`:'')}
       <button class="sbtn" onclick="quickExpenseFromPlace('${p.id}')">💶 记花费</button>
@@ -1234,7 +1546,7 @@ function shareTabHTML(){
               <div style="font-weight:700">${esc(m)}${m===t.myName?' (我)':''}</div>
               <div class="sub">${loc?`${loc.mode==='live'?'实时共享':'单次位置'} · ${timeAgo(loc.updated_at)}${d!==null?' · 距你约 '+fmtD(d):''}`:'暂未共享位置'}</div>
             </div>
-            ${loc&&m!==t.myName?`<a class="sbtn o" target="_blank" href="${gmaps(loc)}">🚶 去找TA</a>`:''}
+            ${loc&&m!==t.myName?`<button class="sbtn o" onclick="startNavToCompanion('${esc(m).replace(/'/g,"\\'")}',${loc.lat},${loc.lng})">🧭 导航找TA</button>`:''}
           </div>`;
         }).join('')}
       </div>
@@ -1246,36 +1558,107 @@ function shareTabHTML(){
   </div>`;
 }
 
+let routeLayerGroup=null,routeRenderSeq=0;
 function initMap(containerId='map',showPlaces=true){
   const el=$(containerId);if(!el)return;
-  if(map){map.remove();map=null}
+  if(map){map.remove();map=null;meMk=null;routeLayerGroup=null}
   map=L.map(containerId,{zoomControl:false});
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-  const t=S.trip,pts=[];
+  routeLayerGroup=L.layerGroup().addTo(map);
+  const t=S.trip,pts=[],byDayPlaces={};
   if(showPlaces){
-    const list=placesOf(t),byDay={};let n=0;
+    const list=placesOf(t);let n=0;
     list.forEach(({p,di})=>{n++;if(p.lat==null)return;const c=COLORS[di%COLORS.length];
       L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:`<div class="mk" style="background:${p.visited?'#9ca3af':c}">${n}</div>`,iconSize:[28,28],iconAnchor:[14,14]})})
-        .addTo(map).bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.name_local||'')}${p.ticket?'<br>🎫 '+esc(p.ticket):''}<br><a target="_blank" href="${gmaps(p)}">🚶 谷歌地图步行导航</a>`);
-      (byDay[di]=byDay[di]||[]).push([p.lat,p.lng]);pts.push([p.lat,p.lng])});
-    Object.entries(byDay).forEach(([di,ll])=>L.polyline(ll,{color:COLORS[di%COLORS.length],weight:4,dashArray:'6 8'}).addTo(map));
+        .addTo(map).bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.name_local||'')}${p.ticket?'<br>🎫 '+esc(p.ticket):''}<br><button class="sbtn o" style="margin-top:5px" onclick="startNavToPlace('${p.id}')">🧭 程序内步行导航</button> <a class="sbtn" style="margin-top:5px" target="_blank" href="${gmaps(p,null,null,'transit')}">🚇 公交↗</a>`);
+      (byDayPlaces[di]=byDayPlaces[di]||[]).push(p);pts.push([p.lat,p.lng])});
   }
+  // If active in-app navigation is running, highlight the active navigation street polyline!
+  if(S.nav?.coords?.length&&containerId==='map'){
+    // Still render background day polylines subtly, and render active nav path brightly on top
+    Object.entries(byDayPlaces).forEach(([di,ps])=>{
+      L.polyline(ps.map(p=>[p.lat,p.lng]),{color:COLORS[di%COLORS.length],weight:3,opacity:.28,dashArray:'5 7'}).addTo(routeLayerGroup);
+    });
+    L.polyline(S.nav.coords,{color:'#fff',weight:9,opacity:.9}).addTo(map);
+    const navLine=L.polyline(S.nav.coords,{color:'#2563eb',weight:6,opacity:.95}).addTo(map);
+    S.nav.coords.forEach(c=>pts.push(c));
+    // Start marker if preview origin
+    const stPt=S.nav.coords[0];
+    if(stPt)L.circleMarker(stPt,{radius:6,color:'#fff',weight:2,fillColor:'#059669',fillOpacity:1}).addTo(map).bindPopup('导航起点：'+esc(S.nav.originLabel));
+    navLine.bringToFront();
+  }else if(showPlaces){
+    // Draw placeholder dashed lines first, then asynchronously upgrade to real street walking routes!
+    Object.entries(byDayPlaces).forEach(([di,ps])=>{
+      if(ps.length>=2)L.polyline(ps.map(p=>[p.lat,p.lng]),{color:COLORS[di%COLORS.length],weight:3,opacity:.4,dashArray:'6 8'}).addTo(routeLayerGroup);
+    });
+    drawRealStreetRoutes(byDayPlaces);
+  }
+
   // Overlay companion locations!
   (t.locations||[]).forEach(loc=>{
     if(loc.lat==null||loc.lng==null)return;
     const isMe=loc.member_name===t.myName;
     L.marker([loc.lat,loc.lng],{zIndexOffset:900,icon:L.divIcon({className:'',html:`<div class="pmk ${loc.mode==='live'?'live':''}">${loc.mode==='live'?'🛰':'📍'} ${esc(loc.member_name)}</div>`,iconSize:[90,28],iconAnchor:[45,14]})})
-      .addTo(map).bindPopup(`<b>${esc(loc.member_name)}</b>（${loc.mode==='live'?'实时共享':'单次位置'} · ${timeAgo(loc.updated_at)}）${!isMe?`<br><a target="_blank" href="${gmaps(loc)}">🚶 谷歌地图步行去找TA</a>`:''}`);
+      .addTo(map).bindPopup(`<b>${esc(loc.member_name)}</b>（${loc.mode==='live'?'实时共享':'单次位置'} · ${timeAgo(loc.updated_at)}）${!isMe?`<br><button class="sbtn o" style="margin-top:5px" onclick="startNavToCompanion('${esc(loc.member_name).replace(/'/g,"\\'")}',${loc.lat},${loc.lng})">🧭 程序内导航找TA</button>`:''}`);
     pts.push([loc.lat,loc.lng]);
   });
-  if(S.me&&!(t.locations||[]).some(l=>l.member_name===t.myName)){
-    meMk=L.circleMarker([S.me.lat,S.me.lng],{radius:8,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1}).addTo(map);
+  if(S.me){
+    meMk=L.marker([S.me.lat,S.me.lng],{zIndexOffset:1000,icon:L.divIcon({className:'',html:'<div class="me-nav"></div>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(map);
     pts.push([S.me.lat,S.me.lng]);
   }
-  if(pts.length)map.fitBounds(pts,{padding:[36,36],maxZoom:16});else map.setView([43.0,12.4],6);
+  if(S.nav?.coords?.length&&containerId==='map'){
+    map.fitBounds(S.nav.coords,{padding:[40,40],maxZoom:17});
+  }else if(pts.length){
+    map.fitBounds(pts,{padding:[36,36],maxZoom:16});
+  }else{
+    map.setView([43.0,12.4],6);
+  }
   if(containerId==='map'){
+    map.on('dragstart',()=>{if(S.nav)S.nav.follow=false});
     map.on('click',e=>{if(!S.fixing)return;const p=findP(S.fixing);if(!p)return;p.lat=e.latlng.lat;p.lng=e.latlng.lng;p.geo='manual';S.fixing=null;save();if(t.roomCode&&t.isOwner&&t.shareRoute)pushRoomSettings();render()});
   }
+}
+
+async function drawRealStreetRoutes(byDayPlaces){
+  const seq=++routeRenderSeq;
+  const segmentsToDraw=[];
+  for(const [di,ps] of Object.entries(byDayPlaces)){
+    if(ps.length<2)continue;
+    const color=COLORS[di%COLORS.length];
+    // Split into walkable chains (<15km between consecutive stops)
+    let chain=[ps[0]];
+    const flushChain=async(ch)=>{
+      if(ch.length<2)return;
+      try{
+        const rt=await fetchFootRoute(ch,false);
+        segmentsToDraw.push({coords:rt.coords,color,dashed:false});
+        rt.legs.forEach((leg,i)=>{
+          const a=ch[i],b=ch[i+1];
+          S.legInfo[a.id+'->'+b.id]=leg;
+          const el=$('leg_'+a.id+'_'+b.id);
+          if(el)el.innerHTML=`${leg.hasFerry?'⛴ 含乘船/水上巴士':'🚶 真实街道步行'} <b>${fmtD(leg.distance)}</b> · 约 <b>${fmtDur(leg.duration)}</b>`;
+        });
+      }catch(e){
+        segmentsToDraw.push({coords:ch.map(p=>[p.lat,p.lng]),color,dashed:true});
+      }
+    };
+    for(let i=1;i<ps.length;i++){
+      if(dist(ps[i-1],ps[i])>=15000){
+        await flushChain(chain);
+        segmentsToDraw.push({coords:[[ps[i-1].lat,ps[i-1].lng],[ps[i].lat,ps[i].lng]],color,dashed:true});
+        chain=[ps[i]];
+      }else{
+        chain.push(ps[i]);
+      }
+    }
+    await flushChain(chain);
+  }
+  if(seq!==routeRenderSeq||!map||!routeLayerGroup||S.nav)return;
+  routeLayerGroup.clearLayers();
+  segmentsToDraw.forEach(seg=>{
+    if(!seg.dashed)L.polyline(seg.coords,{color:'#fff',weight:7,opacity:.75}).addTo(routeLayerGroup);
+    L.polyline(seg.coords,{color:seg.color,weight:seg.dashed?3:4.5,opacity:seg.dashed?.55:.9,dashArray:seg.dashed?'6 8':null}).addTo(routeLayerGroup);
+  });
 }
 
 function findP(id){for(const d of activeDays(S.trip))for(const p of d.places)if(p.id===id)return p;for(const d of S.trip.days)for(const p of d.places)if(p.id===id)return p}
@@ -1315,8 +1698,8 @@ function toggleMe(){
   if(!navigator.geolocation){alert('这个浏览器不支持定位');return}
   let first=true;
   S.watch=navigator.geolocation.watchPosition(pos=>{S.me={lat:pos.coords.latitude,lng:pos.coords.longitude};
-    if(first){first=false;render()}else if(meMk)meMk.setLatLng([S.me.lat,S.me.lng])},
-    e=>{alert('定位失败：'+e.message);navigator.geolocation.clearWatch(S.watch);S.watch=null;render()},{enableHighAccuracy:true,maximumAge:10000});
+    if(first){first=false;render()}else onNavPositionUpdate()},
+    e=>{alert('定位失败：'+e.message);navigator.geolocation.clearWatch(S.watch);S.watch=null;render()},{enableHighAccuracy:true,maximumAge:5000});
   render();
 }
 
