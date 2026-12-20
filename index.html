@@ -136,6 +136,20 @@ table.mtbl th:first-child,table.mtbl td:first-child{text-align:left}
 .step-item{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;gap:8px;cursor:pointer}
 .step-item.cur{color:#fdba74;font-weight:700}
 .me-nav{width:18px;height:18px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 6px rgba(37,99,235,.28)}
+/* DIY Avatar Map Pin & Studio */
+@keyframes avPulse{0%{box-shadow:0 0 0 0 rgba(37,99,235,.5),0 3px 10px rgba(0,0,0,.25)}70%{box-shadow:0 0 0 11px rgba(37,99,235,0),0 3px 10px rgba(0,0,0,.25)}100%{box-shadow:0 0 0 0 rgba(37,99,235,0),0 3px 10px rgba(0,0,0,.25)}}
+.av-pin{width:44px;height:50px;position:relative;user-select:none}
+.av-cir{width:42px;height:42px;border-radius:50%;background:#fff;border:3px solid var(--pri);overflow:hidden;margin:0 auto;box-shadow:0 3px 10px rgba(0,0,0,.26);display:flex;align-items:center;justify-content:center}
+.av-cir.pulse{animation:avPulse 1.8s infinite}
+.av-tip{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid var(--pri);margin:-1px auto 0}
+.av-mood{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#fff;color:#1c1917;border:1.5px solid var(--pri);border-radius:12px;padding:1.5px 8px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.16);pointer-events:none}
+.av-name{position:absolute;top:50px;left:50%;transform:translateX(-50%);background:rgba(28,25,23,.84);color:#fff;border-radius:8px;padding:0.5px 6px;font-size:10.5px;font-weight:700;white-space:nowrap;pointer-events:none}
+.av-btn{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--bd);border-radius:22px;padding:4px 11px 4px 5px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.04);font-size:13px;font-weight:700}
+.av-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.av-opt{border:1.5px solid var(--bd);background:#fff;border-radius:13px;padding:8px 4px;text-align:center;cursor:pointer;font-size:12px;font-weight:600}
+.av-opt.on{border-color:var(--pri);background:var(--pri-bg);color:var(--pri)}
+.swatch{width:30px;height:30px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 0 0 1.5px #d6d3d1;cursor:pointer;display:inline-block}
+.swatch.on{box-shadow:0 0 0 2.5px var(--pri);transform:scale(1.1)}
 </style>
 </head>
 <body>
@@ -374,8 +388,122 @@ function normTrip(t){
   t.sharedTips=Array.isArray(t.sharedTips)?t.sharedTips:[];
   t.localPlaceState=t.localPlaceState||{}; // { [placeId]: { visited, note } } strictly local!
   t.locations=Array.isArray(t.locations)?t.locations:[];
+  t.memberAvatars=(t.memberAvatars&&typeof t.memberAvatars==='object')?t.memberAvatars:{};
   t.locTtl=Number(t.locTtl)>=0?Number(t.locTtl):120;
   return t;
+}
+
+const DEFAULT_AVATAR={hair:'long',hairColor:'#27272a',skin:'#fde7d6',expr:'happy',mood:'✨ 元气出发',ring:'#ea580c'};
+function normAvatar(a){return{...DEFAULT_AVATAR,...(a&&typeof a==='object'?a:{})}}
+const HAIR_OPTS=[
+  ['long','披肩长发'],['short','利落短发'],['curly','蓬松卷发'],['bun','高丸子头'],
+  ['ponytail','活力马尾'],['bob','齐肩短波波'],['cap','旅行鸭舌帽']
+];
+const EXPR_OPTS=[
+  ['happy','😊 开心'],['excited','🤩 超兴奋'],['wink','😉 俏皮眨眼'],['chill','😎 墨镜酷'],
+  ['hungry','🤤 好馋想吃'],['tired','😮‍💨 走累了'],['confused','🤔 迷糊找路']
+];
+const MOOD_PRESETS=[
+  ['','不挂气泡'],['✨ 元气出发','happy'],['📸 疯狂拍照','wink'],['🍝 好饿觅食','hungry'],
+  ['☕ 累了歇会','tired'],['🍦 吃冰淇淋','excited'],['🛍 逛街买买','chill'],['🧭 迷路求捞','confused']
+];
+const HAIR_COLORS=[['#27272a','自然黑'],['#6b3e26','深栗棕'],['#c9933b','亚麻金'],['#b45309','焦糖橘'],['#9d174d','莓果棕'],['#475569','雾灰蓝']];
+const SKIN_COLORS=[['#fde7d6','亮白'],['#f9cfa8','暖肤'],['#e0a97b','小麦']];
+const RING_COLORS=[['#ea580c','暖阳橙'],['#2563eb','海湾蓝'],['#059669','薄荷绿'],['#9333ea','葡萄紫'],['#db2777','樱花粉'],['#ca8a04','琥珀黄']];
+
+function avatarSVG(rawAv,size=38){
+  const av=normAvatar(rawAv);
+  const hc=esc(av.hairColor),sk=esc(av.skin),rg=esc(av.ring);
+  let backHair='',frontHair='';
+  if(av.hair==='long'){
+    backHair=`<path d="M12,28 C10,43 12,58 19,60 L45,60 C52,58 54,43 52,28 C52,14 43,10 32,10 C21,10 12,14 12,28 Z" fill="${hc}"/>`;
+    frontHair=`<path d="M15,29 C15,16 23,12 32,12 C41,12 49,16 49,29 C45,22 37,20 32,24 C27,20 19,22 15,29 Z" fill="${hc}"/>`;
+  }else if(av.hair==='bob'){
+    backHair=`<path d="M13,29 C12,44 15,50 22,50 L42,50 C49,50 52,44 51,29 C51,15 43,11 32,11 C21,11 13,15 13,29 Z" fill="${hc}"/>`;
+    frontHair=`<path d="M15,28 C16,16 23,12 32,12 C41,12 48,16 49,28 C43,22 35,21 32,23 C29,21 21,22 15,28 Z" fill="${hc}"/>`;
+  }else if(av.hair==='curly'){
+    backHair=`<g fill="${hc}"><circle cx="15" cy="29" r="7.5"/><circle cx="14" cy="39" r="7.5"/><circle cx="18" cy="48" r="7"/><circle cx="49" cy="29" r="7.5"/><circle cx="50" cy="39" r="7.5"/><circle cx="46" cy="48" r="7"/><circle cx="21" cy="16" r="8"/><circle cx="32" cy="13" r="8.5"/><circle cx="43" cy="16" r="8"/></g>`;
+    frontHair=`<g fill="${hc}"><circle cx="20" cy="21" r="5.2"/><circle cx="28" cy="19" r="5.5"/><circle cx="36" cy="19" r="5.5"/><circle cx="44" cy="21" r="5.2"/></g>`;
+  }else if(av.hair==='bun'){
+    backHair=`<circle cx="32" cy="10" r="7.8" fill="${hc}"/><rect x="25.5" y="14.5" width="13" height="3.4" rx="1.7" fill="${rg}"/><path d="M16,29 C16,17 23,14 32,14 C41,14 48,17 48,29 Z" fill="${hc}"/>`;
+    frontHair=`<path d="M16.5,29 C18,19 25,16 32,16 C39,16 46,19 47.5,29 C44,22 38,20 32,20 C26,20 20,22 16.5,29 Z" fill="${hc}"/>`;
+  }else if(av.hair==='ponytail'){
+    backHair=`<path d="M44,20 C55,15 59,28 54,41 C50,39 47,32 45,25 Z" fill="${hc}"/><circle cx="46" cy="22" r="3" fill="${rg}"/><path d="M16,29 C16,16 23,13 32,13 C41,13 48,16 48,29 Z" fill="${hc}"/>`;
+    frontHair=`<path d="M16,28 C17,17 24,14 32,14 C40,14 47,17 48,28 C43,21 36,20 30,22 C24,20 19,22 16,28 Z" fill="${hc}"/>`;
+  }else if(av.hair==='cap'){
+    backHair=`<path d="M16,29 C16,18 23,14 32,14 C41,14 48,18 48,29 Z" fill="${hc}"/>`;
+    frontHair=`<path d="M15.5,27 C16,15 23,12 32,12 C41,12 48,15 48.5,27 Z" fill="${rg}"/><path d="M13,26.5 Q32,21 53,27 Q34,29.5 13,26.5 Z" fill="#1c1917" opacity=".78"/><circle cx="32" cy="12" r="2.2" fill="#fff" opacity=".8"/>`;
+  }else{ // short
+    backHair=`<path d="M15.5,29 C15.5,15 23,11.5 32,11.5 C41,11.5 48.5,15 48.5,29 Z" fill="${hc}"/>`;
+    frontHair=`<path d="M15.5,29 C16,16 23,12 32,12 C41,12 48,16 48.5,29 C45,22 40,21 35,23.5 C31,19.5 25,21 21,23.5 C18,22 16.5,25 15.5,29 Z" fill="${hc}"/>`;
+  }
+
+  let face='';
+  if(av.expr==='excited'){
+    face=`<path d="M24,30 L25.3,33 L28.5,33.3 L26,35.3 L26.8,38.5 L24,36.8 L21.2,38.5 L22,35.3 L19.5,33.3 L22.7,33 Z" fill="#f59e0b"/>
+      <path d="M40,30 L41.3,33 L44.5,33.3 L42,35.3 L42.8,38.5 L40,36.8 L37.2,38.5 L38,35.3 L35.5,33.3 L38.7,33 Z" fill="#f59e0b"/>
+      <path d="M26.5,41.5 Q32,48.5 37.5,41.5 Z" fill="#dc2626"/><path d="M29,44.5 Q32,47 35,44.5" fill="#fda4af"/>`;
+  }else if(av.expr==='chill'){
+    face=`<rect x="18.5" y="31" width="11.5" height="7.5" rx="3" fill="#18181b"/><rect x="34" y="31" width="11.5" height="7.5" rx="3" fill="#18181b"/>
+      <line x1="30" y1="34" x2="34" y2="34" stroke="#18181b" stroke-width="2"/><line x1="21" y1="33" x2="24" y2="36" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><line x1="36.5" y1="33" x2="39.5" y2="36" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M28,43 Q33,45.8 37.5,41.8" fill="none" stroke="#44403c" stroke-width="2" stroke-linecap="round"/>`;
+  }else if(av.expr==='wink'){
+    face=`<circle cx="24.5" cy="34.5" r="2.5" fill="#292524"/><circle cx="25.3" cy="33.7" r=".9" fill="#fff"/>
+      <path d="M36.5,33 L41.5,34.8 L36.5,36.5" fill="none" stroke="#292524" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M27.5,41.8 Q32,46 36.5,41.8" fill="none" stroke="#44403c" stroke-width="2" stroke-linecap="round"/>
+      <path d="M31,43.8 Q33,47.5 35,43.5 Z" fill="#fb7185"/>`;
+  }else if(av.expr==='tired'){
+    face=`<line x1="21" y1="34.5" x2="27.5" y2="35" stroke="#292524" stroke-width="2.1" stroke-linecap="round"/>
+      <line x1="36.5" y1="35" x2="43" y2="34.5" stroke="#292524" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cx="32" cy="43.5" r="2.3" fill="none" stroke="#44403c" stroke-width="1.8"/>
+      <path d="M45.5,27 C43.5,30.5 43.5,33 45.5,33 C47.5,33 47.5,30.5 45.5,27 Z" fill="#38bdf8"/>`;
+  }else if(av.expr==='hungry'){
+    face=`<circle cx="24.5" cy="34.5" r="2.7" fill="#292524"/><circle cx="25.4" cy="33.6" r="1" fill="#fff"/>
+      <circle cx="39.5" cy="34.5" r="2.7" fill="#292524"/><circle cx="40.4" cy="33.6" r="1" fill="#fff"/>
+      <path d="M27,41.5 Q32,47.5 37,41.5 Z" fill="#fb7185"/>
+      <path d="M36,44 C35.5,47.5 37.5,47.5 37,44 Z" fill="#38bdf8"/>`;
+  }else if(av.expr==='confused'){
+    face=`<path d="M21,30.5 Q24.5,29 27.5,31" fill="none" stroke="#44403c" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M36.5,31.5 Q39.5,33 43,30.5" fill="none" stroke="#44403c" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="25" cy="35" r="2.2" fill="#292524"/><circle cx="40" cy="35" r="2.2" fill="#292524"/>
+      <path d="M27.5,43.5 Q30,41.8 32,43.5 T36.5,43.5" fill="none" stroke="#44403c" stroke-width="1.9" stroke-linecap="round"/>`;
+  }else{ // happy
+    face=`<path d="M21.5,35 Q24.5,31.5 27.5,35" fill="none" stroke="#292524" stroke-width="2.1" stroke-linecap="round"/>
+      <path d="M36.5,35 Q39.5,31.5 42.5,35" fill="none" stroke="#292524" stroke-width="2.1" stroke-linecap="round"/>
+      <path d="M27.5,41.5 Q32,46.2 36.5,41.5" fill="none" stroke="#44403c" stroke-width="2.1" stroke-linecap="round"/>`;
+  }
+
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" style="display:block;flex:none">
+    <rect width="64" height="64" rx="32" fill="${rg}" fill-opacity=".13"/>
+    ${backHair}
+    <path d="M19,59 C21,50 43,50 45,59 Z" fill="${rg}"/>
+    <circle cx="16.5" cy="35.5" r="3.4" fill="${sk}"/><circle cx="47.5" cy="35.5" r="3.4" fill="${sk}"/>
+    <rect x="17.5" y="20" width="29" height="29.5" rx="14" fill="${sk}"/>
+    <ellipse cx="22" cy="39" rx="3.2" ry="1.9" fill="#fda4af" opacity=".6"/><ellipse cx="42" cy="39" rx="3.2" ry="1.9" fill="#fda4af" opacity=".6"/>
+    ${face}
+    ${frontHair}
+  </svg>`;
+}
+
+function mapAvatarPinHTML(rawAv,label,pulse=false){
+  const av=normAvatar(rawAv);
+  const rg=esc(av.ring);
+  return `<div class="av-pin">
+    ${av.mood?`<div class="av-mood" style="border-color:${rg}">${esc(av.mood)}</div>`:''}
+    <div class="av-cir ${pulse?'pulse':''}" style="border-color:${rg}">${avatarSVG(av,36)}</div>
+    <div class="av-tip" style="border-top-color:${rg}"></div>
+    ${label?`<div class="av-name">${esc(label)}</div>`:''}
+  </div>`;
+}
+function fallbackPeerAvatar(name){
+  let h=0;for(let i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;
+  return{
+    hair:HAIR_OPTS[h%HAIR_OPTS.length][0],
+    hairColor:HAIR_COLORS[(h>>2)%HAIR_COLORS.length][0],
+    skin:SKIN_COLORS[(h>>4)%SKIN_COLORS.length][0],
+    expr:'happy',mood:'',
+    ring:RING_COLORS[(h>>3)%RING_COLORS.length][0]
+  };
 }
 
 const S={
@@ -384,6 +512,8 @@ const S={
   passcode:localStorage.getItem('tl_pass')||'',
   model:localStorage.getItem('tl_model')||'gemini-4-hydrogen',
   savedNick:localStorage.getItem('tl_nick')||'',
+  avatar:normAvatar(JSON.parse(localStorage.getItem('tl_avatar')||'null')),
+  avReturn:'home',
   view:'home',trip:null,tab:'route',day:-1,openIntro:{},
   images:[],busy:false,step:0,error:'',me:null,watch:null,fixing:null,
   // room live location sharing watch & poll
@@ -594,7 +724,7 @@ async function onNavPositionUpdate(isSim=false){
   const nv=S.nav;
   if(meMk&&S.me)meMk.setLatLng([S.me.lat,S.me.lng]);
   else if(map&&S.me){
-    meMk=L.marker([S.me.lat,S.me.lng],{zIndexOffset:1000,icon:L.divIcon({className:'',html:'<div class="me-nav"></div>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(map);
+    meMk=L.marker([S.me.lat,S.me.lng],{zIndexOffset:1000,icon:L.divIcon({className:'',html:mapAvatarPinHTML(S.avatar,S.trip?.myName||'我',true),iconSize:[44,50],iconAnchor:[22,48]})}).addTo(map);
   }
   if(!nv||!S.me)return;
   if(nv.follow&&map)map.panTo([S.me.lat,S.me.lng],{animate:true});
@@ -691,6 +821,7 @@ function render(){
   if((S.view!=='trip'||S.tab!=='route')&&S.watch!==null){navigator.geolocation.clearWatch(S.watch);S.watch=null}
   const a=$('app');
   if(S.view==='home')a.innerHTML=homeHTML();
+  else if(S.view==='avatar')a.innerHTML=avatarStudioHTML();
   else if(S.view==='join')a.innerHTML=joinHTML();
   else if(S.view==='explore')a.innerHTML=exploreHTML();
   else if(S.view==='new')a.innerHTML=newHTML();
@@ -705,8 +836,11 @@ function render(){
 /* ================= Home & Join Room ================= */
 function homeHTML(){
   return `<div class="wrap">
-  <h1>同路 <span>·</span> 攻略与同行伴侣</h1>
-  <div class="sub">自由选景点 / 导小红书攻略 · 同伴共享位置与共同花费（私密信息严格隔离）</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+    <h1>同路 <span>·</span> 攻略与同行伴侣</h1>
+    <button class="av-btn" onclick="openAvatarStudio('home')">${avatarSVG(S.avatar,28)}<span>🎨 捏形象</span></button>
+  </div>
+  <div class="sub">自由选景点 / 导小红书攻略 · DIY定位形象 · 同伴共享位置与共同花费</div>
 
   <div class="grid2">
     <button class="entry pri" onclick="openExplore('new')">
@@ -758,6 +892,97 @@ function homeHTML(){
     <button class="btn" onclick="saveSettings(true)">💾 保存并测试 AI 连接</button>
     <a class="btn g" href="check.html">📱 打开手机设备测试页</a>
   </details></div>`;
+}
+
+function openAvatarStudio(returnView='home'){
+  S.avReturn=returnView;
+  go('avatar');
+}
+function avatarStudioHTML(){
+  const av=S.avatar;
+  const nick=S.trip?.myName||S.savedNick||'我';
+  return `<div class="top"><button class="back" onclick="saveAndExitAvatar()">‹</button><b>🎨 定制我的地图定位形象</b><button class="sbtn o" onclick="saveAndExitAvatar()">完成</button></div>
+  <div class="wrap" style="padding-top:10px">
+    <!-- Live Map Pin Preview -->
+    <div class="card" style="background:linear-gradient(180deg,#e8efe5,#dce7d6);text-align:center;padding:52px 14px 34px;position:relative;overflow:hidden">
+      <div style="font-size:12px;color:#57534e;position:absolute;top:10px;left:12px">地图定位图标实时预览</div>
+      <div style="display:inline-block;margin-top:18px;transform:scale(1.22)">${mapAvatarPinHTML(av,nick,true)}</div>
+    </div>
+
+    <!-- Mood / Status Bubble -->
+    <div class="card">
+      <h2>💭 头顶当下情绪 / 状态小气泡</h2>
+      <div class="sub">旅行途中随时换，共享房间里的同伴也能在地图上看到</div>
+      <div class="chips" style="margin-top:8px">
+        ${MOOD_PRESETS.map(([m,ex])=>`<span class="chip ${av.mood===m?'on':''}" onclick="S.avatar.mood='${m}';${ex&&m?`S.avatar.expr='${ex}';`:''}render()">${m||'🚫 不显示气泡'}</span>`).join('')}
+      </div>
+      <input id="avMoodIn" maxlength="12" value="${esc(av.mood)}" placeholder="或者自定义一句话心情（如：排冰淇淋中…）" oninput="S.avatar.mood=this.value.trim();renderPreviewOnly()">
+    </div>
+
+    <!-- Expression -->
+    <div class="card">
+      <h2>😊 面部表情</h2>
+      <div class="av-grid">
+        ${EXPR_OPTS.map(([k,lbl])=>`<div class="av-opt ${av.expr===k?'on':''}" onclick="S.avatar.expr='${k}';render()">
+          <div style="display:flex;justify-content:center;margin-bottom:4px">${avatarSVG({...av,expr:k},40)}</div>
+          ${lbl}
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- Hairstyle -->
+    <div class="card">
+      <h2>💇 发型与头饰</h2>
+      <div class="av-grid">
+        ${HAIR_OPTS.map(([k,lbl])=>`<div class="av-opt ${av.hair===k?'on':''}" onclick="S.avatar.hair='${k}';render()">
+          <div style="display:flex;justify-content:center;margin-bottom:4px">${avatarSVG({...av,hair:k},40)}</div>
+          ${lbl}
+        </div>`).join('')}
+      </div>
+      <label>发色</label>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">
+        ${HAIR_COLORS.map(([c,n])=>`<span class="swatch ${av.hairColor===c?'on':''}" title="${n}" style="background:${c}" onclick="S.avatar.hairColor='${c}';render()"></span>`).join('')}
+      </div>
+      <label>肤色</label>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">
+        ${SKIN_COLORS.map(([c,n])=>`<span class="swatch ${av.skin===c?'on':''}" title="${n}" style="background:${c}" onclick="S.avatar.skin='${c}';render()"></span>`).join('')}
+      </div>
+      <label>定位光圈主题色</label>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">
+        ${RING_COLORS.map(([c,n])=>`<span class="swatch ${av.ring===c?'on':''}" title="${n}" style="background:${c}" onclick="S.avatar.ring='${c}';render()"></span>`).join('')}
+      </div>
+    </div>
+
+    <button class="btn" onclick="saveAndExitAvatar()">💾 保存形象并应用到地图</button>
+  </div>`;
+}
+function renderPreviewOnly(){
+  localStorage.setItem('tl_avatar',JSON.stringify(S.avatar));
+  const box=document.querySelector('.av-pin')?.parentElement;
+  if(box)box.innerHTML=mapAvatarPinHTML(S.avatar,S.trip?.myName||S.savedNick||'我',true);
+}
+async function saveAndExitAvatar(){
+  localStorage.setItem('tl_avatar',JSON.stringify(S.avatar));
+  // Sync avatar & mood to active room (or any joined rooms) in background!
+  const targetTrips=S.trip?.roomCode?[S.trip]:S.trips.filter(t=>t.roomCode);
+  for(const t of targetTrips){
+    if(t.myName&&t.myName!=='我'){
+      sbRpc('tl_set_avatar',{p_code:t.roomCode,p_member_name:t.myName,p_member_token:DEV_TOKEN,p_avatar:S.avatar})
+        .then(snap=>{applyRoomSnapshot(t,snap);save();if(S.view==='trip')render()}).catch(()=>{});
+    }
+  }
+  go(S.avReturn||'home');
+}
+async function quickSetMood(m,ex){
+  S.avatar.mood=m;if(ex)S.avatar.expr=ex;
+  localStorage.setItem('tl_avatar',JSON.stringify(S.avatar));
+  if(S.trip?.roomCode&&S.trip.myName){
+    try{
+      const snap=await sbRpc('tl_set_avatar',{p_code:S.trip.roomCode,p_member_name:S.trip.myName,p_member_token:DEV_TOKEN,p_avatar:S.avatar});
+      applyRoomSnapshot(S.trip,snap);save();
+    }catch(e){}
+  }
+  render();
 }
 
 function openJoinModal(prefillCode=''){
@@ -813,6 +1038,7 @@ async function doJoinRoom(){
     }else{
       trip.myName=nick;applyRoomSnapshot(trip,snap);
     }
+    sbRpc('tl_set_avatar',{p_code:code,p_member_name:nick,p_member_token:DEV_TOKEN,p_avatar:S.avatar}).then(s2=>{applyRoomSnapshot(trip,s2);save()}).catch(()=>{});
     save();S.busy=false;
     openTrip(trip.id,'share');
   }catch(e){S.busy=false;S.error=e.message||String(e);render()}
@@ -827,6 +1053,7 @@ function applyRoomSnapshot(t,snap){
   if(snap.city&&!t.city)t.city=snap.city;
   t.rate=Number(snap.rate)>0?Number(snap.rate):t.rate;
   t.members=Array.isArray(snap.members)&&snap.members.length?snap.members:t.members;
+  t.memberAvatars=(snap.member_avatars&&typeof snap.member_avatars==='object')?snap.member_avatars:(t.memberAvatars||{});
   t.shareRoute=!!snap.share_route;
   t.sharedDays=Array.isArray(snap.shared_days)?snap.shared_days:[];
   t.sharedTips=Array.isArray(snap.shared_tips)?snap.shared_tips:[];
@@ -860,6 +1087,7 @@ async function createRoomForTrip(){
       p_initial_expenses:t.expenses // Note: t.privateExpenses is NEVER passed!
     });
     applyRoomSnapshot(t,snap);
+    sbRpc('tl_set_avatar',{p_code:code,p_member_name:nick,p_member_token:DEV_TOKEN,p_avatar:S.avatar}).then(s2=>{applyRoomSnapshot(t,s2);save();if(S.view==='trip')render()}).catch(()=>{});
     save();S.busy=false;resetExpForm();updatePollTimer();render();
   }catch(e){S.busy=false;alert(e.message||e);render()}
 }
@@ -869,10 +1097,10 @@ async function pullRoomQuiet(manual=false){
   S.syncing=true;if(manual)render();
   try{
     const snap=await sbRpc('tl_join_or_get_room',{p_code:t.roomCode,p_member_name:'',p_member_token:DEV_TOKEN});
-    const prevHash=JSON.stringify([t.locations,t.expenses,t.members,t.shareRoute,t.sharedDays.length]);
+    const prevHash=JSON.stringify([t.locations,t.expenses,t.members,t.memberAvatars,t.shareRoute,t.sharedDays.length]);
     applyRoomSnapshot(t,snap);
     save();
-    const nextHash=JSON.stringify([t.locations,t.expenses,t.members,t.shareRoute,t.sharedDays.length]);
+    const nextHash=JSON.stringify([t.locations,t.expenses,t.members,t.memberAvatars,t.shareRoute,t.sharedDays.length]);
     S.syncing=false;
     // Avoid re-rendering while user is actively typing in an input unless data changed or manual refresh
     const activeTag=document.activeElement?.tagName;
@@ -906,7 +1134,7 @@ function sendLocationOnce(){
       const snap=await sbRpc('tl_put_location',{
         p_code:t.roomCode,p_member_name:t.myName,p_member_token:DEV_TOKEN,
         p_lat:pos.coords.latitude,p_lng:pos.coords.longitude,p_accuracy:Math.round(pos.coords.accuracy||0),
-        p_mode:'once',p_ttl_minutes:t.locTtl||120
+        p_mode:'once',p_ttl_minutes:t.locTtl||120,p_avatar:S.avatar
       });
       applyRoomSnapshot(t,snap);save();S.busy=false;render();
     }catch(e){S.busy=false;alert(e.message||e);render()}
@@ -931,7 +1159,7 @@ function toggleLiveLocation(){
       const snap=await sbRpc('tl_put_location',{
         p_code:t.roomCode,p_member_name:t.myName,p_member_token:DEV_TOKEN,
         p_lat:pos.coords.latitude,p_lng:pos.coords.longitude,p_accuracy:Math.round(pos.coords.accuracy||0),
-        p_mode:'live',p_ttl_minutes:t.locTtl||120
+        p_mode:'live',p_ttl_minutes:t.locTtl||120,p_avatar:S.avatar
       });
       if(S.trip?.roomCode===t.roomCode){applyRoomSnapshot(S.trip,snap);save();if(S.tab==='share')render()}
     }catch(e){}
@@ -1403,6 +1631,7 @@ function routeTabHTML(){
   <div class="days"><span class="day ${S.day<0?'on':''}" onclick="S.day=-1;render()">全部</span>${ds.map((d,i)=>`<span class="day ${S.day===i?'on':''}" onclick="S.day=${i};render()">${esc(d.label||'第'+(i+1)+'天')}</span>`).join('')}</div>
   <div class="acts">
     <button class="sbtn ${S.watch!==null?'on':''}" onclick="toggleMe()">${S.watch!==null?'📍 本机定位中':'📍 我的位置'}</button>
+    <button class="sbtn" onclick="openAvatarStudio('trip')" style="padding:3px 9px 3px 5px">${avatarSVG(S.avatar,22)} 🎨形象${S.avatar.mood?'·'+esc(S.avatar.mood.slice(0,5)):''}</button>
     ${todo.length?`<button class="sbtn o" onclick="startNavRemaining()">🧭 程序内全程步行导航</button>`:''}
     ${!readOnlyShared?`<button class="sbtn b" onclick="openExplore('${t.id}')">＋ 选景点加入</button>`:''}
     ${!readOnlyShared&&S.day>=0&&list.length>=3?`<button class="sbtn" onclick="reorder()">↕ 按距离重排</button>`:''}
@@ -1511,6 +1740,23 @@ function shareTabHTML(){
       </div>`}
     </div>
 
+    <!-- My Avatar & Quick Mood Card -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="border:2.5px solid ${esc(S.avatar.ring)};border-radius:50%;padding:1px">${avatarSVG(S.avatar,42)}</div>
+          <div>
+            <b style="font-size:15px">${esc(t.myName)} 的地图形象</b>
+            <div class="sub">${S.avatar.mood?'当前状态：'+esc(S.avatar.mood):'未挂心情气泡'}</div>
+          </div>
+        </div>
+        <button class="sbtn o" onclick="openAvatarStudio('trip')">🎨 DIY捏脸</button>
+      </div>
+      <div class="chips" style="margin-top:8px">
+        ${MOOD_PRESETS.slice(0,7).map(([m,ex])=>`<span class="chip ${S.avatar.mood===m?'on':''}" style="font-size:12px;padding:4px 9px" onclick="quickSetMood('${m}','${ex||''}')">${m||'🚫 清空气泡'}</span>`).join('')}
+      </div>
+    </div>
+
     <!-- My Location Privacy Control Card -->
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
@@ -1540,11 +1786,12 @@ function shareTabHTML(){
           const loc=(t.locations||[]).find(l=>l.member_name===m);
           const myLoc=S.me||myCloudLoc;
           const d=(loc&&myLoc&&m!==t.myName)?dist(myLoc,loc):null;
+          const mAv=m===t.myName?S.avatar:normAvatar(loc?.avatar||t.memberAvatars?.[m]||fallbackPeerAvatar(m));
           return `<div class="exp-row">
-            <div class="exp-ic" style="background:${loc?(loc.mode==='live'?'var(--ok-bg)':'var(--blue-bg)'):'#f5f5f4'};font-size:17px">${loc?(loc.mode==='live'?'🛰':'📍'):'⚪'}</div>
+            <div style="border:2px solid ${esc(mAv.ring)};border-radius:50%;flex:none">${avatarSVG(mAv,36)}</div>
             <div style="flex:1;min-width:0">
-              <div style="font-weight:700">${esc(m)}${m===t.myName?' (我)':''}</div>
-              <div class="sub">${loc?`${loc.mode==='live'?'实时共享':'单次位置'} · ${timeAgo(loc.updated_at)}${d!==null?' · 距你约 '+fmtD(d):''}`:'暂未共享位置'}</div>
+              <div style="font-weight:700">${esc(m)}${m===t.myName?' (我)':''} ${mAv.mood?`<span class="tag" style="background:var(--pri-bg);color:var(--pri)">${esc(mAv.mood)}</span>`:''}</div>
+              <div class="sub">${loc?`${loc.mode==='live'?'🟢 实时共享':'🔵 单次位置'} · ${timeAgo(loc.updated_at)}${d!==null?' · 距你约 '+fmtD(d):''}`:'⚪ 暂未共享位置'}</div>
             </div>
             ${loc&&m!==t.myName?`<button class="sbtn o" onclick="startNavToCompanion('${esc(m).replace(/'/g,"\\'")}',${loc.lat},${loc.lng})">🧭 导航找TA</button>`:''}
           </div>`;
@@ -1594,16 +1841,21 @@ function initMap(containerId='map',showPlaces=true){
     drawRealStreetRoutes(byDayPlaces);
   }
 
-  // Overlay companion locations!
+  // Overlay companion locations with their custom DIY SVG Avatars & Mood bubbles!
+  const meInCloud=(t.locations||[]).some(l=>l.member_name===t.myName);
   (t.locations||[]).forEach(loc=>{
     if(loc.lat==null||loc.lng==null)return;
     const isMe=loc.member_name===t.myName;
-    L.marker([loc.lat,loc.lng],{zIndexOffset:900,icon:L.divIcon({className:'',html:`<div class="pmk ${loc.mode==='live'?'live':''}">${loc.mode==='live'?'🛰':'📍'} ${esc(loc.member_name)}</div>`,iconSize:[90,28],iconAnchor:[45,14]})})
-      .addTo(map).bindPopup(`<b>${esc(loc.member_name)}</b>（${loc.mode==='live'?'实时共享':'单次位置'} · ${timeAgo(loc.updated_at)}）${!isMe?`<br><button class="sbtn o" style="margin-top:5px" onclick="startNavToCompanion('${esc(loc.member_name).replace(/'/g,"\\'")}',${loc.lat},${loc.lng})">🧭 程序内导航找TA</button>`:''}`);
+    if(isMe&&S.me)return; // use live local S.me marker below so simulation/navigation moves smoothly
+    const av=isMe?S.avatar:normAvatar(loc.avatar||t.memberAvatars?.[loc.member_name]||fallbackPeerAvatar(loc.member_name));
+    L.marker([loc.lat,loc.lng],{zIndexOffset:isMe?1000:920,icon:L.divIcon({className:'',html:mapAvatarPinHTML(av,loc.member_name,loc.mode==='live'),iconSize:[44,50],iconAnchor:[22,48]})})
+      .addTo(map).bindPopup(`<b>${esc(loc.member_name)}</b>${av.mood?' · '+esc(av.mood):''}<br><span style="font-size:12px;color:#666">${loc.mode==='live'?'实时共享':'单次位置'} · ${timeAgo(loc.updated_at)}</span>${!isMe?`<br><button class="sbtn o" style="margin-top:5px" onclick="startNavToCompanion('${esc(loc.member_name).replace(/'/g,"\\'")}',${loc.lat},${loc.lng})">🧭 程序内导航找TA</button>`:''}`);
     pts.push([loc.lat,loc.lng]);
   });
   if(S.me){
-    meMk=L.marker([S.me.lat,S.me.lng],{zIndexOffset:1000,icon:L.divIcon({className:'',html:'<div class="me-nav"></div>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(map);
+    const myLabel=t.roomCode?t.myName:'我';
+    meMk=L.marker([S.me.lat,S.me.lng],{zIndexOffset:1000,icon:L.divIcon({className:'',html:mapAvatarPinHTML(S.avatar,myLabel,true),iconSize:[44,50],iconAnchor:[22,48]})})
+      .addTo(map).bindPopup(`<b>${esc(myLabel)}</b>${S.avatar.mood?' · '+esc(S.avatar.mood):''}<br><button class="sbtn o" style="margin-top:5px" onclick="openAvatarStudio('trip')">🎨 换形象 / 心情</button>`);
     pts.push([S.me.lat,S.me.lng]);
   }
   if(S.nav?.coords?.length&&containerId==='map'){

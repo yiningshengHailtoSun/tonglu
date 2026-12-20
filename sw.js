@@ -1,5 +1,5 @@
 // 同路 Service Worker：缓存应用本身，地图瓦片和 AI 请求走网络
-const CACHE = 'tonglu-v0.8';
+const CACHE = 'tonglu-v0.9';
 const SHELL = ['./', './index.html', './check.html', './manifest.json', './icon-192.png', './icon-512.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
 
