@@ -1,12 +1,12 @@
 {
-  "name": "同路 · 攻略地图",
+  "name": "同路 · 旅行绘本伴侣",
   "short_name": "同路",
-  "description": "把旅行攻略截图变成能走的路线",
+  "description": "把旅行攻略变成手绘路线地图与同行手账",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fff8ef",
-  "theme_color": "#f97316",
+  "background_color": "#F5EFE4",
+  "theme_color": "#F5EFE4",
   "lang": "zh-CN",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },

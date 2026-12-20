@@ -3,158 +3,633 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#ea580c">
+<meta name="theme-color" content="#F5EFE4">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<title>同路 · 攻略与同行伴侣</title>
+<title>同路 · 旅行绘本伴侣</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-:root{--pri:#ea580c;--pri-bg:#fff7ed;--pri-bd:#fed7aa;--bg:#f8f6f2;--card:#ffffff;--txt:#1c1917;--muted:#78716c;--bd:#e7e5e4;--ok:#059669;--ok-bg:#ecfdf5;--blue:#2563eb;--blue-bg:#eff6ff;--priv:#6d28d9;--priv-bg:#f5f3ff}
-body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.5}
-.wrap{max-width:600px;margin:0 auto;padding:18px 14px 80px}
-h1{font-size:23px;font-weight:800;letter-spacing:-.3px}h1 span{color:var(--pri)}
-h2{font-size:16.5px;font-weight:700}
-.sub{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.5}
-.card{background:var(--card);border-radius:16px;padding:14px;margin-top:12px;border:1px solid rgba(0,0,0,.05);box-shadow:0 2px 8px rgba(0,0,0,.03)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.entry{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px 12px;cursor:pointer;text-align:left;transition:.15s;box-shadow:0 2px 8px rgba(0,0,0,.03)}
-.entry:active{transform:scale(.98)}
-.entry.pri{background:linear-gradient(135deg,#ea580c,#f97316);color:#fff;border:none}
-.entry.pri .sub{color:rgba(255,255,255,.88)}
-.entry .eic{font-size:26px;margin-bottom:6px}
-.entry b{font-size:16px;display:block}
-.btn{display:block;width:100%;border:none;border-radius:14px;padding:13px 16px;font-size:16px;font-weight:700;background:var(--pri);color:#fff;cursor:pointer;margin-top:12px;text-align:center;text-decoration:none}
-.btn.g{background:#fff;color:var(--txt);border:1px solid var(--bd);font-weight:600}
-.btn.b{background:var(--blue);color:#fff}
-.btn.r{background:#fee2e2;color:#b91c1c}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.sbtn{border:1px solid var(--bd);background:#fff;border-radius:10px;padding:6px 10px;font-size:13px;cursor:pointer;color:var(--txt);text-decoration:none;display:inline-flex;align-items:center;gap:4px;font-weight:500}
-.sbtn.o{background:var(--pri);color:#fff;border-color:var(--pri)}
-.sbtn.on{background:var(--ok);color:#fff;border-color:var(--ok)}
-.sbtn.b{background:var(--blue-bg);color:var(--blue);border-color:#bfdbfe}
-.sbtn.r{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
-input,textarea,select{width:100%;border:1px solid #d6d3d1;border-radius:12px;padding:10px 12px;font-size:15px;font-family:inherit;margin-top:6px;background:#fff;color:var(--txt)}
-label{font-size:13px;font-weight:600;display:block;margin-top:10px;color:#44403c}
-.warn{background:#fef3c7;color:#92400e;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:12px;line-height:1.5}
-.err{background:#fee2e2;color:#991b1b;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:12px;white-space:pre-wrap}
-.trip{display:flex;gap:12px;align-items:center;cursor:pointer}
-.trip .ic{width:46px;height:46px;border-radius:13px;background:var(--pri-bg);color:var(--pri);border:1px solid var(--pri-bd);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
-.trip .x{margin-left:auto;border:none;background:none;color:#a8a29e;font-size:18px;cursor:pointer;padding:6px}
-.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.thumbs img{width:64px;height:92px;object-fit:cover;border-radius:8px;border:1px solid var(--bd)}
-.step{font-size:14px;padding:4px 0;color:#a8a29e}.step.done{color:var(--txt)}.step.cur{color:var(--pri);font-weight:600}
+:root{
+  --bg:#F5EFE4;
+  --card:#FFFDF7;
+  --paper2:#EFE7D8;
+  --ink:#3E3733;
+  --txt:#362F2B;
+  --muted:#7A7067;
+  --bd:#3E3733;
+  --soft-bd:#CFC4B2;
+  --pri:#D45B47;      /* vintage travel bus terracotta */
+  --pri-bg:#FCE8E2;
+  --pri-bd:#E59A8B;
+  --ok:#3F8F6B;       /* Chez Janou bistro awning green */
+  --ok-bg:#DFEFE6;
+  --meadow:#8AB071;   /* countryside hill sage */
+  --blue:#5E97B5;     /* pastel gouache sky blue */
+  --blue-bg:#E3F0F6;
+  --butter:#F1CB67;   /* warm cafe window yellow */
+  --butter-bg:#FDF4D7;
+  --priv:#9B6B9E;     /* dusty garden iris */
+  --priv-bg:#F6ECF7;
+  --rose:#E4939B;     /* garden tulip pink */
+}
+body{
+  font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","YouYuan","PingFang SC",-apple-system,sans-serif;
+  background-color:var(--bg);
+  background-image:radial-gradient(rgba(62,55,51,.055) 1px,transparent 0),radial-gradient(rgba(138,176,113,.06) 1px,transparent 0);
+  background-size:22px 22px;
+  background-position:0 0,11px 11px;
+  color:var(--txt);
+  font-size:15px;
+  line-height:1.55;
+}
+.hand, .num, .rcode, .stat-box .big{font-family:"Gaegu","Zen Maru Gothic","PingFang SC",cursive,sans-serif}
+.wrap{max-width:600px;margin:0 auto;padding:14px 14px 86px}
+h1{font-size:22px;font-weight:900;letter-spacing:.2px;color:var(--ink)}
+h1 span{color:var(--pri)}
+h2{font-size:16.5px;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:6px}
+.sub{color:var(--muted);font-size:12.8px;margin-top:3px;line-height:1.55}
+.ic-svg{display:inline-block;vertical-align:-0.22em;flex:none}
 
-/* top bar & 3-segment tabs */
-.top{position:sticky;top:0;z-index:500;background:rgba(248,246,242,.95);backdrop-filter:blur(8px);padding:10px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--bd)}
-.top b{flex:1;font-size:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.back{border:none;background:none;font-size:24px;color:var(--pri);cursor:pointer;padding:0 6px 0 0;line-height:1}
-.seg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:8px 14px;background:var(--bg);max-width:600px;margin:0 auto}
-.seg3 button{border:1px solid var(--bd);background:#fff;border-radius:12px;padding:8px 4px;font-size:13px;font-weight:700;cursor:pointer;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.seg3 button.on{background:var(--txt);color:#fff;border-color:var(--txt)}
+/* Hand-drawn sketchbook paper cards & bistro awning */
+.card{
+  background:var(--card);
+  border:2px solid var(--ink);
+  border-radius:20px 17px 22px 18px / 18px 22px 17px 21px;
+  padding:14px;
+  margin-top:13px;
+  box-shadow:3px 4px 0 rgba(62,55,51,.16);
+  position:relative;
+}
+.awning{
+  height:14px;
+  margin:-14px -14px 11px;
+  border-bottom:2px solid var(--ink);
+  border-radius:18px 15px 0 0;
+  background:repeating-linear-gradient(90deg,var(--ok) 0 18px,var(--card) 18px 36px);
+}
+.awning.red{background:repeating-linear-gradient(90deg,var(--pri) 0 18px,var(--card) 18px 36px)}
+.awning.sky{background:repeating-linear-gradient(90deg,var(--blue) 0 18px,var(--card) 18px 36px)}
 
-/* map & trip */
-.tmain{max-width:600px;margin:0 auto;padding-bottom:60px}
-#map,#smap{height:38vh;min-height:240px;width:100%;border-bottom:1px solid var(--bd)}
-#smap{border-radius:14px;border:1px solid var(--bd);margin-top:10px;height:34vh;min-height:220px}
-.days{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 4px}.days::-webkit-scrollbar{height:0}
-.day{flex:none;border:1px solid var(--bd);background:#fff;border-radius:20px;padding:6px 13px;font-size:13px;font-weight:600;cursor:pointer;color:#57534e}
-.day.on{background:var(--pri);color:#fff;border-color:var(--pri)}
-.acts{display:flex;gap:6px;flex-wrap:wrap;padding:6px 14px}
-.place{background:#fff;border-radius:16px;padding:13px;margin:10px 14px 0;border:1px solid rgba(0,0,0,.06);border-left:5px solid var(--pri);box-shadow:0 2px 6px rgba(0,0,0,.03)}
-.place.vis{opacity:.58}
+/* Illustrated Home Hero Banner */
+.hero-card{
+  background:#A4C8DC;
+  border:2.2px solid var(--ink);
+  border-radius:24px 19px 22px 21px / 20px 23px 18px 22px;
+  overflow:hidden;
+  box-shadow:3px 4px 0 var(--ink);
+  margin-top:10px;
+  position:relative;
+}
+.hero-foot{
+  background:var(--card);
+  border-top:2px solid var(--ink);
+  padding:10px 14px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:13px}
+.entry{
+  background:var(--card);
+  border:2px solid var(--ink);
+  border-radius:20px 16px 21px 18px / 17px 21px 16px 20px;
+  padding:13px 12px;
+  cursor:pointer;
+  text-align:left;
+  transition:transform .08s,box-shadow .08s;
+  box-shadow:2.5px 3.5px 0 var(--ink);
+  position:relative;
+  overflow:hidden;
+  color:var(--txt);
+}
+.entry:active{transform:translate(2px,2px);box-shadow:0.5px 1px 0 var(--ink)}
+.entry.pri{background:var(--butter-bg)}
+.entry.grn{background:var(--ok-bg)}
+.entry .eic{margin-bottom:7px;display:flex;align-items:center;justify-content:space-between}
+.entry b{font-size:15.5px;font-weight:900;display:block;color:var(--ink)}
+
+/* Tactile Hand-Drawn Gouache Buttons */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  width:100%;
+  border:2px solid var(--ink);
+  border-radius:16px 14px 18px 15px / 15px 18px 14px 17px;
+  padding:12px 15px;
+  font-size:15.5px;
+  font-weight:900;
+  font-family:inherit;
+  background:var(--pri);
+  color:#FFFDF7;
+  cursor:pointer;
+  margin-top:12px;
+  text-align:center;
+  text-decoration:none;
+  box-shadow:2px 3px 0 var(--ink);
+  transition:transform .08s,box-shadow .08s;
+}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:0 1px 0 var(--ink)}
+.btn.g{background:var(--card);color:var(--ink)}
+.btn.b{background:var(--blue);color:#FFFDF7}
+.btn.m{background:var(--ok);color:#FFFDF7}
+.btn.r{background:#FCE5DF;color:#A63626}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+
+.sbtn{
+  border:1.8px solid var(--ink);
+  background:var(--card);
+  border-radius:13px 11px 14px 12px / 12px 14px 11px 13px;
+  padding:5px 10px;
+  font-size:12.8px;
+  font-family:inherit;
+  cursor:pointer;
+  color:var(--ink);
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-weight:700;
+  box-shadow:1.5px 2px 0 var(--ink);
+  transition:transform .08s,box-shadow .08s;
+}
+.sbtn:active:not(:disabled){transform:translate(1.5px,1.5px);box-shadow:0 0.5px 0 var(--ink)}
+.sbtn.o{background:var(--pri);color:#FFFDF7}
+.sbtn.on{background:var(--ok);color:#FFFDF7}
+.sbtn.b{background:var(--blue-bg);color:#265973}
+.sbtn.y{background:var(--butter-bg);color:#5E4614}
+.sbtn.r{background:#FCE5DF;color:#A63626}
+
+input,textarea,select{
+  width:100%;
+  border:1.8px solid var(--ink);
+  border-radius:14px 12px 15px 13px;
+  padding:10px 12px;
+  font-size:15px;
+  font-family:inherit;
+  margin-top:6px;
+  background:#FFFDF9;
+  color:var(--txt);
+  box-shadow:inset 1px 2px 0 rgba(62,55,51,.06);
+}
+input:focus,textarea:focus,select:focus{outline:none;background:#FFFBEB;box-shadow:0 0 0 3px rgba(241,203,103,.45)}
+label{font-size:13px;font-weight:800;display:block;margin-top:11px;color:var(--ink)}
+.warn{background:var(--butter-bg);color:#6B4D15;border:1.8px dashed var(--ink);border-radius:14px;padding:10px 12px;font-size:13px;margin-top:12px;line-height:1.55}
+.err{background:#FCE5DF;color:#992B1D;border:1.8px solid var(--ink);border-radius:14px;padding:10px 12px;font-size:13px;margin-top:12px;white-space:pre-wrap}
+
+/* Trip Journal Row */
+.trip{display:flex;gap:12px;align-items:center;cursor:pointer;transition:transform .08s}
+.trip:active{transform:translate(1px,1px)}
+.trip .ic{
+  width:48px;height:48px;
+  border-radius:15px 13px 16px 14px;
+  background:var(--butter-bg);
+  border:1.8px solid var(--ink);
+  box-shadow:1.5px 2px 0 var(--ink);
+  display:flex;align-items:center;justify-content:center;flex:none;
+}
+.trip .x{margin-left:auto;border:none;background:none;color:var(--muted);cursor:pointer;padding:6px;display:flex;align-items:center}
+.thumbs{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.thumbs img{width:64px;height:92px;object-fit:cover;border-radius:10px;border:1.8px solid var(--ink);box-shadow:1.5px 2px 0 rgba(62,55,51,.2)}
+.step{font-size:14px;padding:5px 0;color:#A59B8F;display:flex;align-items:center;gap:6px}.step.done{color:var(--txt);font-weight:700}.step.cur{color:var(--pri);font-weight:900}
+
+/* Top Bar & Bookmark Tabs */
+.top{
+  position:sticky;top:0;z-index:500;
+  background:rgba(245,239,228,.94);
+  backdrop-filter:blur(8px);
+  padding:10px 14px;
+  display:flex;align-items:center;gap:8px;
+  border-bottom:2px solid var(--ink);
+}
+.top b{flex:1;font-size:16.5px;font-weight:900;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.back{
+  width:32px;height:32px;border-radius:11px;
+  border:1.8px solid var(--ink);background:var(--card);
+  box-shadow:1.5px 2px 0 var(--ink);
+  color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;
+}
+.seg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;padding:10px 14px 6px;max-width:600px;margin:0 auto}
+.seg3 button{
+  border:1.8px solid var(--ink);
+  background:var(--paper2);
+  border-radius:14px 12px 15px 13px;
+  padding:8px 4px;
+  font-size:13px;font-family:inherit;font-weight:800;
+  cursor:pointer;color:var(--muted);
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.seg3 button.on{
+  background:var(--butter);
+  color:var(--ink);
+  box-shadow:2px 2.5px 0 var(--ink);
+  transform:translateY(-1px);
+}
+
+/* Gouache Storybook Map & Postcard Place Cards */
+.tmain{max-width:600px;margin:0 auto;padding-bottom:66px}
+.map-frame{
+  margin:6px 14px 0;
+  border:2.2px solid var(--ink);
+  border-radius:20px 17px 21px 18px;
+  overflow:hidden;
+  box-shadow:3px 4px 0 rgba(62,55,51,.18);
+  background:#DCE8D6;
+  position:relative;
+}
+#map{height:37vh;min-height:236px;width:100%}
+#smap{border-radius:16px 14px 17px 15px;border:2px solid var(--ink);margin-top:10px;height:33vh;min-height:220px}
+/* Soft warm watercolor/gouache paper tint on OpenStreetMap tiles! */
+.leaflet-tile-pane{filter:sepia(.23) saturate(.85) contrast(.94) brightness(1.03)}
+
+.days{display:flex;gap:7px;overflow-x:auto;padding:11px 14px 4px}.days::-webkit-scrollbar{height:0}
+.day{
+  flex:none;border:1.8px solid var(--ink);background:var(--card);
+  border-radius:18px 15px 19px 16px;padding:5px 13px;
+  font-size:13px;font-weight:800;cursor:pointer;color:var(--txt);
+  box-shadow:1.5px 2px 0 rgba(62,55,51,.18);
+}
+.day.on{background:var(--ok);color:#FFFDF7;box-shadow:1.5px 2px 0 var(--ink)}
+.acts{display:flex;gap:7px;flex-wrap:wrap;padding:7px 14px}
+
+/* Postcard Place Card + Vintage Ink Stamp */
+.place{
+  background:var(--card);
+  border-radius:20px 16px 21px 18px / 18px 21px 17px 20px;
+  padding:13px;
+  margin:10px 14px 0;
+  border:2px solid var(--ink);
+  border-left:7px solid var(--pri);
+  box-shadow:3px 4px 0 rgba(62,55,51,.15);
+  position:relative;
+  overflow:hidden;
+}
+.place.vis{background:#FBF7EE}
+.stamp-badge{
+  position:absolute;top:46px;right:12px;
+  border:2px solid var(--ok);
+  color:var(--ok);
+  background:rgba(223,239,230,.9);
+  padding:1.5px 8px;
+  border-radius:8px;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:1px;
+  transform:rotate(-7deg);
+  pointer-events:none;
+}
 .place .hd{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
-.num{width:26px;height:26px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none;margin-top:1px}
-.pname{font-weight:700;font-size:16px}
-.plocal{font-size:12px;color:var(--muted)}
-.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:8px;background:#f5f5f4;color:#57534e;margin:2px 4px 0 0;font-weight:500}
-.tag.w{background:#fee2e2;color:#b91c1c}.tag.m{background:#dbeafe;color:#1e40af}.tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.pv{background:var(--priv-bg);color:var(--priv)}
-.pdesc{font-size:14px;margin-top:8px;color:#292524}
-.intro{margin-top:8px;background:#fafaf9;border:1px solid #f0efed;border-radius:12px;padding:10px 11px;font-size:13.5px;line-height:1.6}
+.num{
+  width:29px;height:29px;
+  border-radius:52% 48% 50% 50% / 48% 52% 48% 52%;
+  background:var(--pri);color:#FFFDF7;
+  border:1.8px solid var(--ink);
+  box-shadow:1px 1.5px 0 var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:700;flex:none;margin-top:1px;
+}
+.pname{font-weight:900;font-size:16px;color:var(--ink)}
+.plocal{font-size:14px;color:var(--muted);font-family:"Gaegu","Zen Maru Gothic",sans-serif}
+.tag{
+  display:inline-flex;align-items:center;gap:3px;
+  font-size:11.5px;padding:1.5px 8px;
+  border-radius:10px 8px 11px 9px;
+  background:var(--paper2);color:var(--ink);
+  border:1.3px solid var(--ink);
+  margin:3px 4px 0 0;font-weight:700;
+}
+.tag.w{background:#FCE5DF;color:#992B1D}
+.tag.m{background:var(--blue-bg);color:#23536B}
+.tag.ok{background:var(--ok-bg);color:#235C42}
+.tag.pv{background:var(--priv-bg);color:#653A68}
+.pdesc{font-size:14px;margin-top:8px;color:var(--txt);font-weight:700}
+.intro{
+  margin-top:9px;
+  background:#FAF5EA;
+  background-image:repeating-linear-gradient(transparent,transparent 25px,rgba(207,196,178,.35) 26px);
+  border:1.6px dashed #B5A895;
+  border-radius:14px;
+  padding:10px 11px;
+  font-size:13.5px;
+  line-height:1.65;
+}
 .intro-row{margin-top:6px}.intro-row:first-child{margin-top:0}
-.intro-lbl{font-weight:700;color:#44403c;margin-right:4px}
-.intro-ref{font-size:11px;color:var(--muted);margin-top:4px}
-.ptips{font-size:13px;margin-top:6px;background:var(--pri-bg);border-radius:10px;padding:7px 10px;color:#7c2d12}
-.pnote{font-size:13px;margin-top:6px;background:var(--priv-bg);color:var(--priv);border-radius:10px;padding:7px 10px}
+.intro-lbl{font-weight:900;color:var(--ink);margin-right:4px;display:inline-flex;align-items:center;gap:3px}
+.intro-ref{font-size:11.5px;color:var(--muted);margin-top:5px}
+.ptips{font-size:13px;margin-top:7px;background:var(--butter-bg);border:1.5px dashed var(--ink);border-radius:12px;padding:7px 10px;color:#5C4412}
+.pnote{font-size:13px;margin-top:7px;background:var(--priv-bg);border:1.5px dashed var(--priv);color:#5A335D;border-radius:12px;padding:7px 10px}
 .pbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.near{margin:8px 14px 0;background:var(--ok-bg);color:#065f46;border-radius:12px;padding:10px 12px;font-size:13.5px}
-.fixing{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:600;background:#1c1917;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;white-space:nowrap}
-.mk{width:28px;height:28px;border-radius:50%;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.35)}
-.pmk{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:16px;background:#2563eb;color:#fff;font-weight:700;font-size:12px;border:2px solid #fff;box-shadow:0 2px 8px rgba(37,99,235,.45);white-space:nowrap}
-.pmk.live{background:#059669;box-shadow:0 2px 8px rgba(5,150,105,.5)}
-details{margin:10px 14px 0;background:#fff;border-radius:14px;padding:11px 13px;border:1px solid rgba(0,0,0,.05)}
-details summary{font-weight:700;cursor:pointer}
-details li{font-size:13.5px;margin:6px 0 0 18px;line-height:1.5}
+.near{margin:9px 14px 0;background:var(--ok-bg);color:#1E4F38;border:1.8px solid var(--ink);border-radius:15px;padding:9px 12px;font-size:13.5px;box-shadow:2px 2.5px 0 rgba(62,55,51,.14)}
+.fixing{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:600;background:var(--butter);color:var(--ink);border:2px solid var(--ink);box-shadow:2px 3px 0 var(--ink);padding:7px 14px;border-radius:20px;font-size:13px;font-weight:800;white-space:nowrap}
+.mk{
+  width:30px;height:30px;
+  border-radius:52% 48% 50% 50%;
+  color:#FFFDF7;font-family:"Gaegu",sans-serif;font-weight:700;font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--ink);
+  box-shadow:1.5px 2px 0 var(--ink);
+}
+details{margin:12px 14px 0;background:var(--card);border-radius:16px;padding:11px 13px;border:2px solid var(--ink);box-shadow:2.5px 3px 0 rgba(62,55,51,.14)}
+details summary{font-weight:900;cursor:pointer;color:var(--ink)}
+details li{font-size:13.5px;margin:6px 0 0 18px;line-height:1.55}
 
-/* explore & preview checklist */
-.spot{background:#fff;border-radius:16px;padding:13px;margin-top:10px;border:2px solid transparent;box-shadow:0 2px 6px rgba(0,0,0,.03);cursor:pointer;transition:.12s}
-.spot.sel{border-color:var(--pri);background:#fffdf9}
+/* Explore & Preview Checklist */
+.spot{
+  background:var(--card);
+  border-radius:20px 16px 21px 18px;
+  padding:13px;margin-top:11px;
+  border:2px solid var(--soft-bd);
+  box-shadow:2px 3px 0 rgba(62,55,51,.08);
+  cursor:pointer;transition:.12s;
+}
+.spot.sel{border-color:var(--ink);background:#FFFDF9;box-shadow:3px 4px 0 var(--ok)}
 .spot-hd{display:flex;gap:10px;align-items:flex-start}
-.chk{width:24px;height:24px;border-radius:7px;border:2px solid #d6d3d1;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;flex:none;margin-top:2px}
-.spot.sel .chk{background:var(--pri);border-color:var(--pri)}
-.dock{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border-top:1px solid var(--bd);padding:10px 14px calc(12px + env(safe-area-inset-bottom));z-index:600}
+.chk{
+  width:25px;height:25px;border-radius:8px;
+  border:2px solid var(--ink);background:var(--card);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:900;color:#FFFDF7;flex:none;margin-top:2px;
+}
+.spot.sel .chk{background:var(--ok)}
+.dock{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(255,253,247,.97);
+  border-top:2px solid var(--ink);
+  padding:10px 14px calc(12px + env(safe-area-inset-bottom));
+  z-index:600;
+}
 .dock-in{max-width:600px;margin:0 auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
-/* expenses & AA & sharing */
-.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.stat-box{background:#fafaf9;border-radius:12px;padding:10px 12px;border:1px solid var(--bd)}
-.stat-box .big{font-size:20px;font-weight:800;margin-top:2px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.chip{border:1px solid var(--bd);background:#fff;border-radius:18px;padding:5px 11px;font-size:13px;cursor:pointer;font-weight:500}
-.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
-.chip.bOn{background:var(--blue);color:#fff;border-color:var(--blue)}
-.chip.pOn{background:var(--priv);color:#fff;border-color:var(--priv)}
-.exp-row{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #f5f5f4}
+/* Cafe Receipt Expenses & AA & Sharing */
+.receipt-tear{
+  height:10px;margin:10px -14px -14px;
+  background:radial-gradient(circle at 8px 10px,var(--bg) 6px,transparent 6.5px);
+  background-size:16px 10px;
+  border-top:1.5px dashed var(--soft-bd);
+}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.stat-box{background:#FAF5EA;border-radius:15px 13px 16px 14px;padding:10px 12px;border:1.8px solid var(--ink)}
+.stat-box .big{font-size:24px;font-weight:700;margin-top:1px;line-height:1.15}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
+.chip{
+  border:1.8px solid var(--ink);background:var(--card);
+  border-radius:18px 15px 19px 16px;padding:4px 11px;
+  font-size:12.8px;cursor:pointer;font-weight:700;
+  display:inline-flex;align-items:center;gap:4px;
+  box-shadow:1px 1.5px 0 rgba(62,55,51,.2);
+}
+.chip.on{background:var(--pri);color:#FFFDF7;box-shadow:1.5px 2px 0 var(--ink)}
+.chip.bOn{background:var(--blue);color:#FFFDF7;box-shadow:1.5px 2px 0 var(--ink)}
+.chip.pOn{background:var(--priv);color:#FFFDF7;box-shadow:1.5px 2px 0 var(--ink)}
+.exp-row{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1.5px dashed var(--soft-bd)}
 .exp-row:last-child{border-bottom:none}
-.exp-ic{width:38px;height:38px;border-radius:11px;background:#f5f5f4;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
-.aa-line{background:var(--blue-bg);color:#1e3a8a;border-radius:11px;padding:9px 12px;margin-top:6px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
-.bar-row{display:flex;align-items:center;gap:8px;font-size:12.5px;margin-top:6px}
-.bar-bg{flex:1;height:7px;background:#f5f5f4;border-radius:4px;overflow:hidden}
-.bar-fg{height:100%;background:var(--pri);border-radius:4px}
-table.mtbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
-table.mtbl th,table.mtbl td{padding:6px 4px;text-align:right;border-bottom:1px solid #f5f5f4}
+.exp-ic{
+  width:40px;height:40px;border-radius:13px 11px 14px 12px;
+  background:var(--butter-bg);border:1.8px solid var(--ink);
+  display:flex;align-items:center;justify-content:center;flex:none;
+}
+.aa-line{background:var(--blue-bg);color:#1E455C;border:1.8px solid var(--ink);border-radius:13px;padding:9px 12px;margin-top:7px;font-size:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:1.5px 2px 0 rgba(62,55,51,.15)}
+.bar-row{display:flex;align-items:center;gap:8px;font-size:12.5px;margin-top:7px}
+.bar-bg{flex:1;height:9px;background:var(--paper2);border:1.4px solid var(--ink);border-radius:6px;overflow:hidden}
+.bar-fg{height:100%;background:var(--ok)}
+table.mtbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:9px}
+table.mtbl th,table.mtbl td{padding:6px 4px;text-align:right;border-bottom:1.5px dashed var(--soft-bd)}
 table.mtbl th:first-child,table.mtbl td:first-child{text-align:left}
-.rcode{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:22px;font-weight:800;letter-spacing:2px;color:var(--pri);background:var(--pri-bg);padding:6px 12px;border-radius:10px;border:1px dashed var(--pri-bd)}
-.sw-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f5f5f4}
-.toggle{width:46px;height:26px;border-radius:14px;background:#d6d3d1;position:relative;cursor:pointer;border:none;flex:none;transition:.2s}
-.toggle::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.rcode{font-size:24px;font-weight:700;letter-spacing:2px;color:var(--ink);background:var(--butter-bg);padding:3px 13px;border-radius:12px;border:1.8px dashed var(--ink)}
+.sw-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1.5px dashed var(--soft-bd)}
+.toggle{width:48px;height:27px;border-radius:15px;background:var(--paper2);border:1.8px solid var(--ink);position:relative;cursor:pointer;flex:none;transition:.2s}
+.toggle::after{content:'';position:absolute;top:2.5px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--card);border:1.8px solid var(--ink);transition:.2s}
 .toggle.on{background:var(--ok)}.toggle.on::after{left:23px}
-.priv-box{background:var(--priv-bg);color:#4c1d95;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin-top:8px}
-/* in-app street routing & live turn-by-turn nav */
-.leg-bar{margin:6px 14px -4px 32px;padding:4px 10px;font-size:12px;color:#57534e;display:inline-flex;align-items:center;gap:6px;background:#f5f3ef;border-radius:12px;border:1px dashed #d6d3d1}
-.nav-hud{background:#1c1917;color:#fff;padding:12px 14px;border-bottom:2px solid var(--pri)}
-.nav-main{display:flex;align-items:center;gap:12px}
-.nav-ic{width:46px;height:46px;border-radius:13px;background:var(--pri);color:#fff;font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
-.nav-step{font-size:16.5px;font-weight:800;line-height:1.35}
-.nav-meta{font-size:12.5px;color:#d6d3d1;margin-top:3px}
+.priv-box{background:var(--priv-bg);color:#4A284D;border:1.6px dashed var(--priv);border-radius:14px;padding:10px 12px;font-size:12.8px;line-height:1.6;margin-top:9px}
+
+/* Street Leg Connector & In-App Vintage Tram/Signpost Nav HUD */
+.leg-bar{
+  margin:7px 14px -3px 30px;padding:4px 11px;
+  font-size:12.5px;color:var(--ink);font-weight:700;
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--butter-bg);border-radius:14px;border:1.6px dashed var(--ink);
+}
+.nav-hud{
+  margin:6px 14px 4px;
+  background:#2E4A3E; /* vintage dark forest signpost */
+  color:#FFFDF7;
+  padding:12px 13px;
+  border:2.2px solid var(--ink);
+  border-radius:20px 17px 21px 18px;
+  box-shadow:3px 4px 0 var(--ink);
+}
+.nav-main{display:flex;align-items:center;gap:11px}
+.nav-ic{
+  width:46px;height:46px;border-radius:14px;
+  background:var(--butter);color:var(--ink);
+  border:2px solid var(--ink);
+  font-size:22px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;flex:none;
+}
+.nav-step{font-size:16px;font-weight:900;line-height:1.35}
+.nav-meta{font-size:12.5px;color:#D7E8DF;margin-top:3px}
 .nav-bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.nav-bar button,.nav-bar a{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:5px 10px;font-size:12.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
-.nav-bar button.on{background:var(--ok);border-color:var(--ok)}
-.nav-bar button.pri{background:var(--pri);border-color:var(--pri);font-weight:700}
-.step-drawer{max-height:210px;overflow-y:auto;background:#292524;border-radius:11px;padding:8px 10px;margin-top:8px;font-size:13px}
-.step-item{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;gap:8px;cursor:pointer}
-.step-item.cur{color:#fdba74;font-weight:700}
-.me-nav{width:18px;height:18px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 6px rgba(37,99,235,.28)}
-/* DIY Avatar Map Pin & Studio */
-@keyframes avPulse{0%{box-shadow:0 0 0 0 rgba(37,99,235,.5),0 3px 10px rgba(0,0,0,.25)}70%{box-shadow:0 0 0 11px rgba(37,99,235,0),0 3px 10px rgba(0,0,0,.25)}100%{box-shadow:0 0 0 0 rgba(37,99,235,0),0 3px 10px rgba(0,0,0,.25)}}
-.av-pin{width:44px;height:50px;position:relative;user-select:none}
-.av-cir{width:42px;height:42px;border-radius:50%;background:#fff;border:3px solid var(--pri);overflow:hidden;margin:0 auto;box-shadow:0 3px 10px rgba(0,0,0,.26);display:flex;align-items:center;justify-content:center}
-.av-cir.pulse{animation:avPulse 1.8s infinite}
-.av-tip{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid var(--pri);margin:-1px auto 0}
-.av-mood{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#fff;color:#1c1917;border:1.5px solid var(--pri);border-radius:12px;padding:1.5px 8px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.16);pointer-events:none}
-.av-name{position:absolute;top:50px;left:50%;transform:translateX(-50%);background:rgba(28,25,23,.84);color:#fff;border-radius:8px;padding:0.5px 6px;font-size:10.5px;font-weight:700;white-space:nowrap;pointer-events:none}
-.av-btn{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--bd);border-radius:22px;padding:4px 11px 4px 5px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.04);font-size:13px;font-weight:700}
+.nav-bar button,.nav-bar a{
+  border:1.6px solid var(--ink);
+  background:#FFFDF7;color:var(--ink);
+  border-radius:11px;padding:5px 9px;font-size:12.5px;font-weight:800;font-family:inherit;
+  cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px;
+  box-shadow:1.5px 2px 0 var(--ink);
+}
+.nav-bar button.on{background:var(--ok);color:#FFFDF7}
+.nav-bar button.pri{background:var(--pri);color:#FFFDF7}
+.step-drawer{max-height:200px;overflow-y:auto;background:#22382E;border:1.6px solid var(--ink);border-radius:12px;padding:7px 10px;margin-top:9px;font-size:13px}
+.step-item{padding:6px 4px;border-bottom:1px dashed rgba(255,253,247,.16);display:flex;justify-content:space-between;gap:8px;cursor:pointer}
+.step-item.cur{color:var(--butter);font-weight:900}
+
+/* DIY Hand-Drawn Avatar Map Pin & Studio */
+@keyframes avPulse{0%{box-shadow:0 0 0 0 rgba(63,143,107,.55),2px 3px 0 #3E3733}70%{box-shadow:0 0 0 11px rgba(63,143,107,0),2px 3px 0 #3E3733}100%{box-shadow:0 0 0 0 rgba(63,143,107,0),2px 3px 0 #3E3733}}
+.av-pin{width:46px;height:52px;position:relative;user-select:none}
+.av-cir{width:44px;height:44px;border-radius:50%;background:var(--card);border:2.4px solid var(--ink);overflow:hidden;margin:0 auto;box-shadow:2px 3px 0 var(--ink);display:flex;align-items:center;justify-content:center}
+.av-cir.pulse{animation:avPulse 1.9s infinite}
+.av-tip{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid var(--ink);margin:-1px auto 0}
+.av-mood{
+  position:absolute;bottom:54px;left:50%;transform:translateX(-50%);
+  background:var(--butter-bg);color:var(--ink);
+  border:1.8px solid var(--ink);border-radius:14px 12px 15px 13px;
+  padding:1.5px 9px;font-size:11.5px;font-weight:800;white-space:nowrap;
+  box-shadow:1.5px 2px 0 var(--ink);pointer-events:none;
+}
+.av-name{
+  position:absolute;top:52px;left:50%;transform:translateX(-50%);
+  background:var(--ink);color:#FFFDF7;border-radius:9px;
+  padding:0.5px 7px;font-size:10.5px;font-weight:800;white-space:nowrap;pointer-events:none;
+}
+.av-btn{
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--card);border:2px solid var(--ink);
+  border-radius:22px 18px 23px 19px;padding:3px 11px 3px 4px;
+  cursor:pointer;box-shadow:2px 2.5px 0 var(--ink);
+  font-size:13px;font-weight:800;color:var(--ink);font-family:inherit;
+}
+.av-btn:active{transform:translate(1.5px,1.5px);box-shadow:0.5px 1px 0 var(--ink)}
 .av-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
-.av-opt{border:1.5px solid var(--bd);background:#fff;border-radius:13px;padding:8px 4px;text-align:center;cursor:pointer;font-size:12px;font-weight:600}
-.av-opt.on{border-color:var(--pri);background:var(--pri-bg);color:var(--pri)}
-.swatch{width:30px;height:30px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 0 0 1.5px #d6d3d1;cursor:pointer;display:inline-block}
-.swatch.on{box-shadow:0 0 0 2.5px var(--pri);transform:scale(1.1)}
+.av-opt{border:1.8px solid var(--soft-bd);background:var(--card);border-radius:15px 13px 16px 14px;padding:8px 4px;text-align:center;cursor:pointer;font-size:12px;font-weight:800}
+.av-opt.on{border:2px solid var(--ink);background:var(--butter-bg);box-shadow:2px 2.5px 0 var(--ink)}
+.swatch{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);cursor:pointer;display:inline-block;box-shadow:1px 1.5px 0 rgba(62,55,51,.3)}
+.swatch.on{transform:scale(1.16);box-shadow:0 0 0 3px var(--butter),2px 3px 0 var(--ink)}
+
+/* Custom Hand-Drawn Paper Modal & Toast (replaces ugly browser alert/prompt/confirm!) */
+.tl-toast{
+  position:fixed;top:16px;left:50%;transform:translate(-50%,-150%);
+  background:var(--butter-bg);color:var(--ink);
+  border:2px solid var(--ink);border-radius:18px 15px 19px 16px;
+  box-shadow:2.5px 3.5px 0 var(--ink);
+  padding:9px 16px;font-size:13.8px;font-weight:800;
+  z-index:2000;transition:transform .25s cubic-bezier(.2,.9,.3,1.1);
+  max-width:90vw;text-align:center;
+}
+.tl-toast.show{transform:translate(-50%,0)}
+.tl-mask{
+  position:fixed;inset:0;background:rgba(54,47,43,.42);backdrop-filter:blur(2px);
+  display:none;align-items:center;justify-content:center;padding:18px;z-index:1900;
+}
+.tl-mask.show{display:flex}
+.tl-dialog{
+  width:100%;max-width:380px;background:var(--card);
+  border:2.2px solid var(--ink);
+  border-radius:22px 18px 24px 19px;
+  box-shadow:4px 5px 0 var(--ink);
+  padding:16px;overflow:hidden;
+}
+.tl-dialog-msg{font-size:15px;font-weight:700;color:var(--ink);white-space:pre-line;line-height:1.6}
+.tl-dialog-acts{display:flex;gap:9px;margin-top:14px}
+.tl-dialog-acts button{flex:1;margin-top:0;padding:10px}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<div id="tlToast" class="tl-toast"></div>
+<div id="tlMask" class="tl-mask"><div id="tlDialog" class="tl-dialog"></div></div>
+
 <script>
+/* ================= Hand-Drawn Paper Dialogs & Toast ================= */
+function uiToast(msg,ms=2600){
+  const el=document.getElementById('tlToast');
+  if(!el)return;
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms);
+}
+function uiDialog({msg,mode='alert',defVal=''}){
+  return new Promise(resolve=>{
+    const mask=document.getElementById('tlMask'),box=document.getElementById('tlDialog');
+    box.innerHTML=`<div class="awning"></div>
+      <div class="tl-dialog-msg">${esc(msg)}</div>
+      ${mode==='prompt'?`<input id="tlDlgIn" value="${esc(defVal)}" style="margin-top:10px">`:''}
+      <div class="tl-dialog-acts">
+        ${mode!=='alert'?`<button class="btn g" id="tlDlgCancel">取消</button>`:''}
+        <button class="btn m" id="tlDlgOk">好的</button>
+      </div>`;
+    mask.classList.add('show');
+    const inp=document.getElementById('tlDlgIn');
+    if(inp){setTimeout(()=>{inp.focus();inp.select()},30);inp.onkeydown=e=>{if(e.key==='Enter')done(true);if(e.key==='Escape')done(false)}}
+    const done=ok=>{
+      mask.classList.remove('show');
+      if(mode==='prompt')resolve(ok?(inp.value):null);
+      else resolve(ok);
+    };
+    document.getElementById('tlDlgOk').onclick=()=>done(true);
+    const cBtn=document.getElementById('tlDlgCancel');
+    if(cBtn)cBtn.onclick=()=>done(false);
+  });
+}
+const uiAlert=msg=>uiDialog({msg,mode:'alert'});
+const uiConfirm=msg=>uiDialog({msg,mode:'confirm'});
+const uiPrompt=(msg,defVal='')=>uiDialog({msg,mode:'prompt',defVal});
+
+/* ================= Bespoke Hand-Drawn Gouache SVG Icon Library (moreparsley vibe) ================= */
+const ICONS={
+  map:`<path d="M3,6 L10,4 L18,7 L25,4 L25,21 L18,24 L10,21 L3,23 Z" fill="#FDF4D7" stroke="#3E3733" stroke-width="2" stroke-linejoin="round"/><path d="M10,4 L10,21 M18,7 L18,24" stroke="#3E3733" stroke-width="1.8"/><path d="M6,15 Q13,10 21,14" stroke="#D45B47" stroke-width="2" stroke-dasharray="2 2.5" fill="none" stroke-linecap="round"/>`,
+  friends:`<circle cx="10" cy="10" r="4.2" fill="#FCE8E2" stroke="#3E3733" stroke-width="2"/><path d="M4,22 C4,17 16,17 16,22 Z" fill="#78ACC6" stroke="#3E3733" stroke-width="2" stroke-linejoin="round"/><circle cx="19" cy="11" r="3.8" fill="#FDF4D7" stroke="#3E3733" stroke-width="2"/><path d="M14.5,22 C15,17.8 24.5,17.8 24.5,22 Z" fill="#3F8F6B" stroke="#3E3733" stroke-width="2" stroke-linejoin="round"/>`,
+  receipt:`<path d="M6,3 L22,3 L22,24 L19,22 L16,24 L14,22 L11,24 L8.5,22 L6,24 Z" fill="#FFFDF7" stroke="#3E3733" stroke-width="2" stroke-linejoin="round"/><line x1="10" y1="9" x2="18" y2="9" stroke="#D45B47" stroke-width="2" stroke-linecap="round"/><line x1="10" y1="13.5" x2="18" y2="13.5" stroke="#3E3733" stroke-width="1.8" stroke-linecap="round"/><line x1="10" y1="17.5" x2="15" y2="17.5" stroke="#3E3733" stroke-width="1.8" stroke-linecap="round"/>`,
+  nav:`<circle cx="14" cy="14" r="10.5" fill="#FDF4D7" stroke="#3E3733" stroke-width="2"/><polygon points="18.5,9.5 15.5,15.5 9.5,18.5 12.5,12.5" fill="#D45B47" stroke="#3E3733" stroke-width="1.7" stroke-linejoin="round"/><circle cx="14" cy="14" r="1.6" fill="#FFFDF7"/>`,
+  pin:`<path d="M14,24 C14,24 21,16.5 21,11 C21,7 17.9,4 14,4 C10.1,4 7,7 7,11 C7,16.5 14,24 14,24 Z" fill="#D45B47" stroke="#3E3733" stroke-width="2" stroke-linejoin="round"/><circle cx="14" cy="11" r="3" fill="#FFFDF7" stroke="#3E3733" stroke-width="1.7"/>`,
+  walk:`<ellipse cx="10.5" cy="17.5" rx="3" ry="5" transform="rotate(-12 10.5 17.5)" fill="#8AB071" stroke="#3E3733" stroke-width="1.9"/><ellipse cx="17.8" cy="11" rx="3" ry="5" transform="rotate(12 17.8 11)" fill="#D45B47" stroke="#3E3733" stroke-width="1.9"/>`,
+  ferry:`<path d="M6,16 L22,16 L19.5,21 L8.5,21 Z" fill="#3F8F6B" stroke="#3E3733" stroke-width="1.9" stroke-linejoin="round"/><rect x="9.5" y="10.5" width="9" height="5.5" rx="1.5" fill="#FFFDF7" stroke="#3E3733" stroke-width="1.8"/><path d="M3,23.5 Q8,21.5 14,23.5 T25,23.5" fill="none" stroke="#5E97B5" stroke-width="2" stroke-linecap="round"/>`,
+  tram:`<rect x="5" y="7" width="18" height="14" rx="3.5" fill="#3F8F6B" stroke="#3E3733" stroke-width="2"/><rect x="5" y="10" width="18" height="5.5" fill="#FDF4D7" stroke="#3E3733" stroke-width="1.6"/><line x1="11" y1="10" x2="11" y2="15.5" stroke="#3E3733" stroke-width="1.6"/><line x1="17" y1="10" x2="17" y2="15.5" stroke="#3E3733" stroke-width="1.6"/><path d="M10,7 L14,4 L18,7" fill="none" stroke="#3E3733" stroke-width="1.8" stroke-linecap="round"/><circle cx="9.5" cy="22" r="2" fill="#3E3733"/><circle cx="18.5" cy="22" r="2" fill="#3E3733"/>`,
+  speaker:`<path d="M5,11 L10,11 L16,6 L16,22 L10,17 L5,17 Z" fill="#F1CB67" stroke="#3E3733" stroke-width="2" stroke-linejoin="round"/><path d="M19.5,10.5 Q22.5,14 19.5,17.5 M22,8 Q26.5,14 22,20" fill="none" stroke="#D45B47" stroke-width="2" stroke-linecap="round"/>`,
+  history:`<path d="M5,22 L23,22 M7,19 L21,19 M7,10 L21,10 L14,5 Z" fill="#FDF4D7" stroke="#3E3733" stroke-width="2" stroke-linejoin="round"/><line x1="9.5" y1="10" x2="9.5" y2="19" stroke="#3E3733" stroke-width="2"/><line x1="14" y1="10" x2="14" y2="19" stroke="#3E3733" stroke-width="2"/><line x1="18.5" y1="10" x2="18.5" y2="19" stroke="#3E3733" stroke-width="2"/>`,
+  ticket:`<path d="M4,8 L24,8 L24,12 A2.5,2.5 0 0 0 24,17 L24,20 L4,20 L4,17 A2.5,2.5 0 0 0 4,12 Z" fill="#F1CB67" stroke="#3E3733" stroke-width="2" stroke-linejoin="round"/><line x1="17" y1="9" x2="17" y2="19" stroke="#3E3733" stroke-width="1.7" stroke-dasharray="2 2"/>`,
+  bulb:`<path d="M10,18 C7.5,16 7,12 9,9 C11,6 17,6 19,9 C21,12 20.5,16 18,18 L17.5,21 L10.5,21 Z" fill="#F1CB67" stroke="#3E3733" stroke-width="2" stroke-linejoin="round"/><line x1="11" y1="23.5" x2="17" y2="23.5" stroke="#3E3733" stroke-width="2" stroke-linecap="round"/>`,
+  pencil:`<path d="M6,22 L10.5,21 L21.5,10 L18,6.5 L7,17.5 Z" fill="#F1CB67" stroke="#3E3733" stroke-width="2" stroke-linejoin="round"/><path d="M18,6.5 L20,4.5 L23.5,8 L21.5,10 Z" fill="#E4939B" stroke="#3E3733" stroke-width="1.8"/>`,
+  lock:`<rect x="6.5" y="12.5" width="15" height="11" rx="3" fill="#E4939B" stroke="#3E3733" stroke-width="2"/><path d="M10,12.5 L10,9 A4,4 0 0 1 18,9 L18,12.5" fill="none" stroke="#3E3733" stroke-width="2"/><circle cx="14" cy="18" r="1.5" fill="#3E3733"/>`,
+  globe:`<circle cx="14" cy="14" r="9.8" fill="#E3F0F6" stroke="#3E3733" stroke-width="2"/><ellipse cx="14" cy="14" rx="4.5" ry="9.8" fill="none" stroke="#3E3733" stroke-width="1.6"/><line x1="4.5" y1="14" x2="23.5" y2="14" stroke="#3E3733" stroke-width="1.6"/>`,
+  palette:`<path d="M14,4 C8,4 4,8.5 4,14 C4,19.5 8.5,23.5 13.5,23.5 C15.5,23.5 16.5,22 16.5,20.5 C16.5,19 15.8,18 17,17 C18,16 20,16.8 21.5,16 C23.5,15 24,12.5 23.5,10 C22.5,6.2 18.5,4 14,4 Z" fill="#FDF4D7" stroke="#3E3733" stroke-width="2"/><circle cx="9.5" cy="12" r="1.8" fill="#D45B47"/><circle cx="13.5" cy="8.8" r="1.8" fill="#3F8F6B"/><circle cx="18" cy="11" r="1.8" fill="#5E97B5"/>`,
+  sparkle:`<path d="M14,3 L16.2,10.5 L23.5,12.8 L16.2,15 L14,22.5 L11.8,15 L4.5,12.8 L11.8,10.5 Z" fill="#F1CB67" stroke="#3E3733" stroke-width="1.9" stroke-linejoin="round"/>`,
+  sync:`<path d="M21,11 A7.5,7.5 0 0 0 7.5,9.5 M7,6 L7,10.5 L11.5,10.5" fill="none" stroke="#3E3733" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7,17 A7.5,7.5 0 0 0 20.5,18.5 M21,22 L21,17.5 L16.5,17.5" fill="none" stroke="#3E3733" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  link:`<path d="M11.5,16.5 L9,19 A3.8,3.8 0 0 1 3.6,13.6 L7,10.2 A3.8,3.8 0 0 1 12.4,11 M16.5,11.5 L19,9 A3.8,3.8 0 0 1 24.4,14.4 L21,17.8 A3.8,3.8 0 0 1 15.6,17" fill="none" stroke="#3E3733" stroke-width="2.1" stroke-linecap="round"/><line x1="10.5" y1="17.5" x2="17.5" y2="10.5" stroke="#D45B47" stroke-width="2.1" stroke-linecap="round"/>`,
+  trash:`<path d="M7,8.5 L21,8.5 M9,8.5 L10,23 L18,23 L19,8.5 M11.5,8.5 L11.5,5.5 L16.5,5.5 L16.5,8.5" fill="none" stroke="#3E3733" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`,
+  gear:`<circle cx="14" cy="14" r="8.5" fill="#FDF4D7" stroke="#3E3733" stroke-width="2" stroke-dasharray="4 2.3"/><circle cx="14" cy="14" r="3.2" fill="#FFFDF7" stroke="#3E3733" stroke-width="1.9"/>`,
+  check:`<path d="M5.5,14.5 L11.5,20.5 L22.5,8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`,
+  food:`<ellipse cx="14" cy="17.5" rx="9.5" ry="5.5" fill="#FFFDF7" stroke="#3E3733" stroke-width="2"/><path d="M8.5,16.5 C10,12 18,12 19.5,16.5 Z" fill="#F1CB67" stroke="#3E3733" stroke-width="1.7"/><circle cx="12.5" cy="15" r="1.2" fill="#D45B47"/><circle cx="16" cy="15.5" r="1.2" fill="#3F8F6B"/><path d="M11,7 Q12,9 11,10.5 M15.5,6.5 Q16.5,8.5 15.5,10" fill="none" stroke="#7A7067" stroke-width="1.6" stroke-linecap="round"/>`,
+  hotel:`<rect x="6.5" y="5.5" width="15" height="17" rx="2" fill="#FCE8E2" stroke="#3E3733" stroke-width="2"/><rect x="9.5" y="8.5" width="9" height="9" fill="#F1CB67" stroke="#3E3733" stroke-width="1.7"/><line x1="14" y1="8.5" x2="14" y2="17.5" stroke="#3E3733" stroke-width="1.6"/><line x1="9.5" y1="13" x2="18.5" y2="13" stroke="#3E3733" stroke-width="1.6"/><rect x="8.5" y="17.5" width="11" height="3" rx="1" fill="#3F8F6B" stroke="#3E3733" stroke-width="1.6"/>`,
+  shop:`<path d="M6.5,10.5 L21.5,10.5 L20,23 L8,23 Z" fill="#E3F0F6" stroke="#3E3733" stroke-width="2" stroke-linejoin="round"/><path d="M10.5,10.5 C10.5,5.5 17.5,5.5 17.5,10.5" fill="none" stroke="#3E3733" stroke-width="2" stroke-linecap="round"/><line x1="7.5" y1="15.5" x2="20.5" y2="15.5" stroke="#D45B47" stroke-width="2"/>`,
+  coffee:`<path d="M6.5,11 L18.5,11 L17.5,18.5 C17.3,20.5 15.5,21.5 12.5,21.5 C9.5,21.5 7.7,20.5 7.5,18.5 Z" fill="#FFFDF7" stroke="#3E3733" stroke-width="2"/><path d="M18.5,12.5 C21.5,12.5 21.5,17 18,17" fill="none" stroke="#3E3733" stroke-width="2"/><line x1="5" y1="22.5" x2="20" y2="22.5" stroke="#3E3733" stroke-width="2" stroke-linecap="round"/><path d="M10.5,6.5 Q11.5,8.5 10.5,9.5 M14.5,6 Q15.5,8 14.5,9.5" fill="none" stroke="#D45B47" stroke-width="1.6" stroke-linecap="round"/>`
+};
+function ic(name,size=17){
+  return `<svg class="ic-svg" width="${size}" height="${size}" viewBox="0 0 28 28">${ICONS[name]||ICONS.pin}</svg>`;
+}
+
+/* Home Hero Illustration (inspired by moreparsley's countryside bus & pastel clouds!) */
+function heroBusSVG(){
+  return `<svg viewBox="0 0 560 156" width="100%" style="display:block">
+    <rect width="560" height="156" fill="#9CC3D8"/>
+    <!-- Puffy hand-drawn cream-pink clouds -->
+    <path d="M35,38 C35,27 50,24 58,31 C65,20 88,21 95,32 C108,31 114,43 102,47 L38,47 C27,47 26,39 35,38 Z" fill="#FCEEE6" stroke="#3E3733" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M345,30 C350,18 372,17 382,26 C394,16 425,18 432,30 C448,29 452,43 437,45 L344,45 C332,45 334,32 345,30 Z" fill="#FCEEE6" stroke="#3E3733" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M210,55 C214,48 230,48 235,54 C244,54 246,62 236,63 L209,63 C202,63 203,56 210,55 Z" fill="#FFFDF7" stroke="#3E3733" stroke-width="1.7"/>
+    <!-- Distant rolling hills & tiny stone cottages -->
+    <path d="M0,98 Q110,72 235,92 T475,86 L560,94 L560,156 L0,156 Z" fill="#A6C48A" stroke="#3E3733" stroke-width="2"/>
+    <g transform="translate(118,74)">
+      <rect x="0" y="7" width="20" height="13" fill="#F5EFE4" stroke="#3E3733" stroke-width="1.7"/>
+      <polygon points="-2,7 10,0 22,7" fill="#D45B47" stroke="#3E3733" stroke-width="1.7" stroke-linejoin="round"/>
+      <rect x="7" y="12" width="5" height="8" fill="#3F8F6B" stroke="#3E3733" stroke-width="1.4"/>
+    </g>
+    <!-- Cypress & olive trees -->
+    <ellipse cx="94" cy="85" rx="5.5" ry="11" fill="#3F8F6B" stroke="#3E3733" stroke-width="1.7"/><line x1="94" y1="96" x2="94" y2="101" stroke="#3E3733" stroke-width="2"/>
+    <ellipse cx="445" cy="80" rx="7" ry="12" fill="#3F8F6B" stroke="#3E3733" stroke-width="1.7"/><line x1="445" y1="92" x2="445" y2="97" stroke="#3E3733" stroke-width="2"/>
+    <ellipse cx="462" cy="84" rx="5" ry="9" fill="#63A375" stroke="#3E3733" stroke-width="1.7"/>
+    <!-- Foreground meadow & sandy country road -->
+    <path d="M0,114 Q175,98 355,112 T560,108 L560,156 L0,156 Z" fill="#8AB071" stroke="#3E3733" stroke-width="2"/>
+    <path d="M0,133 Q190,117 380,127 T560,122 L560,139 Q380,144 190,134 T0,148 Z" fill="#EFE3C2" stroke="#3E3733" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <!-- Cute Vintage Red & Cream Travel Minibus -->
+    <g transform="translate(216,89)">
+      <ellipse cx="58" cy="46" rx="56" ry="5" fill="rgba(62,55,51,.2)"/>
+      <rect x="6" y="6" width="104" height="36" rx="10" fill="#FFFDF7" stroke="#3E3733" stroke-width="2.2"/>
+      <path d="M6,24 L110,24 L110,33 C110,38 106,42 100,42 L16,42 C10,42 6,38 6,33 Z" fill="#D45B47" stroke="#3E3733" stroke-width="2.1"/>
+      <rect x="15" y="11" width="18" height="11" rx="2.5" fill="#BEE0EC" stroke="#3E3733" stroke-width="1.7"/>
+      <rect x="37" y="11" width="19" height="11" rx="2.5" fill="#BEE0EC" stroke="#3E3733" stroke-width="1.7"/>
+      <rect x="60" y="11" width="19" height="11" rx="2.5" fill="#BEE0EC" stroke="#3E3733" stroke-width="1.7"/>
+      <rect x="83" y="11" width="20" height="11" rx="3" fill="#FDF4D7" stroke="#3E3733" stroke-width="1.7"/>
+      <!-- Little happy passenger inside window -->
+      <circle cx="46.5" cy="17.5" r="4.2" fill="#8AB071" stroke="#3E3733" stroke-width="1.5"/>
+      <circle cx="92" cy="17" r="4" fill="#FCE8E2" stroke="#3E3733" stroke-width="1.5"/>
+      <!-- Roof luggage -->
+      <rect x="28" y="1" width="24" height="5.5" rx="2" fill="#F1CB67" stroke="#3E3733" stroke-width="1.7"/>
+      <!-- Wheels & headlight -->
+      <circle cx="28" cy="42" r="7" fill="#3E3733"/><circle cx="28" cy="42" r="2.8" fill="#FFFDF7"/>
+      <circle cx="86" cy="42" r="7" fill="#3E3733"/><circle cx="86" cy="42" r="2.8" fill="#FFFDF7"/>
+      <circle cx="109" cy="31" r="3" fill="#F1CB67" stroke="#3E3733" stroke-width="1.6"/>
+      <!-- Puff of smoke -->
+      <circle cx="-3" cy="37" r="3.5" fill="#FFFDF7" stroke="#3E3733" stroke-width="1.5"/>
+      <circle cx="-11" cy="34" r="2.5" fill="#FFFDF7" stroke="#3E3733" stroke-width="1.4"/>
+    </g>
+    <!-- Grass tufts -->
+    <path d="M55,144 L57,139 M59,144 L62,139 M420,145 L422,140 M425,145 L428,141" stroke="#3F8F6B" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>`;
+}
+
 /* ================= Cloud Sync Config (Frankfurt EU) ================= */
 const SB_URL='https://ccqwstkueknlsgbhuoug.supabase.co';
 const SB_KEY='sb_publishable_X8TW7fhvvSqKJ71cPWBYcQ_mEiPMn_J';
@@ -341,12 +816,12 @@ const CATALOG={
 };
 
 const CATS=[
-  {k:'餐饮',e:'🍝'},{k:'门票',e:'🎫'},{k:'交通',e:'🚆'},{k:'住宿',e:'🏨'},{k:'购物',e:'🛍'},{k:'其他',e:'☕'}
+  {k:'餐饮',ic:'food'},{k:'门票',ic:'ticket'},{k:'交通',ic:'tram'},{k:'住宿',ic:'hotel'},{k:'购物',ic:'shop'},{k:'其他',ic:'coffee'}
 ];
-const catEmoji=k=>(CATS.find(c=>c.k===k)||CATS[5]).e;
+const catSvg=(k,sz=20)=>ic((CATS.find(c=>c.k===k)||CATS[5]).ic,sz);
 
 /* ================= Device Identity & State ================= */
-const COLORS=['#ea580c','#2563eb','#059669','#9333ea','#dc2626','#0284c7','#ca8a04'];
+const COLORS=['#D45B47','#3F8F6B','#5E97B5','#C98B2B','#9B6B9E','#709755','#C75C71'];
 const uid=()=>Math.random().toString(36).slice(2,10);
 function genRoomCode(){
   const ch='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -363,10 +838,8 @@ const DEV_TOKEN=getDevToken();
 function normTrip(t){
   t.members=Array.isArray(t.members)&&t.members.length?t.members:['我'];
   t.myName=t.myName||t.members[0]||'我';
-  // expenses: shared expenses (or pre-existing expenses); privateExpenses: strictly local personal expenses
   t.expenses=Array.isArray(t.expenses)?t.expenses:[];
   t.privateExpenses=Array.isArray(t.privateExpenses)?t.privateExpenses:[];
-  // Migrate any legacy solo 'self' expenses into privateExpenses if not explicitly shared, so opening room sharing never leaks old personal bills!
   if(!t._privMigrated){
     const stayShared=[],movePriv=[];
     for(const e of t.expenses){
@@ -386,100 +859,101 @@ function normTrip(t){
   t.shareRoute=!!t.shareRoute;
   t.sharedDays=Array.isArray(t.sharedDays)?t.sharedDays:[];
   t.sharedTips=Array.isArray(t.sharedTips)?t.sharedTips:[];
-  t.localPlaceState=t.localPlaceState||{}; // { [placeId]: { visited, note } } strictly local!
+  t.localPlaceState=t.localPlaceState||{};
   t.locations=Array.isArray(t.locations)?t.locations:[];
   t.memberAvatars=(t.memberAvatars&&typeof t.memberAvatars==='object')?t.memberAvatars:{};
   t.locTtl=Number(t.locTtl)>=0?Number(t.locTtl):120;
   return t;
 }
 
-const DEFAULT_AVATAR={hair:'long',hairColor:'#27272a',skin:'#fde7d6',expr:'happy',mood:'✨ 元气出发',ring:'#ea580c'};
+/* Hand-Drawn Charcoal-Outline + Gouache Fill DIY Avatars (moreparsley style!) */
+const DEFAULT_AVATAR={hair:'long',hairColor:'#3E3733',skin:'#FCE8D8',expr:'happy',mood:'元气出发',ring:'#D45B47'};
 function normAvatar(a){return{...DEFAULT_AVATAR,...(a&&typeof a==='object'?a:{})}}
 const HAIR_OPTS=[
   ['long','披肩长发'],['short','利落短发'],['curly','蓬松卷发'],['bun','高丸子头'],
-  ['ponytail','活力马尾'],['bob','齐肩短波波'],['cap','旅行鸭舌帽']
+  ['ponytail','活力马尾'],['bob','齐肩波波'],['cap','旅行鸭舌帽']
 ];
 const EXPR_OPTS=[
-  ['happy','😊 开心'],['excited','🤩 超兴奋'],['wink','😉 俏皮眨眼'],['chill','😎 墨镜酷'],
-  ['hungry','🤤 好馋想吃'],['tired','😮‍💨 走累了'],['confused','🤔 迷糊找路']
+  ['happy','开心微笑'],['excited','星星眼嗨'],['wink','俏皮眨眼'],['chill','墨镜酷盖'],
+  ['hungry','好馋想吃'],['tired','走累叹气'],['confused','迷糊找路']
 ];
 const MOOD_PRESETS=[
-  ['','不挂气泡'],['✨ 元气出发','happy'],['📸 疯狂拍照','wink'],['🍝 好饿觅食','hungry'],
-  ['☕ 累了歇会','tired'],['🍦 吃冰淇淋','excited'],['🛍 逛街买买','chill'],['🧭 迷路求捞','confused']
+  ['','不挂气泡'],['元气出发','happy'],['拍照打卡中','wink'],['好饿找吃的','hungry'],
+  ['走累歇会儿','tired'],['吃冰淇淋啦','excited'],['逛小店买买','chill'],['迷路求捞','confused']
 ];
-const HAIR_COLORS=[['#27272a','自然黑'],['#6b3e26','深栗棕'],['#c9933b','亚麻金'],['#b45309','焦糖橘'],['#9d174d','莓果棕'],['#475569','雾灰蓝']];
-const SKIN_COLORS=[['#fde7d6','亮白'],['#f9cfa8','暖肤'],['#e0a97b','小麦']];
-const RING_COLORS=[['#ea580c','暖阳橙'],['#2563eb','海湾蓝'],['#059669','薄荷绿'],['#9333ea','葡萄紫'],['#db2777','樱花粉'],['#ca8a04','琥珀黄']];
+const HAIR_COLORS=[['#3E3733','炭墨黑'],['#6E4730','暖栗棕'],['#D6A146','麦穗金'],['#C85A32','焦糖橘'],['#9E475B','莓果红'],['#5A7684','雾灰蓝']];
+const SKIN_COLORS=[['#FCE8D8','奶油白'],['#F6CFA9','自然暖肤'],['#DFAA7B','阳光小麦']];
+const RING_COLORS=[['#D45B47','巴士砖红'],['#3F8F6B','咖啡篷绿'],['#5E97B5','水粉天蓝'],['#F1CB67','暖橱窗黄'],['#E4939B','花园郁金粉'],['#9B6B9E','莫奈鸢尾紫']];
 
 function avatarSVG(rawAv,size=38){
   const av=normAvatar(rawAv);
-  const hc=esc(av.hairColor),sk=esc(av.skin),rg=esc(av.ring);
+  const hc=esc(av.hairColor),sk=esc(av.skin),rg=esc(av.ring),ink='#3E3733';
   let backHair='',frontHair='';
   if(av.hair==='long'){
-    backHair=`<path d="M12,28 C10,43 12,58 19,60 L45,60 C52,58 54,43 52,28 C52,14 43,10 32,10 C21,10 12,14 12,28 Z" fill="${hc}"/>`;
-    frontHair=`<path d="M15,29 C15,16 23,12 32,12 C41,12 49,16 49,29 C45,22 37,20 32,24 C27,20 19,22 15,29 Z" fill="${hc}"/>`;
+    backHair=`<path d="M12,28 C10,43 12,57 19,59 L45,59 C52,57 54,43 52,28 C52,14 43,10 32,10 C21,10 12,14 12,28 Z" fill="${hc}" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>`;
+    frontHair=`<path d="M15,29 C15,16 23,12 32,12 C41,12 49,16 49,29 C45,22 37,20 32,24 C27,20 19,22 15,29 Z" fill="${hc}" stroke="${ink}" stroke-width="1.9" stroke-linejoin="round"/>`;
   }else if(av.hair==='bob'){
-    backHair=`<path d="M13,29 C12,44 15,50 22,50 L42,50 C49,50 52,44 51,29 C51,15 43,11 32,11 C21,11 13,15 13,29 Z" fill="${hc}"/>`;
-    frontHair=`<path d="M15,28 C16,16 23,12 32,12 C41,12 48,16 49,28 C43,22 35,21 32,23 C29,21 21,22 15,28 Z" fill="${hc}"/>`;
+    backHair=`<path d="M13,29 C12,44 15,49 22,49 L42,49 C49,49 52,44 51,29 C51,15 43,11 32,11 C21,11 13,15 13,29 Z" fill="${hc}" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>`;
+    frontHair=`<path d="M15,28 C16,16 23,12 32,12 C41,12 48,16 49,28 C43,22 35,21 32,23 C29,21 21,22 15,28 Z" fill="${hc}" stroke="${ink}" stroke-width="1.9" stroke-linejoin="round"/>`;
   }else if(av.hair==='curly'){
-    backHair=`<g fill="${hc}"><circle cx="15" cy="29" r="7.5"/><circle cx="14" cy="39" r="7.5"/><circle cx="18" cy="48" r="7"/><circle cx="49" cy="29" r="7.5"/><circle cx="50" cy="39" r="7.5"/><circle cx="46" cy="48" r="7"/><circle cx="21" cy="16" r="8"/><circle cx="32" cy="13" r="8.5"/><circle cx="43" cy="16" r="8"/></g>`;
-    frontHair=`<g fill="${hc}"><circle cx="20" cy="21" r="5.2"/><circle cx="28" cy="19" r="5.5"/><circle cx="36" cy="19" r="5.5"/><circle cx="44" cy="21" r="5.2"/></g>`;
+    backHair=`<g fill="${hc}" stroke="${ink}" stroke-width="1.8"><circle cx="15" cy="29" r="7.2"/><circle cx="14" cy="39" r="7.2"/><circle cx="18" cy="47.5" r="6.6"/><circle cx="49" cy="29" r="7.2"/><circle cx="50" cy="39" r="7.2"/><circle cx="46" cy="47.5" r="6.6"/><circle cx="21" cy="16" r="7.8"/><circle cx="32" cy="13.5" r="8.2"/><circle cx="43" cy="16" r="7.8"/></g>`;
+    frontHair=`<g fill="${hc}" stroke="${ink}" stroke-width="1.7"><circle cx="20" cy="21" r="5"/><circle cx="28" cy="19" r="5.3"/><circle cx="36" cy="19" r="5.3"/><circle cx="44" cy="21" r="5"/></g>`;
   }else if(av.hair==='bun'){
-    backHair=`<circle cx="32" cy="10" r="7.8" fill="${hc}"/><rect x="25.5" y="14.5" width="13" height="3.4" rx="1.7" fill="${rg}"/><path d="M16,29 C16,17 23,14 32,14 C41,14 48,17 48,29 Z" fill="${hc}"/>`;
-    frontHair=`<path d="M16.5,29 C18,19 25,16 32,16 C39,16 46,19 47.5,29 C44,22 38,20 32,20 C26,20 20,22 16.5,29 Z" fill="${hc}"/>`;
+    backHair=`<circle cx="32" cy="10.2" r="7.5" fill="${hc}" stroke="${ink}" stroke-width="2"/><rect x="25.5" y="14.5" width="13" height="3.6" rx="1.8" fill="${rg}" stroke="${ink}" stroke-width="1.5"/><path d="M16,29 C16,17 23,14 32,14 C41,14 48,17 48,29 Z" fill="${hc}" stroke="${ink}" stroke-width="1.9"/>`;
+    frontHair=`<path d="M16.5,29 C18,19 25,16 32,16 C39,16 46,19 47.5,29 C44,22 38,20 32,20 C26,20 20,22 16.5,29 Z" fill="${hc}" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/>`;
   }else if(av.hair==='ponytail'){
-    backHair=`<path d="M44,20 C55,15 59,28 54,41 C50,39 47,32 45,25 Z" fill="${hc}"/><circle cx="46" cy="22" r="3" fill="${rg}"/><path d="M16,29 C16,16 23,13 32,13 C41,13 48,16 48,29 Z" fill="${hc}"/>`;
-    frontHair=`<path d="M16,28 C17,17 24,14 32,14 C40,14 47,17 48,28 C43,21 36,20 30,22 C24,20 19,22 16,28 Z" fill="${hc}"/>`;
+    backHair=`<path d="M44,20 C55,15 59,28 54,41 C50,39 47,32 45,25 Z" fill="${hc}" stroke="${ink}" stroke-width="1.9" stroke-linejoin="round"/><circle cx="46" cy="22" r="3.1" fill="${rg}" stroke="${ink}" stroke-width="1.5"/><path d="M16,29 C16,16 23,13 32,13 C41,13 48,16 48,29 Z" fill="${hc}" stroke="${ink}" stroke-width="1.9"/>`;
+    frontHair=`<path d="M16,28 C17,17 24,14 32,14 C40,14 47,17 48,28 C43,21 36,20 30,22 C24,20 19,22 16,28 Z" fill="${hc}" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/>`;
   }else if(av.hair==='cap'){
-    backHair=`<path d="M16,29 C16,18 23,14 32,14 C41,14 48,18 48,29 Z" fill="${hc}"/>`;
-    frontHair=`<path d="M15.5,27 C16,15 23,12 32,12 C41,12 48,15 48.5,27 Z" fill="${rg}"/><path d="M13,26.5 Q32,21 53,27 Q34,29.5 13,26.5 Z" fill="#1c1917" opacity=".78"/><circle cx="32" cy="12" r="2.2" fill="#fff" opacity=".8"/>`;
-  }else{ // short
-    backHair=`<path d="M15.5,29 C15.5,15 23,11.5 32,11.5 C41,11.5 48.5,15 48.5,29 Z" fill="${hc}"/>`;
-    frontHair=`<path d="M15.5,29 C16,16 23,12 32,12 C41,12 48,16 48.5,29 C45,22 40,21 35,23.5 C31,19.5 25,21 21,23.5 C18,22 16.5,25 15.5,29 Z" fill="${hc}"/>`;
+    backHair=`<path d="M16,29 C16,18 23,14 32,14 C41,14 48,18 48,29 Z" fill="${hc}" stroke="${ink}" stroke-width="1.9"/>`;
+    frontHair=`<path d="M15.5,27 C16,15 23,12 32,12 C41,12 48,15 48.5,27 Z" fill="${rg}" stroke="${ink}" stroke-width="2"/><path d="M13,26.5 Q32,21 53,27 Q34,29.5 13,26.5 Z" fill="#F1CB67" stroke="${ink}" stroke-width="1.9" stroke-linejoin="round"/><circle cx="32" cy="12" r="2" fill="#FFFDF7" stroke="${ink}" stroke-width="1.5"/>`;
+  }else{
+    backHair=`<path d="M15.5,29 C15.5,15 23,11.5 32,11.5 C41,11.5 48.5,15 48.5,29 Z" fill="${hc}" stroke="${ink}" stroke-width="2"/>`;
+    frontHair=`<path d="M15.5,29 C16,16 23,12 32,12 C41,12 48,16 48.5,29 C45,22 40,21 35,23.5 C31,19.5 25,21 21,23.5 C18,22 16.5,25 15.5,29 Z" fill="${hc}" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/>`;
   }
 
   let face='';
   if(av.expr==='excited'){
-    face=`<path d="M24,30 L25.3,33 L28.5,33.3 L26,35.3 L26.8,38.5 L24,36.8 L21.2,38.5 L22,35.3 L19.5,33.3 L22.7,33 Z" fill="#f59e0b"/>
-      <path d="M40,30 L41.3,33 L44.5,33.3 L42,35.3 L42.8,38.5 L40,36.8 L37.2,38.5 L38,35.3 L35.5,33.3 L38.7,33 Z" fill="#f59e0b"/>
-      <path d="M26.5,41.5 Q32,48.5 37.5,41.5 Z" fill="#dc2626"/><path d="M29,44.5 Q32,47 35,44.5" fill="#fda4af"/>`;
+    face=`<path d="M24,30 L25.3,33 L28.5,33.3 L26,35.3 L26.8,38.5 L24,36.8 L21.2,38.5 L22,35.3 L19.5,33.3 L22.7,33 Z" fill="#F1CB67" stroke="${ink}" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M40,30 L41.3,33 L44.5,33.3 L42,35.3 L42.8,38.5 L40,36.8 L37.2,38.5 L38,35.3 L35.5,33.3 L38.7,33 Z" fill="#F1CB67" stroke="${ink}" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M26.5,41.5 Q32,48 37.5,41.5 Z" fill="#D45B47" stroke="${ink}" stroke-width="1.7" stroke-linejoin="round"/>`;
   }else if(av.expr==='chill'){
-    face=`<rect x="18.5" y="31" width="11.5" height="7.5" rx="3" fill="#18181b"/><rect x="34" y="31" width="11.5" height="7.5" rx="3" fill="#18181b"/>
-      <line x1="30" y1="34" x2="34" y2="34" stroke="#18181b" stroke-width="2"/><line x1="21" y1="33" x2="24" y2="36" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><line x1="36.5" y1="33" x2="39.5" y2="36" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
-      <path d="M28,43 Q33,45.8 37.5,41.8" fill="none" stroke="#44403c" stroke-width="2" stroke-linecap="round"/>`;
+    face=`<rect x="18.5" y="31" width="11.5" height="7.5" rx="3" fill="#3E3733"/><rect x="34" y="31" width="11.5" height="7.5" rx="3" fill="#3E3733"/>
+      <line x1="30" y1="34" x2="34" y2="34" stroke="#3E3733" stroke-width="2"/><line x1="21" y1="33" x2="24" y2="36" stroke="#FFFDF7" stroke-width="1.5" stroke-linecap="round"/><line x1="36.5" y1="33" x2="39.5" y2="36" stroke="#FFFDF7" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M28,43 Q33,45.8 37.5,41.8" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>`;
   }else if(av.expr==='wink'){
-    face=`<circle cx="24.5" cy="34.5" r="2.5" fill="#292524"/><circle cx="25.3" cy="33.7" r=".9" fill="#fff"/>
-      <path d="M36.5,33 L41.5,34.8 L36.5,36.5" fill="none" stroke="#292524" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M27.5,41.8 Q32,46 36.5,41.8" fill="none" stroke="#44403c" stroke-width="2" stroke-linecap="round"/>
-      <path d="M31,43.8 Q33,47.5 35,43.5 Z" fill="#fb7185"/>`;
+    face=`<circle cx="24.5" cy="34.5" r="2.4" fill="${ink}"/><circle cx="25.2" cy="33.8" r=".8" fill="#FFFDF7"/>
+      <path d="M36.5,33 L41.5,34.8 L36.5,36.5" fill="none" stroke="${ink}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M27.5,41.8 Q32,46 36.5,41.8" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>
+      <path d="M31,43.5 Q33,47.2 35,43.3 Z" fill="#E4939B" stroke="${ink}" stroke-width="1.2"/>`;
   }else if(av.expr==='tired'){
-    face=`<line x1="21" y1="34.5" x2="27.5" y2="35" stroke="#292524" stroke-width="2.1" stroke-linecap="round"/>
-      <line x1="36.5" y1="35" x2="43" y2="34.5" stroke="#292524" stroke-width="2.1" stroke-linecap="round"/>
-      <circle cx="32" cy="43.5" r="2.3" fill="none" stroke="#44403c" stroke-width="1.8"/>
-      <path d="M45.5,27 C43.5,30.5 43.5,33 45.5,33 C47.5,33 47.5,30.5 45.5,27 Z" fill="#38bdf8"/>`;
+    face=`<line x1="21" y1="34.5" x2="27.5" y2="35" stroke="${ink}" stroke-width="2.1" stroke-linecap="round"/>
+      <line x1="36.5" y1="35" x2="43" y2="34.5" stroke="${ink}" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cx="32" cy="43.5" r="2.2" fill="none" stroke="${ink}" stroke-width="1.9"/>
+      <path d="M45.5,27 C43.5,30.5 43.5,33 45.5,33 C47.5,33 47.5,30.5 45.5,27 Z" fill="#78ACC6" stroke="${ink}" stroke-width="1.3"/>`;
   }else if(av.expr==='hungry'){
-    face=`<circle cx="24.5" cy="34.5" r="2.7" fill="#292524"/><circle cx="25.4" cy="33.6" r="1" fill="#fff"/>
-      <circle cx="39.5" cy="34.5" r="2.7" fill="#292524"/><circle cx="40.4" cy="33.6" r="1" fill="#fff"/>
-      <path d="M27,41.5 Q32,47.5 37,41.5 Z" fill="#fb7185"/>
-      <path d="M36,44 C35.5,47.5 37.5,47.5 37,44 Z" fill="#38bdf8"/>`;
+    face=`<circle cx="24.5" cy="34.5" r="2.6" fill="${ink}"/><circle cx="25.3" cy="33.7" r=".9" fill="#FFFDF7"/>
+      <circle cx="39.5" cy="34.5" r="2.6" fill="${ink}"/><circle cx="40.3" cy="33.7" r=".9" fill="#FFFDF7"/>
+      <path d="M27,41.5 Q32,47.2 37,41.5 Z" fill="#E4939B" stroke="${ink}" stroke-width="1.6"/>
+      <path d="M36,43.8 C35.5,47.5 37.8,47.5 37,43.8 Z" fill="#78ACC6" stroke="${ink}" stroke-width="1.1"/>`;
   }else if(av.expr==='confused'){
-    face=`<path d="M21,30.5 Q24.5,29 27.5,31" fill="none" stroke="#44403c" stroke-width="1.7" stroke-linecap="round"/>
-      <path d="M36.5,31.5 Q39.5,33 43,30.5" fill="none" stroke="#44403c" stroke-width="1.7" stroke-linecap="round"/>
-      <circle cx="25" cy="35" r="2.2" fill="#292524"/><circle cx="40" cy="35" r="2.2" fill="#292524"/>
-      <path d="M27.5,43.5 Q30,41.8 32,43.5 T36.5,43.5" fill="none" stroke="#44403c" stroke-width="1.9" stroke-linecap="round"/>`;
-  }else{ // happy
-    face=`<path d="M21.5,35 Q24.5,31.5 27.5,35" fill="none" stroke="#292524" stroke-width="2.1" stroke-linecap="round"/>
-      <path d="M36.5,35 Q39.5,31.5 42.5,35" fill="none" stroke="#292524" stroke-width="2.1" stroke-linecap="round"/>
-      <path d="M27.5,41.5 Q32,46.2 36.5,41.5" fill="none" stroke="#44403c" stroke-width="2.1" stroke-linecap="round"/>`;
+    face=`<path d="M21,30.5 Q24.5,29 27.5,31" fill="none" stroke="${ink}" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M36.5,31.5 Q39.5,33 43,30.5" fill="none" stroke="${ink}" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="25" cy="35" r="2.2" fill="${ink}"/><circle cx="40" cy="35" r="2.2" fill="${ink}"/>
+      <path d="M27.5,43.5 Q30,41.8 32,43.5 T36.5,43.5" fill="none" stroke="${ink}" stroke-width="1.9" stroke-linecap="round"/>`;
+  }else{
+    face=`<path d="M21.5,35 Q24.5,31.5 27.5,35" fill="none" stroke="${ink}" stroke-width="2.1" stroke-linecap="round"/>
+      <path d="M36.5,35 Q39.5,31.5 42.5,35" fill="none" stroke="${ink}" stroke-width="2.1" stroke-linecap="round"/>
+      <path d="M27.5,41.5 Q32,46 36.5,41.5" fill="none" stroke="${ink}" stroke-width="2.1" stroke-linecap="round"/>`;
   }
 
   return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" style="display:block;flex:none">
-    <rect width="64" height="64" rx="32" fill="${rg}" fill-opacity=".13"/>
+    <rect width="64" height="64" rx="32" fill="${rg}" fill-opacity=".22"/>
     ${backHair}
-    <path d="M19,59 C21,50 43,50 45,59 Z" fill="${rg}"/>
-    <circle cx="16.5" cy="35.5" r="3.4" fill="${sk}"/><circle cx="47.5" cy="35.5" r="3.4" fill="${sk}"/>
-    <rect x="17.5" y="20" width="29" height="29.5" rx="14" fill="${sk}"/>
-    <ellipse cx="22" cy="39" rx="3.2" ry="1.9" fill="#fda4af" opacity=".6"/><ellipse cx="42" cy="39" rx="3.2" ry="1.9" fill="#fda4af" opacity=".6"/>
+    <path d="M19,59 C21,50 43,50 45,59 Z" fill="${rg}" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="16.5" cy="35.5" r="3.4" fill="${sk}" stroke="${ink}" stroke-width="1.8"/><circle cx="47.5" cy="35.5" r="3.4" fill="${sk}" stroke="${ink}" stroke-width="1.8"/>
+    <rect x="17.5" y="20" width="29" height="29.5" rx="14" fill="${sk}" stroke="${ink}" stroke-width="2"/>
+    <ellipse cx="22" cy="39" rx="3.2" ry="1.9" fill="#E4939B" opacity=".65"/><ellipse cx="42" cy="39" rx="3.2" ry="1.9" fill="#E4939B" opacity=".65"/>
     ${face}
     ${frontHair}
   </svg>`;
@@ -487,11 +961,10 @@ function avatarSVG(rawAv,size=38){
 
 function mapAvatarPinHTML(rawAv,label,pulse=false){
   const av=normAvatar(rawAv);
-  const rg=esc(av.ring);
   return `<div class="av-pin">
-    ${av.mood?`<div class="av-mood" style="border-color:${rg}">${esc(av.mood)}</div>`:''}
-    <div class="av-cir ${pulse?'pulse':''}" style="border-color:${rg}">${avatarSVG(av,36)}</div>
-    <div class="av-tip" style="border-top-color:${rg}"></div>
+    ${av.mood?`<div class="av-mood">${esc(av.mood)}</div>`:''}
+    <div class="av-cir ${pulse?'pulse':''}" style="background:#FFFDF7">${avatarSVG(av,38)}</div>
+    <div class="av-tip"></div>
     ${label?`<div class="av-name">${esc(label)}</div>`:''}
   </div>`;
 }
@@ -516,15 +989,11 @@ const S={
   avReturn:'home',
   view:'home',trip:null,tab:'route',day:-1,openIntro:{},
   images:[],busy:false,step:0,error:'',me:null,watch:null,fixing:null,
-  // room live location sharing watch & poll
   liveLocWatch:null,liveLocRoom:null,pollTimer:null,syncing:false,
   joinModalCode:'',joinNick:'',
-  // in-app street routing & live navigation
   legInfo:{},nav:null,wakeLock:null,
-  // explore & preview selection
   exCity:'威尼斯',exCustomCity:'',exCustomSpots:[],exPicked:{},exDays:2,exTarget:'new',
   preview:null,
-  // expense form draft
   expForm:{title:'',amount:'',currency:'EUR',cat:'餐饮',payer:'我',splitMode:'private',consumers:['我'],showMembers:false}
 };
 const save=()=>localStorage.setItem('tl_trips',JSON.stringify(S.trips));
@@ -578,15 +1047,15 @@ function fmtStepZH(s){
   const tp=s.maneuver.type,md=s.maneuver.modifier||'',nm=(s.name||'').trim();
   const d=Math.round(s.distance||0);
   if(tp!=='arrive'&&tp!=='depart'&&d<4&&!nm)return null;
-  const modMap={'left':['↰','左转'],'slight left':['↖','向左前方走'],'sharp left':['↩','向左急转'],'right':['↱','右转'],'slight right':['↗','向右前方走'],'sharp right':['↪','向右急转'],'uturn':['🔄','掉头'],'straight':['↑','直行']};
-  const [ic,mtxt]=modMap[md]||['↑','继续前行'];
+  const modMap={'left':['↰','左转'],'slight left':['↖','向左前方走'],'sharp left':['↩','向左急转'],'right':['↱','右转'],'slight right':['↗','向右前方走'],'sharp right':['↪','向右急转'],'uturn':['↺','掉头'],'straight':['↑','直行']};
+  const [icCh,mtxt]=modMap[md]||['↑','继续前行'];
   const road=nm?`沿 ${nm} `:'';
   const into=nm?`进入 ${nm}`:'';
-  let icon=ic,text='';
+  let icon=icCh,text='';
   if(s.mode==='ferry'){icon='⛴';text=`乘船/水上巴士${nm?'（'+nm+'）':''}`}
-  else if(tp==='depart'){icon='🚶';text=`出发，${road}前行`}
-  else if(tp==='arrive'){icon='🏁';text='到达目的地'}
-  else if(tp==='roundabout'||tp==='rotary'){icon='🔄';text=`进环岛后${mtxt}${into}`}
+  else if(tp==='depart'){icon='→';text=`出发，${road}前行`}
+  else if(tp==='arrive'){icon='★';text='到达目的地'}
+  else if(tp==='roundabout'||tp==='rotary'){icon='↻';text=`进环岛后${mtxt}${into}`}
   else if(tp==='fork'){text=`岔路口${mtxt}${into}`}
   else if(tp==='end of road'){text=`走到路尽头${mtxt}${into}`}
   else if(tp==='continue'||tp==='new name'){text=md&&md!=='straight'?`${mtxt}${into}`:`继续${road}直行`}
@@ -600,12 +1069,10 @@ async function acquireWakeLock(){
 function releaseWakeLock(){
   if(S.wakeLock){try{S.wakeLock.release()}catch(e){}S.wakeLock=null}
 }
-
 function stopNav(){
   if(S.nav?.simTimer){clearInterval(S.nav.simTimer);S.nav.simTimer=null}
   S.nav=null;releaseWakeLock();render();
 }
-
 function ensureNavGps(){
   if(S.watch!==null||!navigator.geolocation)return;
   S.watch=navigator.geolocation.watchPosition(pos=>{
@@ -618,27 +1085,23 @@ async function startNavToPlace(pid){
   const t=S.trip,list=placesOf(t);
   const idx=list.findIndex(x=>x.p.id===pid);
   const target=idx>=0?list[idx].p:findP(pid);
-  if(!target||target.lat==null){alert('该地点暂无坐标，请先点「📌 改位置」');return}
+  if(!target||target.lat==null){uiToast('该地点暂无坐标，请先点「改位置」');return}
   const prevP=idx>0?list[idx-1].p:(list.length>1?list[1].p:null);
   await launchInAppNav([target],target.name,target.id,prevP);
 }
-
 async function startNavRemaining(){
   const list=placesOf(S.trip).filter(x=>!x.p.visited&&x.p.lat!=null).map(x=>x.p);
-  if(!list.length){alert('当前没有未去的地点啦');return}
+  if(!list.length){uiToast('当前没有未去的地点啦');return}
   if(list.length===1){await startNavToPlace(list[0].id);return}
   await launchInAppNav(list.slice(0,8),`${list[0].name} 等 ${Math.min(8,list.length)} 站`,list[list.length-1].id,null);
 }
-
 async function startNavToCompanion(name,lat,lng){
   S.tab='route';
   await launchInAppNav([{lat,lng,name}],`同伴 ${name}`,null,null);
 }
-
 async function launchInAppNav(targets,label,targetPlaceId,fallbackPrev){
   if(S.nav?.simTimer)clearInterval(S.nav.simTimer);
   S.tab='route';
-  // Try quick GPS fix if S.me not yet obtained
   if(!S.me&&navigator.geolocation){
     await new Promise(res=>{
       navigator.geolocation.getCurrentPosition(p=>{S.me={lat:p.coords.latitude,lng:p.coords.longitude};res()},()=>res(),{enableHighAccuracy:true,timeout:3500});
@@ -651,20 +1114,17 @@ async function launchInAppNav(targets,label,targetPlaceId,fallbackPrev){
     ensureNavGps();acquireWakeLock();
   }else{
     isPreview=true;
-    if(targets.length>=2){
-      // Multi-stop tour preview: start directly at stop #1 -> #2 -> ...
-      origin=null;originLabel=targets[0].name;
-    }else if(fallbackPrev&&fallbackPrev.lat!=null&&fallbackPrev.id!==targetPlaceId&&dist(fallbackPrev,firstDest)<=25000){
+    if(targets.length>=2){origin=null;originLabel=targets[0].name}
+    else if(fallbackPrev&&fallbackPrev.lat!=null&&fallbackPrev.id!==targetPlaceId&&dist(fallbackPrev,firstDest)<=25000){
       origin={lat:fallbackPrev.lat,lng:fallbackPrev.lng};originLabel=fallbackPrev.name+'（上一站）';
     }else{
       origin={lat:firstDest.lat+0.0032,lng:firstDest.lng-0.0035};originLabel='附近起点（预览）';
     }
   }
   const waypoints=origin?[origin,...targets]:targets;
-  // Guard super long inter-city jumps (>25km)
   for(let i=1;i<waypoints.length;i++){
     if(dist(waypoints[i-1],waypoints[i])>25000){
-      alert(`两地相距 ${(dist(waypoints[i-1],waypoints[i])/1000).toFixed(1)} 公里，超出步行范围，建议乘坐火车或公共交通（可点卡片上的「↗ 公交/谷歌」查班次）。`);
+      await uiAlert(`两地相距 ${(dist(waypoints[i-1],waypoints[i])/1000).toFixed(1)} 公里，超出步行范围，建议乘火车或公交（可点卡片上的「公交/谷歌」查班次）。`);
       return;
     }
   }
@@ -674,14 +1134,14 @@ async function launchInAppNav(targets,label,targetPlaceId,fallbackPrev){
     const allSteps=rt.legs.flatMap((l,li)=>{
       const st=[...l.steps];
       if(li<rt.legs.length-1&&st.length&&st[st.length-1].text==='到达目的地'){
-        st[st.length-1]={...st[st.length-1],icon:'📍',text:`途经：${targets[origin?li:li+1]?.name||'下一站'}`};
+        st[st.length-1]={...st[st.length-1],icon:'●',text:`途经：${targets[origin?li:li+1]?.name||'下一站'}`};
       }
       return st;
     });
     S.nav={
       targetName:label,targetPlaceId,dest:targets[targets.length-1],targets,
       originLabel,isPreviewOrigin:isPreview,
-      coords:rt.coords,steps:allSteps.length?allSteps:[{icon:'🚶',text:'沿路线步行前往目的地',dist:Math.round(rt.distance),dur:Math.round(rt.duration),loc:[firstDest.lat,firstDest.lng]}],
+      coords:rt.coords,steps:allSteps.length?allSteps:[{icon:'→',text:'沿路线步行前往目的地',dist:Math.round(rt.distance),dur:Math.round(rt.duration),loc:[firstDest.lat,firstDest.lng]}],
       stepIdx:0,remDist:rt.distance,remSec:rt.duration,
       voice:true,showSteps:false,follow:true,simTimer:null,simIdx:0,arrived:false,recalcBusy:false,
       hasFerry:rt.legs.some(l=>l.hasFerry)
@@ -689,10 +1149,9 @@ async function launchInAppNav(targets,label,targetPlaceId,fallbackPrev){
     S.busy=false;render();
     if(S.nav.voice&&S.nav.steps[0])speak(`开始步行导航前往${label}。${S.nav.steps[0].text}`);
   }catch(e){
-    S.busy=false;alert('步行路线计算失败：'+(e.message||e));render();
+    S.busy=false;uiToast('步行路线计算失败：'+(e.message||e));render();
   }
 }
-
 function toggleNavSim(){
   const nv=S.nav;if(!nv)return;
   if(nv.simTimer){clearInterval(nv.simTimer);nv.simTimer=null;render();return}
@@ -700,82 +1159,67 @@ function toggleNavSim(){
   if(nv.arrived){nv.arrived=false;nv.simIdx=0;nv.stepIdx=0}
   const stride=Math.max(1,Math.floor(nv.coords.length/45));
   nv.simTimer=setInterval(()=>{
-    if(!S.nav){return}
+    if(!S.nav)return;
     nv.simIdx=Math.min(nv.coords.length-1,nv.simIdx+stride);
     const pt=nv.coords[nv.simIdx];
     S.me={lat:pt[0],lng:pt[1]};
     onNavPositionUpdate(true);
-    if(nv.simIdx>=nv.coords.length-1){
-      clearInterval(nv.simTimer);nv.simTimer=null;
-      triggerNavArrival();
-    }
+    if(nv.simIdx>=nv.coords.length-1){clearInterval(nv.simTimer);nv.simTimer=null;triggerNavArrival()}
   },700);
   render();
 }
-
 function triggerNavArrival(){
   const nv=S.nav;if(!nv||nv.arrived)return;
   nv.arrived=true;nv.remDist=0;nv.remSec=0;nv.stepIdx=nv.steps.length-1;
   if(nv.voice)speak(`已到达${nv.targetName}`);
   render();
 }
-
 async function onNavPositionUpdate(isSim=false){
   const nv=S.nav;
   if(meMk&&S.me)meMk.setLatLng([S.me.lat,S.me.lng]);
   else if(map&&S.me){
-    meMk=L.marker([S.me.lat,S.me.lng],{zIndexOffset:1000,icon:L.divIcon({className:'',html:mapAvatarPinHTML(S.avatar,S.trip?.myName||'我',true),iconSize:[44,50],iconAnchor:[22,48]})}).addTo(map);
+    meMk=L.marker([S.me.lat,S.me.lng],{zIndexOffset:1000,icon:L.divIcon({className:'',html:mapAvatarPinHTML(S.avatar,S.trip?.myName||'我',true),iconSize:[46,52],iconAnchor:[23,50]})}).addTo(map);
   }
   if(!nv||!S.me)return;
   if(nv.follow&&map)map.panTo([S.me.lat,S.me.lng],{animate:true});
   const dDest=dist(S.me,nv.dest);
   nv.remDist=dDest;nv.remSec=Math.round(dDest/1.25);
   if(dDest<32&&!nv.arrived){triggerNavArrival();return}
-
-  // Advance turn-by-turn step when close to next maneuver point
   for(let k=nv.stepIdx+1;k<Math.min(nv.steps.length,nv.stepIdx+4);k++){
     const st=nv.steps[k];
     if(st?.loc&&dist(S.me,{lat:st.loc[0],lng:st.loc[1]})<28){
-      nv.stepIdx=k;
-      if(nv.voice)speak(st.text);
-      updateNavHudDom();
-      break;
+      nv.stepIdx=k;if(nv.voice)speak(st.text);updateNavHudDom();break;
     }
   }
   updateNavHudDom();
-
-  // Off-route check (only for real live GPS, not simulation or remote preview)
   if(!isSim&&!nv.isPreviewOrigin&&!nv.recalcBusy&&nv.coords?.length){
     let minD=Infinity;
-    for(let i=0;i<nv.coords.length;i+=2){
-      const d=dist(S.me,{lat:nv.coords[i][0],lng:nv.coords[i][1]});
-      if(d<minD)minD=d;
-    }
+    for(let i=0;i<nv.coords.length;i+=2){const d=dist(S.me,{lat:nv.coords[i][0],lng:nv.coords[i][1]});if(d<minD)minD=d}
     if(minD>65){
       nv.recalcBusy=true;
       try{
         const rt=await fetchFootRoute([S.me,nv.dest],true);
         nv.coords=rt.coords;nv.steps=rt.legs.flatMap(l=>l.steps);nv.stepIdx=0;nv.remDist=rt.distance;nv.remSec=rt.duration;
-        if(nv.voice)speak('偏离原路线，已为你重新规划');
+        if(nv.voice)speak('偏离原路线，已重新规划');
         nv.recalcBusy=false;render();
       }catch(e){nv.recalcBusy=false}
     }
   }
 }
-
 function updateNavHudDom(){
   const nv=S.nav;if(!nv)return;
   const cur=nv.steps[nv.stepIdx]||nv.steps[0];
   const next=nv.steps[nv.stepIdx+1];
   const icEl=$('navIc'),txEl=$('navTx'),mtEl=$('navMt');
-  if(icEl&&cur)icEl.textContent=nv.arrived?'🎉':cur.icon;
+  if(icEl&&cur)icEl.textContent=nv.arrived?'★':cur.icon;
   if(txEl&&cur){
     const dNext=(S.me&&next?.loc)?Math.round(dist(S.me,{lat:next.loc[0],lng:next.loc[1]})):cur.dist;
     txEl.textContent=nv.arrived?`已到达：${nv.targetName}！`:(next&&dNext>0?`${dNext} 米后 · ${next.text}`:cur.text);
   }
   if(mtEl)mtEl.textContent=`目标：${nv.targetName} · 剩余 ${fmtD(nv.remDist)}（约 ${fmtDur(nv.remSec)}）${nv.isPreviewOrigin?' · 起点：'+nv.originLabel:''}`;
 }
-function speak(txt){if(!window.speechSynthesis){alert('当前浏览器不支持语音朗读');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='zh-CN';u.rate=.98;speechSynthesis.speak(u)}
+
+function speak(txt){if(!window.speechSynthesis){uiToast('当前浏览器不支持语音朗读');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='zh-CN';u.rate=.98;speechSynthesis.speak(u)}
 function timeAgo(iso){
   if(!iso)return'';
   const sec=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/1000));
@@ -783,10 +1227,8 @@ function timeAgo(iso){
   if(sec<86400)return Math.floor(sec/3600)+'小时前';return Math.floor(sec/86400)+'天前';
 }
 
-/* Effective days/tips shown in Route tab (respecting shareRoute privacy!) */
 function activeDays(t){
   if(t.roomCode&&!t.isOwner&&t.shareRoute&&t.sharedDays.length){
-    // Overlay companion's strictly-local visited & note onto creator's shared places
     return t.sharedDays.map(d=>({...d,places:(d.places||[]).map(p=>({...p,visited:!!t.localPlaceState[p.id]?.visited,note:t.localPlaceState[p.id]?.note||''}))}));
   }
   return t.days;
@@ -796,7 +1238,6 @@ function activeTips(t){
   return t.tips;
 }
 function sanitizeDaysForShare(days){
-  // Strip private note & personal visited status before uploading to cloud!
   return (days||[]).map(d=>({
     label:d.label,
     places:(d.places||[]).map(p=>({
@@ -833,67 +1274,81 @@ function render(){
   }
 }
 
-/* ================= Home & Join Room ================= */
+/* ================= Home & Illustrated Shopfront Cards ================= */
 function homeHTML(){
   return `<div class="wrap">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-    <h1>同路 <span>·</span> 攻略与同行伴侣</h1>
-    <button class="av-btn" onclick="openAvatarStudio('home')">${avatarSVG(S.avatar,28)}<span>🎨 捏形象</span></button>
+    <h1>同路 <span>·</span> 旅行手账</h1>
+    <button class="av-btn" onclick="openAvatarStudio('home')">${avatarSVG(S.avatar,30)}<span>${ic('palette',15)} 捏形象</span></button>
   </div>
-  <div class="sub">自由选景点 / 导小红书攻略 · DIY定位形象 · 同伴共享位置与共同花费</div>
 
+  <!-- Hand-drawn Gouache Travel Bus & Meadow Scene -->
+  <div class="hero-card">
+    ${heroBusSVG()}
+    <div class="hero-foot">
+      <div style="font-size:13px;font-weight:800;color:var(--ink)">走有故事的街巷 · 同伴共享位置与账本</div>
+      <span class="tag ok" style="margin:0">${S.avatar.mood?esc(S.avatar.mood):'出发啦'}</span>
+    </div>
+  </div>
+
+  <!-- 2 Main Illustrated Bistro Cards -->
   <div class="grid2">
-    <button class="entry pri" onclick="openExplore('new')">
-      <div class="eic">🏛</div><b>选景点组路线</b>
-      <div class="sub">看历史/门票/避坑介绍，勾选心仪景点排行程</div>
+    <button class="entry grn" onclick="openExplore('new')">
+      <div class="awning"></div>
+      <div class="eic">${ic('history',26)}<span class="tag" style="background:#FFFDF7;margin:0">四城精选</span></div>
+      <b>选景点组路线</b>
+      <div class="sub">看历史/门票/避坑手账，勾选排顺路行程</div>
     </button>
-    <button class="entry" onclick="S.preview=null;go('new')">
-      <div class="eic">📕</div><b>导入小红书攻略</b>
-      <div class="sub">上传截图或文字，AI 提取景点并补全介绍</div>
+    <button class="entry pri" onclick="S.preview=null;go('new')">
+      <div class="awning red"></div>
+      <div class="eic">${ic('map',26)}<span class="tag" style="background:#FFFDF7;margin:0">AI 识图</span></div>
+      <b>导入小红书攻略</b>
+      <div class="sub">上传截图或文字，自动提取地点与讲解</div>
     </button>
   </div>
-  <div class="grid2" style="margin-top:10px">
-    <button class="btn b" style="margin-top:0;font-size:14.5px;padding:12px 10px" onclick="openJoinModal('')">🤝 输入房间码加入同伴</button>
-    <button class="btn g" style="margin-top:0;font-size:14.5px;padding:12px 10px" onclick="createLedgerOnly()">💶 新建旅行账本</button>
+  <div class="grid2" style="margin-top:11px">
+    <button class="btn b" style="margin-top:0;font-size:14px;padding:11px 10px" onclick="openJoinModal('')">${ic('friends',18)} 输房间码加入同伴</button>
+    <button class="btn g" style="margin-top:0;font-size:14px;padding:11px 10px" onclick="createLedgerOnly()">${ic('receipt',18)} 新建旅行账本</button>
   </div>
 
-  ${S.trips.length?`<div style="margin-top:20px;font-weight:800;font-size:16px">我的行程与共享房间（${S.trips.length}）</div>`:`<div class="card" style="text-align:center;color:var(--muted);margin-top:16px">还没有行程，点上方「🏛 选景点组路线」或「🤝 加入同伴」开始吧！</div>`}
+  ${S.trips.length?`<div style="margin-top:20px;font-weight:900;font-size:16px;display:flex;align-items:center;gap:6px">${ic('pin',18)} 我的行程与同行房间（${S.trips.length}）</div>`:`<div class="card" style="text-align:center;color:var(--muted);margin-top:16px">还没有行程手账，点上方「选景点组路线」开始第一站吧！</div>`}
   ${S.trips.map(t=>{
     const dList=activeDays(t);
     const pCnt=dList.reduce((n,d)=>n+d.places.length,0);
     const sharedEur=t.expenses.reduce((s,e)=>s+toEur(e,t.rate),0);
     const privEur=t.privateExpenses.reduce((s,e)=>s+toEur(e,t.rate),0);
-    return `<div class="card trip" onclick="openTrip('${t.id}','${t.roomCode&&pCnt===0?'share':pCnt===0&&t.expenses.length?'exp':'route'}')">
-      <div class="ic">${t.roomCode?'🤝':pCnt===0?'💶':'🗺'}</div>
+    return `<div class="card trip" onclick="openTrip('${t.id}','${t.roomCode&&pCnt===0?'share':pCnt===0&&(t.expenses.length||t.privateExpenses.length)?'exp':'route'}')">
+      <div class="ic" style="background:${t.roomCode?'var(--blue-bg)':pCnt===0?'var(--ok-bg)':'var(--butter-bg)'}">${ic(t.roomCode?'friends':pCnt===0?'receipt':'map',24)}</div>
       <div style="flex:1;min-width:0">
-        <b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title)}</b>
+        <b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15.5px">${esc(t.title)}</b>
         <div class="sub">
-          ${t.roomCode?`<span class="tag m" style="margin-right:4px">共享房间 ${esc(t.roomCode)}</span>`:''}
-          ${t.city?esc(t.city)+' · ':''}${pCnt?pCnt+' 个地点 · ':''}
-          ${t.expenses.length?`共同 ${fmtM(sharedEur)}`:''}
-          ${privEur>0?` · 🔒私密 ${fmtM(privEur)}`:''}
-          ${!t.expenses.length&&!privEur?'暂无花费':''}
+          ${t.roomCode?`<span class="tag m" style="margin-right:4px">房间 <span class="hand">${esc(t.roomCode)}</span></span>`:''}
+          ${t.city?esc(t.city)+' · ':''}${pCnt?pCnt+' 站 · ':''}
+          ${t.expenses.length?`共同 <span class="hand" style="font-size:14.5px;font-weight:700">${fmtM(sharedEur)}</span>`:''}
+          ${privEur>0?` · 私密 <span class="hand" style="font-size:14.5px;font-weight:700">${fmtM(privEur)}</span>`:''}
+          ${!t.expenses.length&&!privEur?'暂无账单':''}
         </div>
       </div>
-      <button class="x" onclick="event.stopPropagation();delTrip('${t.id}')">✕</button>
+      <button class="x" onclick="event.stopPropagation();delTrip('${t.id}')" title="删除">${ic('trash',18)}</button>
     </div>`}).join('')}
 
-  <details style="margin:20px 0 0"><summary>⚙️ 设置（口令 / 自有 API Key / 设备检测）</summary>
+  <details style="margin:20px 0 0"><summary>${ic('gear',17)} 设置（体验口令 / API Key / 手机体检）</summary>
     <label>朋友体验口令（免填 API Key 直接使用云端 AI）</label>
     <input id="pcode" value="${esc(S.passcode)}" placeholder="输入朋友给的体验口令">
     <label>或使用你自己的 Gemini API Key（可选，仅存本机）</label><input id="k" type="password" value="${esc(S.key)}" placeholder="留空则默认走云端免 Key 通道">
-    <div class="sub">也可在 <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> 免费申请个人专属 Key。</div>
+    <div class="sub">也可在 <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--pri);font-weight:700">aistudio.google.com/apikey</a> 免费申请个人 Key。</div>
     <label>首选模型</label><input id="m" value="${esc(S.model)}">
     <div class="chips">
       <button type="button" class="sbtn" onclick="$('m').value='gemini-4-hydrogen'">gemini-4-hydrogen</button>
       <button type="button" class="sbtn" onclick="$('m').value='gemini-3.8-flash'">gemini-3.8-flash</button>
       <button type="button" class="sbtn" onclick="$('m').value='gemini-3.5-flash-lite'">gemini-3.5-flash-lite</button>
     </div>
-    <button class="btn" onclick="saveSettings(true)">💾 保存并测试 AI 连接</button>
-    <a class="btn g" href="check.html">📱 打开手机设备测试页</a>
+    <button class="btn m" onclick="saveSettings(true)">保存并测试 AI 连接</button>
+    <a class="btn g" href="check.html">打开手机硬件兼容测试页</a>
   </details></div>`;
 }
 
+/* ================= DIY Hand-Drawn Avatar Studio ================= */
 function openAvatarStudio(returnView='home'){
   S.avReturn=returnView;
   go('avatar');
@@ -901,41 +1356,37 @@ function openAvatarStudio(returnView='home'){
 function avatarStudioHTML(){
   const av=S.avatar;
   const nick=S.trip?.myName||S.savedNick||'我';
-  return `<div class="top"><button class="back" onclick="saveAndExitAvatar()">‹</button><b>🎨 定制我的地图定位形象</b><button class="sbtn o" onclick="saveAndExitAvatar()">完成</button></div>
+  return `<div class="top"><button class="back" onclick="saveAndExitAvatar()">‹</button><b>${ic('palette',18)} 定制我的地图定位小人</b><button class="sbtn on" onclick="saveAndExitAvatar()">完成</button></div>
   <div class="wrap" style="padding-top:10px">
-    <!-- Live Map Pin Preview -->
-    <div class="card" style="background:linear-gradient(180deg,#e8efe5,#dce7d6);text-align:center;padding:52px 14px 34px;position:relative;overflow:hidden">
-      <div style="font-size:12px;color:#57534e;position:absolute;top:10px;left:12px">地图定位图标实时预览</div>
+    <div class="card" style="background:linear-gradient(180deg,#A6CBE0 0%,#A6CBE0 48%,#97BC7E 48%,#97BC7E 100%);text-align:center;padding:54px 14px 34px;position:relative;overflow:hidden">
+      <div style="font-size:12px;font-weight:800;color:#3E3733;background:#FFFDF7;border:1.5px solid #3E3733;border-radius:10px;padding:1px 8px;position:absolute;top:10px;left:10px">地图定位图标预览</div>
       <div style="display:inline-block;margin-top:18px;transform:scale(1.22)">${mapAvatarPinHTML(av,nick,true)}</div>
     </div>
 
-    <!-- Mood / Status Bubble -->
     <div class="card">
-      <h2>💭 头顶当下情绪 / 状态小气泡</h2>
-      <div class="sub">旅行途中随时换，共享房间里的同伴也能在地图上看到</div>
+      <h2>${ic('bulb',18)} 头顶当下情绪 / 状态气泡</h2>
+      <div class="sub">旅行途中随时切换，共享房间里的同伴也能在地图上看到</div>
       <div class="chips" style="margin-top:8px">
-        ${MOOD_PRESETS.map(([m,ex])=>`<span class="chip ${av.mood===m?'on':''}" onclick="S.avatar.mood='${m}';${ex&&m?`S.avatar.expr='${ex}';`:''}render()">${m||'🚫 不显示气泡'}</span>`).join('')}
+        ${MOOD_PRESETS.map(([m,ex])=>`<span class="chip ${av.mood===m?'on':''}" onclick="S.avatar.mood='${m}';${ex&&m?`S.avatar.expr='${ex}';`:''}render()">${m||'不挂气泡'}</span>`).join('')}
       </div>
-      <input id="avMoodIn" maxlength="12" value="${esc(av.mood)}" placeholder="或者自定义一句话心情（如：排冰淇淋中…）" oninput="S.avatar.mood=this.value.trim();renderPreviewOnly()">
+      <input id="avMoodIn" maxlength="12" value="${esc(av.mood)}" placeholder="或者手写一句当下心情（如：排披萨中…）" oninput="S.avatar.mood=this.value.trim();renderPreviewOnly()">
     </div>
 
-    <!-- Expression -->
     <div class="card">
-      <h2>😊 面部表情</h2>
+      <h2>${ic('sparkle',18)} 面部表情</h2>
       <div class="av-grid">
         ${EXPR_OPTS.map(([k,lbl])=>`<div class="av-opt ${av.expr===k?'on':''}" onclick="S.avatar.expr='${k}';render()">
-          <div style="display:flex;justify-content:center;margin-bottom:4px">${avatarSVG({...av,expr:k},40)}</div>
+          <div style="display:flex;justify-content:center;margin-bottom:4px">${avatarSVG({...av,expr:k},42)}</div>
           ${lbl}
         </div>`).join('')}
       </div>
     </div>
 
-    <!-- Hairstyle -->
     <div class="card">
-      <h2>💇 发型与头饰</h2>
+      <h2>${ic('palette',18)} 发型与水粉配色</h2>
       <div class="av-grid">
         ${HAIR_OPTS.map(([k,lbl])=>`<div class="av-opt ${av.hair===k?'on':''}" onclick="S.avatar.hair='${k}';render()">
-          <div style="display:flex;justify-content:center;margin-bottom:4px">${avatarSVG({...av,hair:k},40)}</div>
+          <div style="display:flex;justify-content:center;margin-bottom:4px">${avatarSVG({...av,hair:k},42)}</div>
           ${lbl}
         </div>`).join('')}
       </div>
@@ -947,13 +1398,13 @@ function avatarStudioHTML(){
       <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">
         ${SKIN_COLORS.map(([c,n])=>`<span class="swatch ${av.skin===c?'on':''}" title="${n}" style="background:${c}" onclick="S.avatar.skin='${c}';render()"></span>`).join('')}
       </div>
-      <label>定位光圈主题色</label>
+      <label>衣服与主题底色</label>
       <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">
         ${RING_COLORS.map(([c,n])=>`<span class="swatch ${av.ring===c?'on':''}" title="${n}" style="background:${c}" onclick="S.avatar.ring='${c}';render()"></span>`).join('')}
       </div>
     </div>
 
-    <button class="btn" onclick="saveAndExitAvatar()">💾 保存形象并应用到地图</button>
+    <button class="btn m" onclick="saveAndExitAvatar()">保存形象并放到地图上</button>
   </div>`;
 }
 function renderPreviewOnly(){
@@ -963,7 +1414,6 @@ function renderPreviewOnly(){
 }
 async function saveAndExitAvatar(){
   localStorage.setItem('tl_avatar',JSON.stringify(S.avatar));
-  // Sync avatar & mood to active room (or any joined rooms) in background!
   const targetTrips=S.trip?.roomCode?[S.trip]:S.trips.filter(t=>t.roomCode);
   for(const t of targetTrips){
     if(t.myName&&t.myName!=='我'){
@@ -971,6 +1421,7 @@ async function saveAndExitAvatar(){
         .then(snap=>{applyRoomSnapshot(t,snap);save();if(S.view==='trip')render()}).catch(()=>{});
     }
   }
+  uiToast('形象已更新');
   go(S.avReturn||'home');
 }
 async function quickSetMood(m,ex){
@@ -985,24 +1436,26 @@ async function quickSetMood(m,ex){
   render();
 }
 
+/* ================= Join Shared Room ================= */
 function openJoinModal(prefillCode=''){
   S.joinModalCode=(prefillCode||'').toUpperCase();
   S.joinNick=S.savedNick||'';
   go('join');
 }
 function joinHTML(){
-  return `<div class="top"><button class="back" onclick="go('home')">‹</button><b>🤝 加入同伴的共享房间</b></div>
+  return `<div class="top"><button class="back" onclick="go('home')">‹</button><b>${ic('friends',18)} 加入同伴的共享房间</b></div>
   <div class="wrap" style="padding-top:10px">
     <div class="card">
-      <label style="margin-top:0">① 房间码（同伴发给你的 8 位字母数字）</label>
-      <input id="jCode" value="${esc(S.joinModalCode)}" placeholder="例如：RM7K92XP" style="font-family:monospace;font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px">
+      <div class="awning sky"></div>
+      <label style="margin-top:2px">① 房间码（同伴发给你的 8 位字母数字）</label>
+      <input id="jCode" class="hand" value="${esc(S.joinModalCode)}" placeholder="例如：RM7K92XP" style="font-size:22px;font-weight:700;text-transform:uppercase;letter-spacing:2px">
       <label>② 你的昵称（大家在地图和 AA 账单上看到的名字）</label>
       <input id="jNick" value="${esc(S.joinNick)}" placeholder="例如：小王 / 妈妈" onkeydown="if(event.key==='Enter')doJoinRoom()">
       <div class="priv-box">
-        🔒 <b>隐私保护说明</b>：加入后默认<b>不会</b>暴露你的位置（需你自己点开启才共享）；你记录的「私密个人花费」和「景点个人备注」仅留在你自己手机上，同伴看不到。
+        ${ic('lock',15)} <b>隐私边界说明</b>：加入后默认<b>不会</b>暴露你的位置（需你自己点开启才共享）；你记录的「私密个人花费」和「景点私密笔记」只留在你自己手机上，同伴看不到。
       </div>
       ${S.error?`<div class="err">${esc(S.error)}</div>`:''}
-      <button class="btn b" ${S.busy?'disabled':''} onclick="doJoinRoom()">${S.busy?'正在连接房间…':'🤝 加入共享房间'}</button>
+      <button class="btn b" ${S.busy?'disabled':''} onclick="doJoinRoom()">${S.busy?'正在连接房间…':'加入同行房间'}</button>
     </div>
   </div>`;
 }
@@ -1012,16 +1465,14 @@ async function doJoinRoom(){
   S.joinModalCode=code;S.joinNick=nick;
   if(code.length<6){S.error='请输入正确的房间码';render();return}
   if(!nick||nick==='我'){S.error='请填一个具体昵称（不要填“我”，否则同伴分不清是谁哦）';render();return}
-  // Check if already joined locally
   const existing=S.trips.find(t=>t.roomCode===code);
   S.busy=true;S.error='';render();
   try{
-    // First peek room members to warn on duplicate name
     const peek=await sbRpc('tl_join_or_get_room',{p_code:code,p_member_name:'',p_member_token:DEV_TOKEN});
     if(!existing&&(peek.members||[]).includes(nick)&&!peek.is_owner){
-      if(!confirm(`房间里已经有「${nick}」了。\n如果你是本人换浏览器重新进入请点「确定」；如果是另一位同伴，请点「取消」换个昵称。`)){
-        S.busy=false;render();return;
-      }
+      S.busy=false;render();
+      if(!(await uiConfirm(`房间里已经有「${nick}」了。\n如果你是本人换浏览器重进请点「好的」；如果是另一位同伴，请点「取消」换个昵称。`)))return;
+      S.busy=true;render();
     }
     const snap=await sbRpc('tl_join_or_get_room',{p_code:code,p_member_name:nick,p_member_token:DEV_TOKEN});
     localStorage.setItem('tl_nick',nick);S.savedNick=nick;
@@ -1064,11 +1515,10 @@ function applyRoomSnapshot(t,snap){
 async function createRoomForTrip(){
   const t=S.trip;
   let nick=($('cNick')?.value||'').trim()||t.myName||S.savedNick;
-  if(!nick||nick==='我'){alert('请先填一个你的昵称（例如：小盛），方便同伴在地图和 AA 账单上认出你！');$('cNick')?.focus();return}
+  if(!nick||nick==='我'){uiToast('请先填一个你的昵称（例如：小盛），方便同伴认出你');$('cNick')?.focus();return}
   const shareRoute=!!$('cShareRoute')?.checked;
   S.busy=true;render();
   try{
-    // Rename '我' to actual nick across local members & expenses
     const oldMe=t.members[0];
     if(oldMe==='我'){
       t.members[0]=nick;
@@ -1084,12 +1534,12 @@ async function createRoomForTrip(){
       p_members:t.members,p_share_route:shareRoute,
       p_shared_days:shareRoute?sanitizeDaysForShare(t.days):[],
       p_shared_tips:shareRoute?(t.tips||[]):[],
-      p_initial_expenses:t.expenses // Note: t.privateExpenses is NEVER passed!
+      p_initial_expenses:t.expenses
     });
     applyRoomSnapshot(t,snap);
     sbRpc('tl_set_avatar',{p_code:code,p_member_name:nick,p_member_token:DEV_TOKEN,p_avatar:S.avatar}).then(s2=>{applyRoomSnapshot(t,s2);save();if(S.view==='trip')render()}).catch(()=>{});
     save();S.busy=false;resetExpForm();updatePollTimer();render();
-  }catch(e){S.busy=false;alert(e.message||e);render()}
+  }catch(e){S.busy=false;uiToast(e.message||String(e));render()}
 }
 
 async function pullRoomQuiet(manual=false){
@@ -1102,11 +1552,11 @@ async function pullRoomQuiet(manual=false){
     save();
     const nextHash=JSON.stringify([t.locations,t.expenses,t.members,t.memberAvatars,t.shareRoute,t.sharedDays.length]);
     S.syncing=false;
-    // Avoid re-rendering while user is actively typing in an input unless data changed or manual refresh
     const activeTag=document.activeElement?.tagName;
     const typing=activeTag==='INPUT'||activeTag==='TEXTAREA';
     if(manual||(!typing&&prevHash!==nextHash))render();
-  }catch(e){S.syncing=false;if(manual){alert(e.message||e);render()}}
+    if(manual)uiToast('已同步房间最新状态');
+  }catch(e){S.syncing=false;if(manual){uiToast(e.message||String(e));render()}}
 }
 
 async function pushRoomSettings(newShareRoute){
@@ -1120,13 +1570,12 @@ async function pushRoomSettings(newShareRoute){
       p_shared_tips:sr?(t.tips||[]):[]
     });
     applyRoomSnapshot(t,snap);save();render();
-  }catch(e){alert(e.message||e)}
+  }catch(e){uiToast(e.message||String(e))}
 }
 
-/* Location Sharing: Mode 1 (Once Check-in) & Mode 2 (Continuous Live with TTL) */
 function sendLocationOnce(){
   const t=S.trip;if(!t?.roomCode)return;
-  if(!navigator.geolocation){alert('当前浏览器不支持定位');return}
+  if(!navigator.geolocation){uiToast('当前浏览器不支持定位');return}
   S.busy=true;render();
   navigator.geolocation.getCurrentPosition(async pos=>{
     try{
@@ -1136,9 +1585,9 @@ function sendLocationOnce(){
         p_lat:pos.coords.latitude,p_lng:pos.coords.longitude,p_accuracy:Math.round(pos.coords.accuracy||0),
         p_mode:'once',p_ttl_minutes:t.locTtl||120,p_avatar:S.avatar
       });
-      applyRoomSnapshot(t,snap);save();S.busy=false;render();
-    }catch(e){S.busy=false;alert(e.message||e);render()}
-  },e=>{S.busy=false;alert('获取位置失败：'+e.message);render()},{enableHighAccuracy:true,timeout:15000});
+      applyRoomSnapshot(t,snap);save();S.busy=false;uiToast('已向同伴发送一次当前位置');render();
+    }catch(e){S.busy=false;uiToast(e.message||String(e));render()}
+  },e=>{S.busy=false;uiToast('获取位置失败：'+e.message);render()},{enableHighAccuracy:true,timeout:15000});
 }
 
 function toggleLiveLocation(){
@@ -1146,14 +1595,14 @@ function toggleLiveLocation(){
   if(S.liveLocWatch!==null&&S.liveLocRoom===t.roomCode){
     stopAndClearLocation();return;
   }
-  if(!navigator.geolocation){alert('当前浏览器不支持定位');return}
+  if(!navigator.geolocation){uiToast('当前浏览器不支持定位');return}
   if(S.liveLocWatch!==null)navigator.geolocation.clearWatch(S.liveLocWatch);
   S.liveLocRoom=t.roomCode;
   let lastPush=0;
   S.liveLocWatch=navigator.geolocation.watchPosition(async pos=>{
     S.me={lat:pos.coords.latitude,lng:pos.coords.longitude};
     const now=Date.now();
-    if(now-lastPush<6000)return; // throttle cloud writes to at most every 6s
+    if(now-lastPush<6000)return;
     lastPush=now;
     try{
       const snap=await sbRpc('tl_put_location',{
@@ -1163,7 +1612,7 @@ function toggleLiveLocation(){
       });
       if(S.trip?.roomCode===t.roomCode){applyRoomSnapshot(S.trip,snap);save();if(S.tab==='share')render()}
     }catch(e){}
-  },e=>{alert('持续定位中断：'+e.message);if(S.liveLocWatch!==null){navigator.geolocation.clearWatch(S.liveLocWatch);S.liveLocWatch=null;S.liveLocRoom=null;render()}},{enableHighAccuracy:true,maximumAge:5000});
+  },e=>{uiToast('持续定位中断：'+e.message);if(S.liveLocWatch!==null){navigator.geolocation.clearWatch(S.liveLocWatch);S.liveLocWatch=null;S.liveLocRoom=null;render()}},{enableHighAccuracy:true,maximumAge:5000});
   render();
 }
 
@@ -1173,8 +1622,8 @@ async function stopAndClearLocation(){
   if(!t?.roomCode){render();return}
   try{
     const snap=await sbRpc('tl_clear_location',{p_code:t.roomCode,p_member_name:t.myName,p_member_token:DEV_TOKEN});
-    applyRoomSnapshot(t,snap);save();render();
-  }catch(e){alert(e.message||e);render()}
+    applyRoomSnapshot(t,snap);save();uiToast('已从云端清除你的位置');render();
+  }catch(e){uiToast(e.message||String(e));render()}
 }
 
 function copyInviteLink(){
@@ -1182,12 +1631,12 @@ function copyInviteLink(){
   const base=location.origin+location.pathname;
   const passQ=S.passcode?`&pass=${encodeURIComponent(S.passcode)}`:'';
   const link=`${base}?room=${t.roomCode}${passQ}`;
-  const txt=`我在「同路」开了同行共享房间（看彼此位置 + 记共同花费算 AA + AI 导攻略）：\n点链接用 Safari/Chrome 打开直接体验：\n${link}\n（房间码：${t.roomCode}）`;
+  const txt=`我在「同路」开了同行共享手账（看彼此小人位置 + 记共同花费算 AA + AI 导攻略）：\n用 Safari/Chrome 打开链接直接加入：\n${link}\n（房间码：${t.roomCode}）`;
   shareOrCopy('邀请加入同行共享',txt);
 }
-function leaveLocalRoom(){
+async function leaveLocalRoom(){
   const t=S.trip;if(!t?.roomCode)return;
-  if(!confirm('在本机断开与该共享房间的连接？（会先清除你在云端的位置；本机私密花费和行程会保留）'))return;
+  if(!(await uiConfirm('在本机断开与该共享房间的连接？（会先清除你在云端的位置；本机私密花费和行程会保留）')))return;
   stopAndClearLocation().finally(()=>{
     t.roomCode=null;t.locations=[];t.isOwner=true;save();updatePollTimer();render();
   });
@@ -1195,10 +1644,10 @@ function leaveLocalRoom(){
 
 /* ================= Gemini API with fallback ================= */
 const FALLBACK_MODELS=['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.5-flash-lite'];
-function ensureAIAccess(){
+async function ensureAIAccess(){
   if(S.key)return true;
   if(S.passcode)return true;
-  const p=prompt('请输入朋友分享的 AI 体验口令（输入一次即可免填 API Key 直接使用）：');
+  const p=await uiPrompt('请输入朋友分享的 AI 体验口令（输入一次即可免填 API Key 直接使用）：','');
   if(!p||!p.trim())return false;
   S.passcode=p.trim();localStorage.setItem('tl_pass',S.passcode);
   return true;
@@ -1245,7 +1694,7 @@ async function callWithFallback(parts,jsonMode){
       throw new Error('体验口令不正确，请重新点击并输入正确口令（或在首页设置填入自己的 Gemini Key）');
     }
     if(msg.includes('CLOUD_KEY_NOT_CONFIGURED')){
-      throw new Error('云端免 Key 通道尚未写入密钥，请先在首页「⚙️ 设置」填入 Gemini API Key');
+      throw new Error('云端免 Key 通道尚未写入密钥，请先在首页设置填入 Gemini API Key');
     }
     last={status:r.status,msg,model};
     const retryable=r.status===503||r.status===429||r.status===404||/high demand|overloaded|unavailable/i.test(msg);
@@ -1256,14 +1705,17 @@ async function callWithFallback(parts,jsonMode){
 async function saveSettings(test){
   S.key=$('k').value.trim();S.passcode=($('pcode')?.value||'').trim();S.model=$('m').value.trim()||'gemini-4-hydrogen';
   localStorage.setItem('tl_key',S.key);localStorage.setItem('tl_pass',S.passcode);localStorage.setItem('tl_model',S.model);
-  if(!test||(!S.key&&!S.passcode)){alert('已保存');render();return}
+  if(!test||(!S.key&&!S.passcode)){uiToast('设置已保存');render();return}
   try{
     const prev=S.model;const{model}=await callWithFallback([{text:'回复OK'}],false);
-    alert(model!==prev?`✅ AI 连接正常！首选模型繁忙，已自动切换到 ${model}。`:`✅ 保存成功，AI 连接正常（${model}）！`);
-  }catch(e){alert('已保存，但测试连接未通过：\n'+(e.message||e))}
+    await uiAlert(model!==prev?`AI 连接正常！首选模型繁忙，已自动切换到 ${model}。`:`保存成功，AI 连接正常（${model}）！`);
+  }catch(e){await uiAlert('已保存，但测试连接未通过：\n'+(e.message||e))}
   render();
 }
-function delTrip(id){if(!confirm('从本机删除这个行程及账本记录？'))return;S.trips=S.trips.filter(t=>t.id!==id);save();render()}
+async function delTrip(id){
+  if(!(await uiConfirm('从本机删除这本行程手账及里面的账单记录？')))return;
+  S.trips=S.trips.filter(t=>t.id!==id);save();render();
+}
 function openTrip(id,tab='route'){
   if(S.nav?.simTimer)clearInterval(S.nav.simTimer);
   S.nav=null;releaseWakeLock();
@@ -1271,8 +1723,8 @@ function openTrip(id,tab='route'){
   resetExpForm();go('trip');
   if(S.trip.roomCode)pullRoomQuiet();
 }
-function createLedgerOnly(){
-  const name=prompt('给账本/同行房间起个名字（例如：意大利四城同行）','意大利旅行账本');
+async function createLedgerOnly(){
+  const name=await uiPrompt('给账本/同行手账起个名字（例如：意大利四城同行）','意大利旅行账本');
   if(!name)return;
   const nick=S.savedNick||'我';
   const t=normTrip({id:uid(),created:Date.now(),title:name.trim(),city:'',summary:'旅行花费与同行共享',tips:[],days:[{label:'第1天',places:[]}],members:[nick],myName:nick,expenses:[],privateExpenses:[],rate:7.7});
@@ -1301,50 +1753,51 @@ function exploreHTML(){
   const spots=curExploreSpots();
   const pickedIdx=spots.map((_,i)=>i).filter(i=>S.exPicked[i]);
   const cityTips=S.exCity!=='AI'?CATALOG[S.exCity]?.tips||[]:[];
-  return `<div class="top"><button class="back" onclick="${S.exTarget!=='new'?`openTrip('${S.exTarget}')`:`go('home')`}">‹</button><b>🏛 浏览景点 · 勾选组路线</b></div>
-  <div class="wrap" style="padding-top:10px;padding-bottom:130px">
+  return `<div class="top"><button class="back" onclick="${S.exTarget!=='new'?`openTrip('${S.exTarget}')`:`go('home')`}">‹</button><b>${ic('history',18)} 逛景点手账 · 勾选组路线</b></div>
+  <div class="wrap" style="padding-top:10px;padding-bottom:136px">
     <div class="days" style="padding:0 0 8px">
-      ${cities.map(c=>`<span class="day ${S.exCity===c?'on':''}" onclick="switchExCity('${c}')">${c==='AI'?'🔍 其他城市 (AI)':c}</span>`).join('')}
+      ${cities.map(c=>`<span class="day ${S.exCity===c?'on':''}" onclick="switchExCity('${c}')">${c==='AI'?'其他城市 (AI)':c}</span>`).join('')}
     </div>
     ${S.exCity==='AI'?`<div class="card" style="margin-top:4px">
+      <div class="awning"></div>
       <label style="margin-top:0">输入你想去的城市，AI 生成必去景点与历史/门票介绍</label>
       <div style="display:flex;gap:8px;margin-top:6px">
         <input id="aiCity" value="${esc(S.exCustomCity)}" placeholder="如：米兰 / 比萨 / 慕尼黑 / 巴黎" style="margin-top:0" onkeydown="if(event.key==='Enter')fetchCitySpots()">
-        <button class="sbtn o" style="flex:none;padding:0 14px" ${S.busy?'disabled':''} onclick="fetchCitySpots()">${S.busy?'生成中…':'✨ 搜索'}</button>
+        <button class="sbtn o" style="flex:none;padding:0 14px" ${S.busy?'disabled':''} onclick="fetchCitySpots()">${S.busy?'生成中…':'搜索'}</button>
       </div>
       ${S.error?`<div class="err">${esc(S.error)}</div>`:''}
     </div>`:''}
     ${spots.length?`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
-      <span class="sub">点卡片勾选想去的景点（门票仅供参考）</span>
+      <span class="sub">点明信片勾选想去的地点（门票仅供参考）</span>
       <div style="display:flex;gap:6px">
         <button class="sbtn" onclick="curExploreSpots().forEach((_,i)=>S.exPicked[i]=true);render()">全选</button>
         <button class="sbtn" onclick="S.exPicked={};render()">清空</button>
       </div>
     </div>`:''}
     ${spots.map((p,i)=>spotCardHTML(p,i,!!S.exPicked[i],`S.exPicked[${i}]=!S.exPicked[${i}];render()`)).join('')}
-    ${cityTips.length?`<details open style="margin:14px 0 0"><summary>📌 ${esc(S.exCity)}出行注意事项</summary><ul>${cityTips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}
+    ${cityTips.length?`<details open style="margin:14px 0 0"><summary>${ic('bulb',17)} ${esc(S.exCity)}出行注意事项</summary><ul>${cityTips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}
   </div>
   <div class="dock"><div class="dock-in">
-    <div style="font-size:14px;font-weight:700;margin-right:auto">已选 <span style="color:var(--pri)">${pickedIdx.length}</span> 个</div>
-    <select id="exTargetSel" style="width:auto;margin:0;padding:8px 10px;font-size:13px" onchange="onTargetChange(this.value)">
+    <div style="font-size:14.5px;font-weight:900;margin-right:auto">已选 <span class="hand" style="color:var(--pri);font-size:20px">${pickedIdx.length}</span> 站</div>
+    <select id="exTargetSel" style="width:auto;margin:0;padding:7px 10px;font-size:13px;font-weight:700" onchange="onTargetChange(this.value)">
       <option value="new1" ${S.exTarget==='new'&&S.exDays===1?'selected':''}>新建 · 排 1 天</option>
       <option value="new2" ${S.exTarget==='new'&&S.exDays===2?'selected':''}>新建 · 排 2 天</option>
       <option value="new3" ${S.exTarget==='new'&&S.exDays===3?'selected':''}>新建 · 排 3 天</option>
-      ${S.trips.filter(t=>t.isOwner||!t.shareRoute).map(t=>`<option value="trip:${t.id}" ${S.exTarget===t.id?'selected':''}>➕ 加入：${esc(t.title.slice(0,12))}</option>`).join('')}
+      ${S.trips.filter(t=>t.isOwner||!t.shareRoute).map(t=>`<option value="trip:${t.id}" ${S.exTarget===t.id?'selected':''}>加入：${esc(t.title.slice(0,11))}</option>`).join('')}
     </select>
-    <button class="sbtn o" style="padding:9px 14px;font-size:14px;font-weight:700" ${!pickedIdx.length?'disabled':''} onclick="confirmExplorePick()">🗺 生成路线</button>
+    <button class="sbtn on" style="padding:8px 14px;font-size:14px" ${!pickedIdx.length?'disabled':''} onclick="confirmExplorePick()">${ic('map',16)} 生成路线</button>
   </div></div>`;
 }
 function spotCardHTML(p,idx,sel,onclickJs){
   return `<div class="spot ${sel?'sel':''}" onclick="${onclickJs}">
     <div class="spot-hd">
-      <div class="chk">${sel?'✓':''}</div>
+      <div class="chk">${sel?ic('check',15):''}</div>
       <div style="flex:1;min-width:0">
         <div class="pname">${esc(p.name)}</div>
         <div class="plocal">${esc(p.name_local||'')}</div>
-        <div><span class="tag">${esc(p.type||'景点')}</span>${p.duration?`<span class="tag">⏱ ${esc(p.duration)}</span>`:''}</div>
+        <div><span class="tag">${esc(p.type||'景点')}</span>${p.duration?`<span class="tag">${esc(p.duration)}</span>`:''}</div>
       </div>
-      <button class="sbtn" onclick="event.stopPropagation();speak('${esc((p.name+'。'+(p.history||p.desc||'')+'。'+(p.tips||'')).replace(/'/g,''))}')">🔊</button>
+      <button class="sbtn y" onclick="event.stopPropagation();speak('${esc((p.name+'。'+(p.history||p.desc||'')+'。'+(p.tips||'')).replace(/'/g,''))}')" title="语音讲解">${ic('speaker',16)}</button>
     </div>
     ${p.desc?`<div class="pdesc">${esc(p.desc)}</div>`:''}
     ${introBoxHTML(p)}
@@ -1353,9 +1806,9 @@ function spotCardHTML(p,idx,sel,onclickJs){
 function introBoxHTML(p){
   if(!p.history&&!p.ticket&&!p.tips)return '';
   return `<div class="intro">
-    ${p.history?`<div class="intro-row"><span class="intro-lbl">🏛 历史与看点：</span>${esc(p.history)}</div>`:''}
-    ${p.ticket?`<div class="intro-row"><span class="intro-lbl">🎫 门票与预约：</span>${esc(p.ticket)}</div>`:''}
-    ${p.tips?`<div class="intro-row"><span class="intro-lbl">⚠️ 注意事项：</span>${esc(p.tips)}</div>`:''}
+    ${p.history?`<div class="intro-row"><span class="intro-lbl">${ic('history',15)} 历史与看点：</span>${esc(p.history)}</div>`:''}
+    ${p.ticket?`<div class="intro-row"><span class="intro-lbl">${ic('ticket',15)} 门票与预约：</span>${esc(p.ticket)}</div>`:''}
+    ${p.tips?`<div class="intro-row"><span class="intro-lbl">${ic('bulb',15)} 注意事项：</span>${esc(p.tips)}</div>`:''}
     ${p.ticket?`<div class="intro-ref">* 门票与开放时间可能随淡旺季/节假日调整，请以官网或现场为准</div>`:''}
   </div>`;
 }
@@ -1366,7 +1819,7 @@ function onTargetChange(val){
 async function fetchCitySpots(){
   const city=($('aiCity')?.value||'').trim();
   if(!city){S.error='请输入城市名称';render();return}
-  if(!ensureAIAccess())return;
+  if(!(await ensureAIAccess()))return;
   S.exCustomCity=city;S.busy=true;S.error='';render();
   try{
     const prompt=`请为去「${city}」旅游的游客列出 8 个最值得去的代表性景点或地道体验地。
@@ -1411,19 +1864,21 @@ function confirmExplorePick(){
 }
 
 /* ================= Import Xiaohongshu Guide -> Preview & Pick ================= */
-const STEPS=['压缩攻略图片','AI 阅读攻略并补充历史/门票介绍','在地图上定位每个地点','展示景点清单供你确认'];
+const STEPS=['压缩攻略图片','AI 阅读攻略并补充历史/门票手账','在地图上定位每个地点','生成景点卡片供你勾选'];
 function newHTML(){
-  return `<div class="top"><button class="back" onclick="go('home')">‹</button><b>📕 导入小红书攻略</b></div>
+  return `<div class="top"><button class="back" onclick="go('home')">‹</button><b>${ic('map',18)} 导入小红书攻略</b></div>
   <div class="wrap" style="padding-top:8px">
-  <div class="card"><label style="margin-top:0">① 选择攻略截图（可多选，推荐 2–4 张干货图）</label>
+  <div class="card">
+    <div class="awning red"></div>
+    <label style="margin-top:2px">① 选择攻略截图（可多选，推荐 2–4 张含店名的图）</label>
     <input type="file" accept="image/*" multiple onchange="pickImages(this.files)">
     <div class="thumbs">${S.images.map(i=>`<img src="${i.url}">`).join('')}</div>
     <label>② 或者粘贴攻略正文文字（可与截图一起传）</label><textarea id="txt" rows="3" placeholder="从小红书复制正文粘贴到这里"></textarea>
     <label>③ 补充说明（可选）</label><input id="note" placeholder="例：12.27 在威尼斯玩一天，住火车站附近">
   </div>
-  ${S.busy?`<div class="card">${STEPS.map((s,i)=>`<div class="step ${i<S.step?'done':i===S.step?'cur':''}">${i<S.step?'✔':i===S.step?'⏳':'○'} ${s}</div>`).join('')}</div>`:''}
+  ${S.busy?`<div class="card">${STEPS.map((s,i)=>`<div class="step ${i<S.step?'done':i===S.step?'cur':''}">${i<S.step?'✓':i===S.step?'…':'○'} ${s}</div>`).join('')}</div>`:''}
   ${S.error?`<div class="err">${esc(S.error)}</div>`:''}
-  <button class="btn" ${S.busy?'disabled':''} onclick="analyze()">${S.busy?'AI 正在识别并补充景点介绍…':'✨ AI 识别景点（下一步可勾选组合）'}</button></div>`;
+  <button class="btn" ${S.busy?'disabled':''} onclick="analyze()">${ic('sparkle',18)} ${S.busy?'AI 正在阅读并整理手账…':'AI 识别景点（下一步可勾选组合）'}</button></div>`;
 }
 async function pickImages(files){const keep={t:$('txt')?.value,n:$('note')?.value};S.images=[];for(const f of files){S.images.push({file:f,url:URL.createObjectURL(f)})}render();$('txt').value=keep.t||'';$('note').value=keep.n||''}
 function compress(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const max=2200;let{width:w,height:h}=img;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
@@ -1445,7 +1900,7 @@ const PROMPT=`你是旅行攻略解析与导览助手。用户提供了小红书
 async function analyze(){
   const txt=$('txt').value.trim(),note=$('note').value.trim();
   if(!S.images.length&&!txt){S.error='请至少选一张截图或粘贴一段文字';render();return}
-  if(!ensureAIAccess())return;
+  if(!(await ensureAIAccess()))return;
   S.busy=true;S.error='';S.step=0;render();$('txt').value=txt;$('note').value=note;
   const keep=()=>{const t=$('txt'),n=$('note');if(t){t.value=txt;n.value=note}};
   try{
@@ -1470,18 +1925,18 @@ function previewHTML(){
   const allP=pv.data.days.flatMap(d=>d.places);
   const selCnt=allP.filter(p=>pv.picked[p.id]).length;
   return `<div class="top"><button class="back" onclick="go('new')">‹</button><b>确认景点 · ${esc(pv.data.title||'攻略预览')}</b></div>
-  <div class="wrap" style="padding-top:10px;padding-bottom:130px">
+  <div class="wrap" style="padding-top:10px;padding-bottom:136px">
     <div class="sub">AI 已提取 <b>${allP.length}</b> 个地点并附上介绍。勾选你想保留的地点：</div>
-    ${pv.data.days.map(d=>`<div style="margin-top:12px;font-weight:700;color:var(--pri)">${esc(d.label)}</div>
+    ${pv.data.days.map(d=>`<div style="margin-top:12px;font-weight:900;color:var(--pri)">${esc(d.label)}</div>
       ${d.places.map((p,i)=>spotCardHTML(p,i,!!pv.picked[p.id],`S.preview.picked['${p.id}']=!S.preview.picked['${p.id}'];render()`)).join('')}`).join('')}
   </div>
   <div class="dock"><div class="dock-in">
-    <div style="font-size:14px;font-weight:700;margin-right:auto">保留 <span style="color:var(--pri)">${selCnt}</span>/${allP.length} 个</div>
-    <select id="pvTarget" style="width:auto;margin:0;padding:8px 10px;font-size:13px">
-      <option value="new">🗺 生成新行程</option>
-      ${S.trips.filter(t=>t.isOwner||!t.shareRoute).map(t=>`<option value="${t.id}">➕ 并入：${esc(t.title.slice(0,12))}</option>`).join('')}
+    <div style="font-size:14.5px;font-weight:900;margin-right:auto">保留 <span class="hand" style="color:var(--pri);font-size:20px">${selCnt}</span>/${allP.length}</div>
+    <select id="pvTarget" style="width:auto;margin:0;padding:7px 10px;font-size:13px;font-weight:700">
+      <option value="new">生成新行程</option>
+      ${S.trips.filter(t=>t.isOwner||!t.shareRoute).map(t=>`<option value="${t.id}">并入：${esc(t.title.slice(0,11))}</option>`).join('')}
     </select>
-    <button class="sbtn o" style="padding:9px 14px;font-size:14px;font-weight:700" ${!selCnt?'disabled':''} onclick="confirmPreview()">确认生成</button>
+    <button class="sbtn on" style="padding:8px 14px;font-size:14px" ${!selCnt?'disabled':''} onclick="confirmPreview()">确认生成</button>
   </div></div>`;
 }
 function confirmPreview(){
@@ -1514,10 +1969,10 @@ async function geocode(p,city){
   p.lat=null;p.lng=null;p.geo='none';
 }
 async function enrichTripIntros(singlePlaceId){
-  if(!ensureAIAccess())return;
+  if(!(await ensureAIAccess()))return;
   const dList=activeDays(S.trip);
   const targets=dList.flatMap(d=>d.places).filter(p=>singlePlaceId?p.id===singlePlaceId:(!p.history||!p.ticket));
-  if(!targets.length){alert('所有景点都已有游览介绍啦！');return}
+  if(!targets.length){uiToast('所有景点都已有游览介绍啦');return}
   S.busy=true;render();
   try{
     const listStr=targets.map(p=>`{"id":"${p.id}","name":"${p.name}","name_local":"${p.name_local||''}","city":"${p.city||S.trip.city||''}"}`).join(',');
@@ -1531,11 +1986,11 @@ async function enrichTripIntros(singlePlaceId){
       if(p){if(it.history)p.history=it.history;if(it.ticket)p.ticket=it.ticket;if(it.tips&&(!p.tips||singlePlaceId))p.tips=it.tips;S.openIntro[p.id]=true}
     });
     save();if(S.trip.roomCode&&S.trip.isOwner&&S.trip.shareRoute)await pushRoomSettings();
-    S.busy=false;render();
-  }catch(e){S.busy=false;alert('补充介绍失败：'+(e.message||e));render()}
+    S.busy=false;uiToast('游览手账已补全');render();
+  }catch(e){S.busy=false;uiToast('补充介绍失败：'+(e.message||e));render()}
 }
 
-/* ================= Trip View (3 Tabs: Route | Companion Share | Expenses) ================= */
+/* ================= Trip View (3 Bookmark Tabs) ================= */
 let map=null,meMk=null;
 function placesOf(t){
   const ds=activeDays(t);
@@ -1553,47 +2008,47 @@ function tripHTML(){
   return `<div class="top">
     <button class="back" onclick="go('home')">‹</button>
     <b>${esc(t.title)}</b>
-    ${t.roomCode?`<button class="sbtn b" onclick="pullRoomQuiet(true)">${S.syncing?'同步中…':'🔄 同步'}</button>`:''}
-    ${t.isOwner?`<button class="sbtn" onclick="renameTrip()">改名</button>`:''}
+    ${t.roomCode?`<button class="sbtn b" onclick="pullRoomQuiet(true)">${ic('sync',14)} ${S.syncing?'…':'同步'}</button>`:''}
+    ${t.isOwner?`<button class="sbtn" onclick="renameTrip()">${ic('pencil',14)} 改名</button>`:''}
   </div>
   <div class="seg3">
-    <button class="${S.tab==='route'?'on':''}" onclick="S.tab='route';render()">🗺 路线 (${pCnt})</button>
-    <button class="${S.tab==='share'?'on':''}" onclick="S.tab='share';render()">🤝 同伴${t.roomCode?` (${locCnt}定位)`:''}</button>
-    <button class="${S.tab==='exp'?'on':''}" onclick="S.tab='exp';render()">💶 账本 (${fmtM(shownEur)})</button>
+    <button class="${S.tab==='route'?'on':''}" onclick="S.tab='route';render()">${ic('map',16)} 路线 (${pCnt})</button>
+    <button class="${S.tab==='share'?'on':''}" onclick="S.tab='share';render()">${ic('friends',16)} 同伴${t.roomCode?` (${locCnt})`:''}</button>
+    <button class="${S.tab==='exp'?'on':''}" onclick="S.tab='exp';render()">${ic('receipt',16)} 账本 (<span class="hand">${fmtM(shownEur)}</span>)</button>
   </div>
   <div class="tmain">${S.tab==='route'?routeTabHTML():S.tab==='share'?shareTabHTML():expenseTabHTML()}</div>`;
 }
 
 function navHudHTML(){
   const nv=S.nav;if(!nv)return'';
-  const cur=nv.steps[nv.stepIdx]||nv.steps[0]||{icon:'🚶',text:'步行前往',dist:0};
+  const cur=nv.steps[nv.stepIdx]||nv.steps[0]||{icon:'→',text:'步行前往',dist:0};
   const next=nv.steps[nv.stepIdx+1];
   const dNext=(S.me&&next?.loc)?Math.round(dist(S.me,{lat:next.loc[0],lng:next.loc[1]})):cur.dist;
   const headline=nv.arrived?`已到达：${nv.targetName}！`:(next&&dNext>0?`${dNext} 米后 · ${next.text}`:cur.text);
   const tp=nv.targetPlaceId?findP(nv.targetPlaceId):null;
   return `<div class="nav-hud">
     <div class="nav-main">
-      <div class="nav-ic" id="navIc">${nv.arrived?'🎉':cur.icon}</div>
+      <div class="nav-ic" id="navIc">${nv.arrived?'★':cur.icon}</div>
       <div style="flex:1;min-width:0">
         <div class="nav-step" id="navTx">${esc(headline)}</div>
         <div class="nav-meta" id="navMt">目标：${esc(nv.targetName)} · 剩余 ${fmtD(nv.remDist)}（约 ${fmtDur(nv.remSec)}）${nv.isPreviewOrigin?' · 起点：'+esc(nv.originLabel):''}</div>
       </div>
     </div>
-    ${nv.isPreviewOrigin?`<div style="font-size:11.5px;color:#fdba74;margin-top:6px">💡 当前不在目的地附近，已展示真实街道步行路线预览（到当地开启定位后将自动从你的实时位置导航）</div>`:''}
-    ${nv.hasFerry?`<div style="font-size:11.5px;color:#93c5fd;margin-top:4px">⛴ 注意：路线包含水上巴士/渡轮乘船航段</div>`:''}
+    ${nv.isPreviewOrigin?`<div style="font-size:11.5px;color:#F1CB67;margin-top:6px">当前不在目的地附近，已展示真实街巷步行路线预览（到当地开启定位后自动从你的实时位置导航）</div>`:''}
+    ${nv.hasFerry?`<div style="font-size:11.5px;color:#BEE0EC;margin-top:4px">路线包含水上巴士/渡轮乘船航段</div>`:''}
     <div class="nav-bar">
-      ${nv.arrived&&tp?`<button class="pri" onclick="toggleV('${tp.id}')">${tp.visited?'✓ 已打卡':'✓ 标记到过'}</button>
-        ${(tp.history||tp.desc)?`<button class="pri" onclick="speak('${esc((tp.name+'。'+(tp.history||tp.desc||'')+'。'+(tp.tips||'')).replace(/'/g,''))}')">🔊 听景点讲解</button>`:''}`:''}
-      <button class="${nv.simTimer?'pri':''}" onclick="toggleNavSim()">${nv.simTimer?'⏸ 暂停模拟':'▶ 模拟走一遍'}</button>
-      <button class="${nv.voice?'on':''}" onclick="S.nav.voice=!S.nav.voice;render()">${nv.voice?'🔊 语音开':'🔇 语音关'}</button>
-      <button onclick="S.nav.showSteps=!S.nav.showSteps;render()">📋 分步路书(${nv.steps.length})</button>
-      <a target="_blank" href="${gmaps(nv.dest,null,null,'transit')}">🚇 查公交/船</a>
-      <button onclick="stopNav()" style="margin-left:auto">✕ 退出</button>
+      ${nv.arrived&&tp?`<button class="pri" onclick="toggleV('${tp.id}')">${tp.visited?'✓ 已盖章':'盖打卡章'}</button>
+        ${(tp.history||tp.desc)?`<button class="pri" onclick="speak('${esc((tp.name+'。'+(tp.history||tp.desc||'')+'。'+(tp.tips||'')).replace(/'/g,''))}')">${ic('speaker',14)} 听讲解</button>`:''}`:''}
+      <button class="${nv.simTimer?'pri':''}" onclick="toggleNavSim()">${nv.simTimer?'暂停模拟':'▶ 模拟走一遍'}</button>
+      <button class="${nv.voice?'on':''}" onclick="S.nav.voice=!S.nav.voice;render()">${nv.voice?'语音开':'语音关'}</button>
+      <button onclick="S.nav.showSteps=!S.nav.showSteps;render()">路书(${nv.steps.length})</button>
+      <a target="_blank" href="${gmaps(nv.dest,null,null,'transit')}">${ic('tram',14)} 查公交/船</a>
+      <button onclick="stopNav()" style="margin-left:auto">退出</button>
     </div>
     ${nv.showSteps?`<div class="step-drawer">
       ${nv.steps.map((st,i)=>`<div class="step-item ${i===nv.stepIdx?'cur':''}" onclick="S.nav.stepIdx=${i};if(map&&S.nav.steps[${i}].loc)map.setView(S.nav.steps[${i}].loc,17);updateNavHudDom()">
-        <span>${st.icon} ${esc(st.text)}</span>
-        <span style="color:#a8a29e;flex:none">${st.dist?st.dist+'米':''}</span>
+        <span><b>${st.icon}</b> ${esc(st.text)}</span>
+        <span style="color:#C8D8CE;flex:none">${st.dist?st.dist+'米':''}</span>
       </div>`).join('')}
     </div>`:''}
   </div>`;
@@ -1605,43 +2060,43 @@ function legConnectorHTML(prevP,curP){
   const info=S.legInfo[key];
   const straight=dist(prevP,curP);
   if(straight>=15000){
-    return `<div class="leg-bar" id="leg_${prevP.id}_${curP.id}">🚆 距上一站 ${fmtD(straight)} · 建议乘火车/公交 <a target="_blank" href="${gmaps(curP,null,prevP,'transit')}" style="color:var(--blue);font-weight:600">查班次↗</a></div>`;
+    return `<div class="leg-bar" id="leg_${prevP.id}_${curP.id}">${ic('tram',15)} 距上一站 ${fmtD(straight)} · 建议乘火车/公交 <a target="_blank" href="${gmaps(curP,null,prevP,'transit')}" style="color:var(--pri);font-weight:900">查班次↗</a></div>`;
   }
   if(!info){
-    return `<div class="leg-bar" id="leg_${prevP.id}_${curP.id}">🚶 正在计算真实街道步行距离…（直线 ${fmtD(straight)}）</div>`;
+    return `<div class="leg-bar" id="leg_${prevP.id}_${curP.id}">${ic('walk',15)} 正在描绘街巷步行路线…（直线 ${fmtD(straight)}）</div>`;
   }
-  return `<div class="leg-bar" id="leg_${prevP.id}_${curP.id}">${info.hasFerry?'⛴ 含乘船/水上巴士':'🚶 真实街道步行'} <b>${fmtD(info.distance)}</b> · 约 <b>${fmtDur(info.duration)}</b></div>`;
+  return `<div class="leg-bar" id="leg_${prevP.id}_${curP.id}">${ic(info.hasFerry?'ferry':'walk',15)} ${info.hasFerry?'含水上巴士航段':'街巷步行'} <b>${fmtD(info.distance)}</b> · 约 <b>${fmtDur(info.duration)}</b></div>`;
 }
 
-/* ---------- Tab 1: Route & Places ---------- */
+/* ---------- Tab 1: Route & Postcard Places ---------- */
 function routeTabHTML(){
   const t=S.trip,ds=activeDays(t),tips=activeTips(t),list=placesOf(t);
   const readOnlyShared=!!(t.roomCode&&!t.isOwner&&t.shareRoute);
   const missingIntro=list.filter(({p})=>!p.history&&!p.ticket).length;
   let nearTxt='';
   if(S.me&&!S.nav){const cand=list.filter(x=>!x.p.visited&&x.p.lat!=null).map(x=>({...x,d:dist(S.me,x.p)})).sort((a,b)=>a.d-b.d)[0];
-    if(cand)nearTxt=`<div class="near">📍 离你最近的未去地点：<b>${esc(cand.p.name)}</b>（${fmtD(cand.d)}） <button class="sbtn o" style="margin-left:6px" onclick="startNavToPlace('${cand.p.id}')">🧭 程序内导航</button></div>`}
+    if(cand)nearTxt=`<div class="near">${ic('pin',15)} 离你最近未去：<b>${esc(cand.p.name)}</b>（${fmtD(cand.d)}） <button class="sbtn o" style="margin-left:6px" onclick="startNavToPlace('${cand.p.id}')">${ic('nav',14)} 导航</button></div>`}
   const todo=list.filter(x=>!x.p.visited&&x.p.lat!=null).map(x=>x.p);
   let n=0;
   return `${navHudHTML()}
-  <div style="position:relative"><div id="map"></div>${S.fixing?`<div class="fixing">👆 点地图设置「${esc(findP(S.fixing)?.name||'')}」位置 <u style="margin-left:6px;cursor:pointer" onclick="S.fixing=null;render()">取消</u></div>`:''}</div>
-  ${t.roomCode?`<div style="padding:8px 14px 0;font-size:12.5px;color:var(--muted)">
-    ${t.isOwner?(t.shareRoute?'🌐 已向同伴共享本路线（你的「📝记录」和「到过」仍仅自己可见）':'🔒 当前路线<b>未共享</b>给同伴（仅共享位置与共同花费，可在「🤝同伴」页开启）'):(t.shareRoute?'🌐 当前显示创建者共享的景点路线（你的「📝记录」和「到过」仅自己可见）':'🔒 创建者未共享路线，你可以在这里自由添加只属于你自己的个人景点')}
+  <div class="map-frame"><div id="map"></div>${S.fixing?`<div class="fixing">点地图设置「${esc(findP(S.fixing)?.name||'')}」位置 <u style="margin-left:6px;cursor:pointer" onclick="S.fixing=null;render()">取消</u></div>`:''}</div>
+  ${t.roomCode?`<div style="padding:8px 16px 0;font-size:12.5px;color:var(--muted)">
+    ${t.isOwner?(t.shareRoute?`${ic('globe',14)} 已向同伴共享本路线（你的私密笔记和打卡章仍仅自己可见）`:`${ic('lock',14)} 当前路线<b>未共享</b>给同伴（仅共享位置与共同花费，可在「同伴」页开启）`):(t.shareRoute?`${ic('globe',14)} 当前显示创建者共享的景点路线（你的私密笔记和打卡章仅自己可见）`:`${ic('lock',14)} 创建者未共享路线，你可自由添加只属于自己的个人景点`)}
   </div>`:''}
-  <div class="days"><span class="day ${S.day<0?'on':''}" onclick="S.day=-1;render()">全部</span>${ds.map((d,i)=>`<span class="day ${S.day===i?'on':''}" onclick="S.day=${i};render()">${esc(d.label||'第'+(i+1)+'天')}</span>`).join('')}</div>
+  <div class="days"><span class="day ${S.day<0?'on':''}" onclick="S.day=-1;render()">全部日程</span>${ds.map((d,i)=>`<span class="day ${S.day===i?'on':''}" onclick="S.day=${i};render()">${esc(d.label||'第'+(i+1)+'天')}</span>`).join('')}</div>
   <div class="acts">
-    <button class="sbtn ${S.watch!==null?'on':''}" onclick="toggleMe()">${S.watch!==null?'📍 本机定位中':'📍 我的位置'}</button>
-    <button class="sbtn" onclick="openAvatarStudio('trip')" style="padding:3px 9px 3px 5px">${avatarSVG(S.avatar,22)} 🎨形象${S.avatar.mood?'·'+esc(S.avatar.mood.slice(0,5)):''}</button>
-    ${todo.length?`<button class="sbtn o" onclick="startNavRemaining()">🧭 程序内全程步行导航</button>`:''}
-    ${!readOnlyShared?`<button class="sbtn b" onclick="openExplore('${t.id}')">＋ 选景点加入</button>`:''}
-    ${!readOnlyShared&&S.day>=0&&list.length>=3?`<button class="sbtn" onclick="reorder()">↕ 按距离重排</button>`:''}
-    ${!readOnlyShared&&missingIntro?`<button class="sbtn" ${S.busy?'disabled':''} onclick="enrichTripIntros()">${S.busy?'⏳ 补全中…':`✨ AI补全${missingIntro}处介绍`}</button>`:''}
-    <button class="sbtn" onclick="exportLog()">📤 导出记录</button>
+    <button class="sbtn ${S.watch!==null?'on':''}" onclick="toggleMe()">${ic('pin',15)} ${S.watch!==null?'定位已开':'我的位置'}</button>
+    <button class="sbtn y" onclick="openAvatarStudio('trip')" style="padding:3px 9px 3px 5px">${avatarSVG(S.avatar,22)} 形象${S.avatar.mood?'·'+esc(S.avatar.mood.slice(0,5)):''}</button>
+    ${todo.length?`<button class="sbtn o" onclick="startNavRemaining()">${ic('nav',15)} 全程步行导航</button>`:''}
+    ${!readOnlyShared?`<button class="sbtn b" onclick="openExplore('${t.id}')">＋ 选景点</button>`:''}
+    ${!readOnlyShared&&S.day>=0&&list.length>=3?`<button class="sbtn" onclick="reorder()">↕ 顺路重排</button>`:''}
+    ${!readOnlyShared&&missingIntro?`<button class="sbtn y" ${S.busy?'disabled':''} onclick="enrichTripIntros()">${ic('sparkle',15)} ${S.busy?'补全中…':`补全${missingIntro}处介绍`}</button>`:''}
+    <button class="sbtn" onclick="exportLog()">导出手账</button>
   </div>
   ${nearTxt}
   ${!list.length?`<div class="card" style="margin:12px 14px;text-align:center;color:var(--muted)">
-    ${t.roomCode&&!t.isOwner&&!t.shareRoute?'房间当前只共享「同伴位置」和「共同花费」，路线各自独立。<br>你也可以添加只属于你自己的景点：':'这个行程还没有景点。'}<br>
-    <button class="sbtn o" style="margin-top:8px" onclick="openExplore('${t.id}')">🏛 从景点库挑选加入</button>
+    ${t.roomCode&&!t.isOwner&&!t.shareRoute?'房间当前只共享「同伴位置」和「共同花费」，路线各自独立。<br>你也可以添加只属于自己的景点手账：':'这本手账还没有添加景点。'}<br>
+    <button class="sbtn on" style="margin-top:9px" onclick="openExplore('${t.id}')">${ic('history',15)} 从景点库挑选加入</button>
   </div>`:''}
   ${list.map(({p,di},idx)=>{
     n++;const warn=p.geo==='none'||p.geo==='ai'||p.confidence==='low';
@@ -1650,6 +2105,7 @@ function routeTabHTML(){
     const prevItem=(idx>0&&list[idx-1].di===di)?list[idx-1].p:null;
     return `${prevItem?legConnectorHTML(prevItem,p):''}
     <div class="place ${p.visited?'vis':''}" style="border-left-color:${COLORS[di%COLORS.length]}">
+    ${p.visited?`<div class="stamp-badge">VISITED · 已打卡</div>`:''}
     <div class="hd" onclick="focusP('${p.id}')">
       <div class="num" style="background:${COLORS[di%COLORS.length]}">${n}</div>
       <div style="flex:1;min-width:0">
@@ -1657,55 +2113,56 @@ function routeTabHTML(){
         <div class="plocal">${esc(p.name_local||'')}</div>
         <div>
           <span class="tag">${esc(p.type||'景点')}</span>
-          ${p.duration?`<span class="tag">⏱ ${esc(p.duration)}</span>`:''}
-          ${p.geo==='manual'?'<span class="tag m">已手动定位</span>':warn?`<span class="tag w">⚠️ ${p.geo==='none'?'没找到位置':'位置待确认'}</span>`:''}
+          ${p.duration?`<span class="tag">${esc(p.duration)}</span>`:''}
+          ${p.geo==='manual'?'<span class="tag m">已手动定位</span>':warn?`<span class="tag w">${p.geo==='none'?'未找到位置':'位置待确认'}</span>`:''}
         </div>
       </div>
-      ${(hasIntro||p.tips)?`<button class="sbtn" onclick="event.stopPropagation();speak('${esc((p.name+'。'+(p.history||p.desc||'')+'。'+(p.tips||'')).replace(/'/g,''))}')">🔊 讲解</button>`:''}
+      ${(hasIntro||p.tips)?`<button class="sbtn y" onclick="event.stopPropagation();speak('${esc((p.name+'。'+(p.history||p.desc||'')+'。'+(p.tips||'')).replace(/'/g,''))}')">${ic('speaker',15)}</button>`:''}
     </div>
     ${p.desc?`<div class="pdesc">${esc(p.desc)}</div>`:''}
-    ${hasIntro&&open?introBoxHTML(p):(!hasIntro&&p.tips?`<div class="ptips">💡 ${esc(p.tips)}</div>`:'')}
-    ${p.note?`<div class="pnote">🔒 私密笔记：${esc(p.note)}</div>`:''}
+    ${hasIntro&&open?introBoxHTML(p):(!hasIntro&&p.tips?`<div class="ptips">${ic('bulb',14)} ${esc(p.tips)}</div>`:'')}
+    ${p.note?`<div class="pnote">${ic('lock',14)} 私密手记：${esc(p.note)}</div>`:''}
     <div class="pbtns">
-      ${p.lat!=null?`<button class="sbtn o" onclick="startNavToPlace('${p.id}')">🧭 程序内导航</button>
-      <a class="sbtn" target="_blank" href="${gmaps(p,null,null,'transit')}" title="查公交/水上巴士或用谷歌地图打开">🚇 公交/谷歌↗</a>`:''}
-      <button class="sbtn ${p.visited?'on':''}" onclick="toggleV('${p.id}')">${p.visited?'✓ 到过':'到过'}</button>
-      ${hasIntro?`<button class="sbtn" onclick="S.openIntro['${p.id}']=!${open};render()">${open?'收起介绍':'📖 展开介绍'}</button>`:(!readOnlyShared?`<button class="sbtn b" ${S.busy?'disabled':''} onclick="enrichTripIntros('${p.id}')">${S.busy?'…':'✨ AI游览介绍'}</button>`:'')}
-      <button class="sbtn" onclick="quickExpenseFromPlace('${p.id}')">💶 记花费</button>
-      <button class="sbtn" onclick="noteP('${p.id}')">📝 私密记录</button>
-      ${!readOnlyShared?`<button class="sbtn" onclick="S.fixing='${p.id}';render();window.scrollTo(0,0)">📌 改位置</button>
+      ${p.lat!=null?`<button class="sbtn o" onclick="startNavToPlace('${p.id}')">${ic('nav',14)} 程序内导航</button>
+      <a class="sbtn" target="_blank" href="${gmaps(p,null,null,'transit')}">${ic('tram',14)} 公交/谷歌↗</a>`:''}
+      <button class="sbtn ${p.visited?'on':''}" onclick="toggleV('${p.id}')">${p.visited?'✓ 已打卡':'打卡到过'}</button>
+      ${hasIntro?`<button class="sbtn" onclick="S.openIntro['${p.id}']=!${open};render()">${open?'收起手账':'展开手账'}</button>`:(!readOnlyShared?`<button class="sbtn y" ${S.busy?'disabled':''} onclick="enrichTripIntros('${p.id}')">${ic('sparkle',14)} ${S.busy?'…':'补全介绍'}</button>`:'')}
+      <button class="sbtn" onclick="quickExpenseFromPlace('${p.id}')">${ic('receipt',14)} 记花费</button>
+      <button class="sbtn" onclick="noteP('${p.id}')">${ic('pencil',14)} 私密手记</button>
+      ${!readOnlyShared?`<button class="sbtn" onclick="S.fixing='${p.id}';render();window.scrollTo(0,0)">${ic('pin',14)} 改位置</button>
       <button class="sbtn" onclick="moveP('${p.id}',-1)">↑</button>
       <button class="sbtn" onclick="moveP('${p.id}',1)">↓</button>
-      <button class="sbtn" onclick="delP('${p.id}')">🗑</button>`:''}
+      <button class="sbtn" onclick="delP('${p.id}')">${ic('trash',14)}</button>`:''}
     </div></div>`}).join('')}
-  ${tips?.length?`<details open><summary>📌 行程通用注意事项</summary><ul>${tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}`;
+  ${tips?.length?`<details open><summary>${ic('bulb',17)} 行程通用注意事项</summary><ul>${tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}`;
 }
 
-/* ---------- Tab 2: Companion Sharing (Locations + Privacy Controls) ---------- */
+/* ---------- Tab 2: Companion Sharing ---------- */
 function shareTabHTML(){
   const t=S.trip;
   if(!t.roomCode){
     const defNick=t.myName&&t.myName!=='我'?t.myName:S.savedNick;
     return `<div style="padding:4px 14px 40px">
       <div class="card">
-        <h2>🤝 开启同伴共享房间</h2>
-        <div class="sub">生成一个专属房间链接/口令发给同伴，不用注册账号就能一起看位置、记共同账单。</div>
+        <div class="awning sky"></div>
+        <h2>${ic('friends',20)} 开启同伴共享手账</h2>
+        <div class="sub">生成一个专属房间链接发给同伴，不用注册账号就能在地图上看彼此的手绘小人位置、记共同账单。</div>
         <div class="priv-box">
-          <b>🔐 你的信息边界严格受控：</b><br>
-          ✅ <b>默认共享</b>：同伴各自主动开启的位置 + 共同/AA 花费<br>
-          🔘 <b>可选开关</b>：是否把本行程的景点路线共享给同伴（默认关闭）<br>
-          🔒 <b>绝不共享</b>：你的「私密个人花费」、「📝私密记录」、其他行程与 API Key
+          <b>${ic('lock',15)} 你的信息边界严格受控：</b><br>
+          • <b>默认共享</b>：各自主动开启的小人位置 + 共同/AA 花费<br>
+          • <b>可选开关</b>：是否把本行程的景点路线共享给同伴（默认关闭）<br>
+          • <b>绝不共享</b>：你的「私密个人花费」、「私密手记」、其他行程与密钥
         </div>
-        <label>你在房间里的昵称（别填“我”，方便同伴认出你）</label>
+        <label>你在房间里的昵称（方便同伴在地图和账单上认出你）</label>
         <input id="cNick" value="${esc(defNick)}" placeholder="例如：小盛">
         <div class="sw-row" style="margin-top:10px">
           <div>
-            <b style="font-size:14px">🗺 同时共享本行程的景点路线</b>
+            <b style="font-size:14px">${ic('map',15)} 同时共享本行程的景点路线</b>
             <div class="sub">关闭时各看各的景点，只共享位置与共同花费（创建后也可随时开关）</div>
           </div>
           <input id="cShareRoute" type="checkbox" style="width:22px;height:22px;margin:0">
         </div>
-        <button class="btn" ${S.busy?'disabled':''} onclick="createRoomForTrip()">${S.busy?'正在创建房间…':'🚀 创建共享房间'}</button>
+        <button class="btn m" ${S.busy?'disabled':''} onclick="createRoomForTrip()">${S.busy?'正在创建房间…':'开启同行共享房间'}</button>
       </div>
     </div>`;
   }
@@ -1713,72 +2170,69 @@ function shareTabHTML(){
   const isLive=S.liveLocWatch!==null&&S.liveLocRoom===t.roomCode;
   const myCloudLoc=(t.locations||[]).find(l=>l.member_name===t.myName);
   return `<div style="padding:4px 14px 40px">
-    <!-- Invite & Room Info Card -->
     <div class="card" style="margin-top:6px">
+      <div class="awning sky"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <div>
           <div class="sub">房间码（发给同伴输入或直接发邀请链接）</div>
           <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
             <span class="rcode">${esc(t.roomCode)}</span>
-            <button class="sbtn o" onclick="copyInviteLink()">🔗 复制邀请链接</button>
+            <button class="sbtn o" onclick="copyInviteLink()">${ic('link',14)} 复制邀请链接</button>
           </div>
         </div>
         <div style="text-align:right">
-          <span class="tag ${t.isOwner?'o':'m'}" style="${t.isOwner?'background:var(--pri-bg);color:var(--pri)':''}">${t.isOwner?'👑 创建者':'👤 同伴'}：<b>${esc(t.myName)}</b></span>
+          <span class="tag ${t.isOwner?'ok':'m'}">${t.isOwner?'创建者':'同伴'}：<b>${esc(t.myName)}</b></span>
           <div class="sub">共 ${t.members.length} 人：${esc(t.members.join('、'))}</div>
         </div>
       </div>
 
       ${t.isOwner?`<div class="sw-row" style="margin-top:10px;padding-bottom:2px">
         <div>
-          <b style="font-size:14px">🗺 共享本行程的景点路线给同伴</b>
-          <div class="sub">${t.shareRoute?'已开启：同伴可看景点路线（不含你的私密笔记）；关闭即从云端清空路线':'已关闭：仅共享彼此位置与共同花费，景点路线完全私密'}</div>
+          <b style="font-size:14px">${ic('map',15)} 共享本行程的景点路线给同伴</b>
+          <div class="sub">${t.shareRoute?'已开启：同伴可看景点路线（不含你的私密手记）；关闭即从云端清空路线':'已关闭：仅共享彼此位置与共同花费，景点路线完全私密'}</div>
         </div>
         <button class="toggle ${t.shareRoute?'on':''}" onclick="pushRoomSettings(!S.trip.shareRoute)" aria-label="切换路线共享"></button>
-      </div>`:`<div class="sub" style="margin-top:8px;padding-top:8px;border-top:1px solid #f5f5f4">
-        ${t.shareRoute?'🌐 创建者已共享本行程景点路线（你在景点上记的笔记仅自己可见）':'🔒 创建者未开启路线共享，当前房间仅共享「同伴位置」与「共同花费」'}
+      </div>`:`<div class="sub" style="margin-top:8px;padding-top:8px;border-top:1.5px dashed var(--soft-bd)">
+        ${t.shareRoute?`${ic('globe',14)} 创建者已共享本行程景点路线（你在景点上写的手记仅自己可见）`:`${ic('lock',14)} 创建者未开启路线共享，当前房间仅共享「同伴位置」与「共同花费」`}
       </div>`}
     </div>
 
-    <!-- My Avatar & Quick Mood Card -->
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
         <div style="display:flex;align-items:center;gap:10px">
-          <div style="border:2.5px solid ${esc(S.avatar.ring)};border-radius:50%;padding:1px">${avatarSVG(S.avatar,42)}</div>
+          <div style="border:2px solid var(--ink);border-radius:50%;background:var(--card)">${avatarSVG(S.avatar,44)}</div>
           <div>
-            <b style="font-size:15px">${esc(t.myName)} 的地图形象</b>
-            <div class="sub">${S.avatar.mood?'当前状态：'+esc(S.avatar.mood):'未挂心情气泡'}</div>
+            <b style="font-size:15px">${esc(t.myName)} 的地图小人与心情</b>
+            <div class="sub">${S.avatar.mood?'头顶气泡：'+esc(S.avatar.mood):'未挂心情气泡'}</div>
           </div>
         </div>
-        <button class="sbtn o" onclick="openAvatarStudio('trip')">🎨 DIY捏脸</button>
+        <button class="sbtn y" onclick="openAvatarStudio('trip')">${ic('palette',15)} 捏形象</button>
       </div>
       <div class="chips" style="margin-top:8px">
-        ${MOOD_PRESETS.slice(0,7).map(([m,ex])=>`<span class="chip ${S.avatar.mood===m?'on':''}" style="font-size:12px;padding:4px 9px" onclick="quickSetMood('${m}','${ex||''}')">${m||'🚫 清空气泡'}</span>`).join('')}
+        ${MOOD_PRESETS.slice(0,7).map(([m,ex])=>`<span class="chip ${S.avatar.mood===m?'on':''}" style="font-size:12px;padding:4px 9px" onclick="quickSetMood('${m}','${ex||''}')">${m||'清空气泡'}</span>`).join('')}
       </div>
     </div>
 
-    <!-- My Location Privacy Control Card -->
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <h2>📍 我的位置共享</h2>
-        <span class="tag ${isLive?'ok':myCloudLoc?'m':''}">${isLive?'🟢 持续实时共享中':myCloudLoc?`🔵 已报单次位置 (${timeAgo(myCloudLoc.updated_at)})`:'⚪ 未共享（同伴不可见）'}</span>
+        <h2>${ic('pin',18)} 我的位置共享开关</h2>
+        <span class="tag ${isLive?'ok':myCloudLoc?'m':''}">${isLive?'持续实时共享中':myCloudLoc?`已报单次位置 (${timeAgo(myCloudLoc.updated_at)})`:'未共享（同伴不可见）'}</span>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+      <div style="display:flex;align-items:center;gap:7px;margin-top:8px;flex-wrap:wrap">
         <span class="sub" style="margin:0">自动过期：</span>
         ${[[120,'2小时'],[720,'今天(12h)'],[0,'不过期']].map(([m,lbl])=>`<span class="chip ${(t.locTtl||120)===m?'bOn':''}" style="padding:3px 9px;font-size:12px" onclick="S.trip.locTtl=${m};save();render()">${lbl}</span>`).join('')}
       </div>
       <div class="grid2" style="margin-top:10px">
-        <button class="btn b" style="margin-top:0;padding:11px 8px;font-size:14px" ${S.busy?'disabled':''} onclick="sendLocationOnce()">📍 发一次当前位置</button>
-        <button class="btn ${isLive?'r':''}" style="margin-top:0;padding:11px 8px;font-size:14px" onclick="toggleLiveLocation()">${isLive?'⏹ 停止持续共享':'🛰 开启持续实时共享'}</button>
+        <button class="btn b" style="margin-top:0;padding:11px 8px;font-size:14px" ${S.busy?'disabled':''} onclick="sendLocationOnce()">${ic('pin',16)} 发一次当前位置</button>
+        <button class="btn ${isLive?'r':'m'}" style="margin-top:0;padding:11px 8px;font-size:14px" onclick="toggleLiveLocation()">${isLive?'停止持续共享':'开启持续实时共享'}</button>
       </div>
-      ${!isLive&&myCloudLoc?`<button class="btn r" style="margin-top:8px;padding:10px;font-size:13.5px" onclick="stopAndClearLocation()">🗑 从云端清除我的单次位置</button>`:''}
+      ${!isLive&&myCloudLoc?`<button class="btn r" style="margin-top:8px;padding:10px;font-size:13.5px" onclick="stopAndClearLocation()">从云端清除我的单次位置</button>`:''}
     </div>
 
-    <!-- Companion Live Map & List -->
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <h2>🗺 同伴位置地图（${t.locations.length}/${t.members.length} 人可见）</h2>
-        <button class="sbtn" onclick="pullRoomQuiet(true)">🔄 刷新位置</button>
+        <h2>${ic('map',18)} 同伴位置地图（${t.locations.length}/${t.members.length} 人可见）</h2>
+        <button class="sbtn" onclick="pullRoomQuiet(true)">${ic('sync',14)} 刷新</button>
       </div>
       <div id="smap"></div>
       <div style="margin-top:8px">
@@ -1788,12 +2242,12 @@ function shareTabHTML(){
           const d=(loc&&myLoc&&m!==t.myName)?dist(myLoc,loc):null;
           const mAv=m===t.myName?S.avatar:normAvatar(loc?.avatar||t.memberAvatars?.[m]||fallbackPeerAvatar(m));
           return `<div class="exp-row">
-            <div style="border:2px solid ${esc(mAv.ring)};border-radius:50%;flex:none">${avatarSVG(mAv,36)}</div>
+            <div style="border:2px solid var(--ink);border-radius:50%;flex:none;background:var(--card)">${avatarSVG(mAv,38)}</div>
             <div style="flex:1;min-width:0">
-              <div style="font-weight:700">${esc(m)}${m===t.myName?' (我)':''} ${mAv.mood?`<span class="tag" style="background:var(--pri-bg);color:var(--pri)">${esc(mAv.mood)}</span>`:''}</div>
-              <div class="sub">${loc?`${loc.mode==='live'?'🟢 实时共享':'🔵 单次位置'} · ${timeAgo(loc.updated_at)}${d!==null?' · 距你约 '+fmtD(d):''}`:'⚪ 暂未共享位置'}</div>
+              <div style="font-weight:900">${esc(m)}${m===t.myName?' (我)':''} ${mAv.mood?`<span class="tag ok" style="margin:0 0 0 4px">${esc(mAv.mood)}</span>`:''}</div>
+              <div class="sub">${loc?`${loc.mode==='live'?'实时共享':'单次位置'} · ${timeAgo(loc.updated_at)}${d!==null?' · 距你约 '+fmtD(d):''}`:'暂未共享位置'}</div>
             </div>
-            ${loc&&m!==t.myName?`<button class="sbtn o" onclick="startNavToCompanion('${esc(m).replace(/'/g,"\\'")}',${loc.lat},${loc.lng})">🧭 导航找TA</button>`:''}
+            ${loc&&m!==t.myName?`<button class="sbtn o" onclick="startNavToCompanion('${esc(m).replace(/'/g,"\\'")}',${loc.lat},${loc.lng})">${ic('nav',14)} 找TA</button>`:''}
           </div>`;
         }).join('')}
       </div>
@@ -1816,52 +2270,46 @@ function initMap(containerId='map',showPlaces=true){
   if(showPlaces){
     const list=placesOf(t);let n=0;
     list.forEach(({p,di})=>{n++;if(p.lat==null)return;const c=COLORS[di%COLORS.length];
-      L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:`<div class="mk" style="background:${p.visited?'#9ca3af':c}">${n}</div>`,iconSize:[28,28],iconAnchor:[14,14]})})
-        .addTo(map).bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.name_local||'')}${p.ticket?'<br>🎫 '+esc(p.ticket):''}<br><button class="sbtn o" style="margin-top:5px" onclick="startNavToPlace('${p.id}')">🧭 程序内步行导航</button> <a class="sbtn" style="margin-top:5px" target="_blank" href="${gmaps(p,null,null,'transit')}">🚇 公交↗</a>`);
+      L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:`<div class="mk" style="background:${p.visited?'#A59B8F':c}">${n}</div>`,iconSize:[30,30],iconAnchor:[15,15]})})
+        .addTo(map).bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.name_local||'')}${p.ticket?'<br>'+esc(p.ticket):''}<br><button class="sbtn o" style="margin-top:6px" onclick="startNavToPlace('${p.id}')">程序内步行导航</button> <a class="sbtn" style="margin-top:6px" target="_blank" href="${gmaps(p,null,null,'transit')}">公交↗</a>`);
       (byDayPlaces[di]=byDayPlaces[di]||[]).push(p);pts.push([p.lat,p.lng])});
   }
-  // If active in-app navigation is running, highlight the active navigation street polyline!
   if(S.nav?.coords?.length&&containerId==='map'){
-    // Still render background day polylines subtly, and render active nav path brightly on top
     Object.entries(byDayPlaces).forEach(([di,ps])=>{
       L.polyline(ps.map(p=>[p.lat,p.lng]),{color:COLORS[di%COLORS.length],weight:3,opacity:.28,dashArray:'5 7'}).addTo(routeLayerGroup);
     });
-    L.polyline(S.nav.coords,{color:'#fff',weight:9,opacity:.9}).addTo(map);
-    const navLine=L.polyline(S.nav.coords,{color:'#2563eb',weight:6,opacity:.95}).addTo(map);
+    L.polyline(S.nav.coords,{color:'#3E3733',weight:9,opacity:.85}).addTo(map);
+    const navLine=L.polyline(S.nav.coords,{color:'#3F8F6B',weight:5.5,opacity:1}).addTo(map);
     S.nav.coords.forEach(c=>pts.push(c));
-    // Start marker if preview origin
     const stPt=S.nav.coords[0];
-    if(stPt)L.circleMarker(stPt,{radius:6,color:'#fff',weight:2,fillColor:'#059669',fillOpacity:1}).addTo(map).bindPopup('导航起点：'+esc(S.nav.originLabel));
+    if(stPt)L.circleMarker(stPt,{radius:6,color:'#3E3733',weight:2,fillColor:'#F1CB67',fillOpacity:1}).addTo(map).bindPopup('导航起点：'+esc(S.nav.originLabel));
     navLine.bringToFront();
   }else if(showPlaces){
-    // Draw placeholder dashed lines first, then asynchronously upgrade to real street walking routes!
     Object.entries(byDayPlaces).forEach(([di,ps])=>{
-      if(ps.length>=2)L.polyline(ps.map(p=>[p.lat,p.lng]),{color:COLORS[di%COLORS.length],weight:3,opacity:.4,dashArray:'6 8'}).addTo(routeLayerGroup);
+      if(ps.length>=2)L.polyline(ps.map(p=>[p.lat,p.lng]),{color:COLORS[di%COLORS.length],weight:3,opacity:.45,dashArray:'6 8'}).addTo(routeLayerGroup);
     });
     drawRealStreetRoutes(byDayPlaces);
   }
 
-  // Overlay companion locations with their custom DIY SVG Avatars & Mood bubbles!
-  const meInCloud=(t.locations||[]).some(l=>l.member_name===t.myName);
   (t.locations||[]).forEach(loc=>{
     if(loc.lat==null||loc.lng==null)return;
     const isMe=loc.member_name===t.myName;
-    if(isMe&&S.me)return; // use live local S.me marker below so simulation/navigation moves smoothly
+    if(isMe&&S.me)return;
     const av=isMe?S.avatar:normAvatar(loc.avatar||t.memberAvatars?.[loc.member_name]||fallbackPeerAvatar(loc.member_name));
-    L.marker([loc.lat,loc.lng],{zIndexOffset:isMe?1000:920,icon:L.divIcon({className:'',html:mapAvatarPinHTML(av,loc.member_name,loc.mode==='live'),iconSize:[44,50],iconAnchor:[22,48]})})
-      .addTo(map).bindPopup(`<b>${esc(loc.member_name)}</b>${av.mood?' · '+esc(av.mood):''}<br><span style="font-size:12px;color:#666">${loc.mode==='live'?'实时共享':'单次位置'} · ${timeAgo(loc.updated_at)}</span>${!isMe?`<br><button class="sbtn o" style="margin-top:5px" onclick="startNavToCompanion('${esc(loc.member_name).replace(/'/g,"\\'")}',${loc.lat},${loc.lng})">🧭 程序内导航找TA</button>`:''}`);
+    L.marker([loc.lat,loc.lng],{zIndexOffset:isMe?1000:920,icon:L.divIcon({className:'',html:mapAvatarPinHTML(av,loc.member_name,loc.mode==='live'),iconSize:[46,52],iconAnchor:[23,50]})})
+      .addTo(map).bindPopup(`<b>${esc(loc.member_name)}</b>${av.mood?' · '+esc(av.mood):''}<br><span style="font-size:12px;color:#666">${loc.mode==='live'?'实时共享':'单次位置'} · ${timeAgo(loc.updated_at)}</span>${!isMe?`<br><button class="sbtn o" style="margin-top:6px" onclick="startNavToCompanion('${esc(loc.member_name).replace(/'/g,"\\'")}',${loc.lat},${loc.lng})">程序内导航找TA</button>`:''}`);
     pts.push([loc.lat,loc.lng]);
   });
   if(S.me){
     const myLabel=t.roomCode?t.myName:'我';
-    meMk=L.marker([S.me.lat,S.me.lng],{zIndexOffset:1000,icon:L.divIcon({className:'',html:mapAvatarPinHTML(S.avatar,myLabel,true),iconSize:[44,50],iconAnchor:[22,48]})})
-      .addTo(map).bindPopup(`<b>${esc(myLabel)}</b>${S.avatar.mood?' · '+esc(S.avatar.mood):''}<br><button class="sbtn o" style="margin-top:5px" onclick="openAvatarStudio('trip')">🎨 换形象 / 心情</button>`);
+    meMk=L.marker([S.me.lat,S.me.lng],{zIndexOffset:1000,icon:L.divIcon({className:'',html:mapAvatarPinHTML(S.avatar,myLabel,true),iconSize:[46,52],iconAnchor:[23,50]})})
+      .addTo(map).bindPopup(`<b>${esc(myLabel)}</b>${S.avatar.mood?' · '+esc(S.avatar.mood):''}<br><button class="sbtn y" style="margin-top:6px" onclick="openAvatarStudio('trip')">换形象 / 心情</button>`);
     pts.push([S.me.lat,S.me.lng]);
   }
   if(S.nav?.coords?.length&&containerId==='map'){
     map.fitBounds(S.nav.coords,{padding:[40,40],maxZoom:17});
   }else if(pts.length){
-    map.fitBounds(pts,{padding:[36,36],maxZoom:16});
+    map.fitBounds(pts,{padding:[38,38],maxZoom:16});
   }else{
     map.setView([43.0,12.4],6);
   }
@@ -1877,7 +2325,6 @@ async function drawRealStreetRoutes(byDayPlaces){
   for(const [di,ps] of Object.entries(byDayPlaces)){
     if(ps.length<2)continue;
     const color=COLORS[di%COLORS.length];
-    // Split into walkable chains (<15km between consecutive stops)
     let chain=[ps[0]];
     const flushChain=async(ch)=>{
       if(ch.length<2)return;
@@ -1888,7 +2335,7 @@ async function drawRealStreetRoutes(byDayPlaces){
           const a=ch[i],b=ch[i+1];
           S.legInfo[a.id+'->'+b.id]=leg;
           const el=$('leg_'+a.id+'_'+b.id);
-          if(el)el.innerHTML=`${leg.hasFerry?'⛴ 含乘船/水上巴士':'🚶 真实街道步行'} <b>${fmtD(leg.distance)}</b> · 约 <b>${fmtDur(leg.duration)}</b>`;
+          if(el)el.innerHTML=`${ic(leg.hasFerry?'ferry':'walk',15)} ${leg.hasFerry?'含水上巴士航段':'街巷步行'} <b>${fmtD(leg.distance)}</b> · 约 <b>${fmtDur(leg.duration)}</b>`;
         });
       }catch(e){
         segmentsToDraw.push({coords:ch.map(p=>[p.lat,p.lng]),color,dashed:true});
@@ -1908,14 +2355,14 @@ async function drawRealStreetRoutes(byDayPlaces){
   if(seq!==routeRenderSeq||!map||!routeLayerGroup||S.nav)return;
   routeLayerGroup.clearLayers();
   segmentsToDraw.forEach(seg=>{
-    if(!seg.dashed)L.polyline(seg.coords,{color:'#fff',weight:7,opacity:.75}).addTo(routeLayerGroup);
-    L.polyline(seg.coords,{color:seg.color,weight:seg.dashed?3:4.5,opacity:seg.dashed?.55:.9,dashArray:seg.dashed?'6 8':null}).addTo(routeLayerGroup);
+    if(!seg.dashed)L.polyline(seg.coords,{color:'#FFFDF7',weight:7.5,opacity:.85}).addTo(routeLayerGroup);
+    L.polyline(seg.coords,{color:seg.color,weight:seg.dashed?3:4.8,opacity:seg.dashed?.6:.95,dashArray:seg.dashed?'6 8':null}).addTo(routeLayerGroup);
   });
 }
 
 function findP(id){for(const d of activeDays(S.trip))for(const p of d.places)if(p.id===id)return p;for(const d of S.trip.days)for(const p of d.places)if(p.id===id)return p}
 function findLoc(id){for(const d of S.trip.days){const i=d.places.findIndex(p=>p.id===id);if(i>=0)return{d,i}}}
-function focusP(id){const p=findP(id);if(!p||p.lat==null){alert('这个地点还没有坐标');return}window.scrollTo({top:0,behavior:'smooth'});map?.setView([p.lat,p.lng],17)}
+function focusP(id){const p=findP(id);if(!p||p.lat==null){uiToast('这个地点还没有坐标');return}window.scrollTo({top:0,behavior:'smooth'});map?.setView([p.lat,p.lng],17)}
 function toggleV(id){
   const t=S.trip;
   if(t.roomCode&&!t.isOwner&&t.shareRoute){
@@ -1926,9 +2373,9 @@ function toggleV(id){
   }
   save();render();
 }
-function noteP(id){
+async function noteP(id){
   const t=S.trip,p=findP(id);if(!p)return;
-  const v=prompt('🔒 私密记录（仅保存在你自己的手机，不会同步给同伴）',p.note||'');
+  const v=await uiPrompt('私密手记（仅保存在你自己的手机，不会同步给同伴）',p.note||'');
   if(v===null)return;
   if(t.roomCode&&!t.isOwner&&t.shareRoute){
     const cur=t.localPlaceState[id]||{};
@@ -1939,23 +2386,23 @@ function noteP(id){
   save();render();
 }
 function moveP(id,k){const loc=findLoc(id);if(!loc)return;const{d,i}=loc,j=i+k;if(j<0||j>=d.places.length)return;[d.places[i],d.places[j]]=[d.places[j],d.places[i]];save();if(S.trip.roomCode&&S.trip.isOwner&&S.trip.shareRoute)pushRoomSettings();render()}
-function delP(id){if(!confirm('从行程中移除这个地点？'))return;const loc=findLoc(id);if(!loc)return;loc.d.places.splice(loc.i,1);save();if(S.trip.roomCode&&S.trip.isOwner&&S.trip.shareRoute)pushRoomSettings();render()}
-function renameTrip(){const v=prompt('修改名称',S.trip.title);if(v){S.trip.title=v.trim();save();if(S.trip.roomCode&&S.trip.isOwner)pushRoomSettings();render()}}
+async function delP(id){if(!(await uiConfirm('从行程手账中移除这个地点？')))return;const loc=findLoc(id);if(!loc)return;loc.d.places.splice(loc.i,1);save();if(S.trip.roomCode&&S.trip.isOwner&&S.trip.shareRoute)pushRoomSettings();render()}
+async function renameTrip(){const v=await uiPrompt('修改手账名称',S.trip.title);if(v&&v.trim()){S.trip.title=v.trim();save();if(S.trip.roomCode&&S.trip.isOwner)pushRoomSettings();render()}}
 function reorder(){const d=S.trip.days[S.day];if(!d)return;const has=d.places.filter(p=>p.lat!=null),no=d.places.filter(p=>p.lat==null);if(has.length<3)return;
   let cur=S.me||has[0];const out=[],rest=[...has];if(!S.me){out.push(rest.shift());cur=out[0]}
   while(rest.length){rest.sort((a,b)=>dist(cur,a)-dist(cur,b));cur=rest.shift();out.push(cur)}
-  d.places=[...out,...no];save();if(S.trip.roomCode&&S.trip.isOwner&&S.trip.shareRoute)pushRoomSettings();render()}
+  d.places=[...out,...no];save();if(S.trip.roomCode&&S.trip.isOwner&&S.trip.shareRoute)pushRoomSettings();uiToast('已按顺路距离重排');render()}
 function toggleMe(){
   if(S.watch!==null){navigator.geolocation.clearWatch(S.watch);S.watch=null;S.me=null;render();return}
-  if(!navigator.geolocation){alert('这个浏览器不支持定位');return}
+  if(!navigator.geolocation){uiToast('这个浏览器不支持定位');return}
   let first=true;
   S.watch=navigator.geolocation.watchPosition(pos=>{S.me={lat:pos.coords.latitude,lng:pos.coords.longitude};
     if(first){first=false;render()}else onNavPositionUpdate()},
-    e=>{alert('定位失败：'+e.message);navigator.geolocation.clearWatch(S.watch);S.watch=null;render()},{enableHighAccuracy:true,maximumAge:5000});
+    e=>{uiToast('定位失败：'+e.message);navigator.geolocation.clearWatch(S.watch);S.watch=null;render()},{enableHighAccuracy:true,maximumAge:5000});
   render();
 }
 
-/* ---------- Tab 3: Expenses (Shared AA Sync + Strictly Local Private Spend) ---------- */
+/* ---------- Tab 3: Cafe Receipt Ledger (Shared AA + Local Private) ---------- */
 function resetExpForm(overrides={}){
   const t=S.trip;
   const m=t?.members||['我'];
@@ -1978,7 +2425,6 @@ function calcLedger(t){
   const paid={},owed={},byCat={};
   t.members.forEach(m=>{paid[m]=0;owed[m]=0});
   let sharedEur=0,privEur=0;
-  // Shared expenses -> AA calculation
   for(const e of t.expenses){
     const eur=toEur(e,rate);
     sharedEur+=eur;
@@ -1989,7 +2435,6 @@ function calcLedger(t){
     const share=eur/cs.length;
     cs.forEach(c=>{if(owed[c]===undefined)owed[c]=0;owed[c]+=share});
   }
-  // Private expenses -> ONLY local total, never touches AA!
   const privByCat={};
   for(const e of t.privateExpenses){
     const eur=toEur(e,rate);
@@ -2021,7 +2466,6 @@ function expenseTabHTML(){
   const L=calcLedger(t);
   const me=t.myName||t.members[0]||'我';
   const myOwed=L.owed[me]||0,myPaid=L.paid[me]||0,myNet=myPaid-myOwed;
-  // Combined timeline sorted by date desc (tagging private vs shared clearly!)
   const combined=[
     ...t.expenses.map(e=>({...e,_priv:false})),
     ...t.privateExpenses.map(e=>({...e,_priv:true}))
@@ -2031,37 +2475,37 @@ function expenseTabHTML(){
   const catTotal=isGroup?L.sharedEur:soloTotal;
 
   return `<div style="padding:4px 14px 40px">
-    <!-- Summary Card -->
     <div class="card" style="margin-top:6px">
+      <div class="awning"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
         <div>
-          ${t.roomCode?`<span class="tag m" style="font-size:12px;padding:3px 9px">🌐 共享房间 ${esc(t.roomCode)} · ${t.members.length}人</span>`:`<span class="tag ${isGroup?'m':'ok'}" style="font-size:12px;padding:3px 9px">${isGroup?`👥 ${t.members.length} 人本地算 AA`:'👤 1 人（Solo 旅行记账）'}</span>`}
+          ${t.roomCode?`<span class="tag m" style="font-size:12px;padding:3px 9px">${ic('globe',13)} 共享房间 <span class="hand">${esc(t.roomCode)}</span> · ${t.members.length}人</span>`:`<span class="tag ${isGroup?'m':'ok'}" style="font-size:12px;padding:3px 9px">${isGroup?`${t.members.length} 人本地算 AA`:'1 人（Solo 记账）'}</span>`}
           <span class="sub" style="margin-left:6px;cursor:pointer;text-decoration:underline" onclick="editRate()">1€ ≈ ${t.rate}¥</span>
         </div>
         <div style="display:flex;gap:6px">
-          ${!t.roomCode?`<button class="sbtn o" onclick="S.tab='share';render()">🤝 多机共享</button>`:''}
-          <button class="sbtn b" onclick="syncExpDraft();S.expForm.showMembers=!S.expForm.showMembers;render()">👥 同行人(${t.members.length})</button>
+          ${!t.roomCode?`<button class="sbtn o" onclick="S.tab='share';render()">${ic('friends',14)} 多机共享</button>`:''}
+          <button class="sbtn b" onclick="syncExpDraft();S.expForm.showMembers=!S.expForm.showMembers;render()">同行人(${t.members.length})</button>
         </div>
       </div>
 
-      ${f.showMembers?`<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--bd)">
-        <div class="sub">${t.roomCode?'同伴通过房间码加入会自动出现在这里，你也可以手动添加没带手机的同伴：':'点「＋加同行人」可单机算多人 AA；点「🤝多机共享」可让同伴在各自手机上一起记账：'}</div>
+      ${f.showMembers?`<div style="margin-top:10px;padding-top:10px;border-top:1.5px dashed var(--soft-bd)">
+        <div class="sub">${t.roomCode?'同伴通过房间码加入会自动出现在这里，也可手动添加没带手机的同伴：':'点「＋加同行人」可单机算多人 AA；点「多机共享」可让同伴在各自手机上一起记账：'}</div>
         <div class="chips" style="margin-top:8px">
-          ${t.members.map((m,idx)=>`<span class="chip" style="background:#f5f5f4;cursor:default">${esc(m)}${m===me?' (我)':''} ${(!t.roomCode&&idx>0)?`<b style="margin-left:5px;color:#dc2626;cursor:pointer" onclick="removeMember(${idx})">×</b>`:(!t.roomCode&&idx===0)?`<u style="margin-left:5px;font-size:11px;cursor:pointer" onclick="renameMe()">改名</u>`:''}</span>`).join('')}
+          ${t.members.map((m,idx)=>`<span class="chip" style="background:var(--paper2);cursor:default">${esc(m)}${m===me?' (我)':''} ${(!t.roomCode&&idx>0)?`<b style="margin-left:5px;color:var(--pri);cursor:pointer" onclick="removeMember(${idx})">×</b>`:(!t.roomCode&&idx===0)?`<u style="margin-left:5px;font-size:11px;cursor:pointer" onclick="renameMe()">改名</u>`:''}</span>`).join('')}
           <button class="sbtn o" onclick="addMember()">＋ 加同行人</button>
         </div>
       </div>`:''}
 
       <div class="stat-grid">
         ${isGroup?`<div class="stat-box">
-          <div class="sub">🌐 共同总支出</div>
+          <div class="sub">共同总支出</div>
           <div class="big">${fmtM(L.sharedEur)}</div>
           <div class="sub">≈ ¥${(L.sharedEur*t.rate).toFixed(0)}</div>
         </div>
         <div class="stat-box">
           <div class="sub">${esc(me)}应摊共同花费</div>
           <div class="big" style="color:var(--pri)">${fmtM(myOwed)}</div>
-          <div class="sub">已垫付 ${fmtM(myPaid)} (${myNet>=0?'应收 +':'应付 '}${fmtM(myNet)})</div>
+          <div class="sub">垫付 ${fmtM(myPaid)} (${myNet>=0?'应收 +':'应付 '}${fmtM(myNet)})</div>
         </div>`:`<div class="stat-box">
           <div class="sub">旅行总支出</div>
           <div class="big">${fmtM(soloTotal)}</div>
@@ -2070,50 +2514,49 @@ function expenseTabHTML(){
         <div class="stat-box">
           <div class="sub">已记笔数</div>
           <div class="big">${combined.length} 笔</div>
-          <div class="sub">仅保存在本机</div>
+          <div class="sub">保存在本机手账</div>
         </div>`}
       </div>
 
-      ${isGroup&&L.privEur>0?`<div class="priv-box" style="margin-top:8px">
-        🔒 <b>仅你可见</b>：你另有私密个人花费 <b>${fmtM(L.privEur)}</b>（未同步给同伴、不计入群 AA）；你的本次旅行个人总花费 = <b>${fmtM(myOwed+L.privEur)}</b>（≈¥${((myOwed+L.privEur)*t.rate).toFixed(0)}）。
+      ${isGroup&&L.privEur>0?`<div class="priv-box" style="margin-top:9px">
+        ${ic('lock',14)} <b>仅你可见</b>：你另有私密个人花费 <b class="hand" style="font-size:16px">${fmtM(L.privEur)}</b>（未同步给同伴、不计入群 AA）；你的本次旅行个人总花费 = <b class="hand" style="font-size:16px">${fmtM(myOwed+L.privEur)}</b>（≈¥${((myOwed+L.privEur)*t.rate).toFixed(0)}）。
       </div>`:''}
 
-      ${Object.keys(catSource).length?`<div style="margin-top:10px">
+      ${Object.keys(catSource).length?`<div style="margin-top:11px">
         ${Object.entries(catSource).sort((a,b)=>b[1]-a[1]).map(([cat,val])=>`<div class="bar-row">
-          <span style="width:62px">${catEmoji(cat)} ${esc(cat)}</span>
+          <span style="width:66px;display:inline-flex;align-items:center;gap:4px;font-weight:700">${catSvg(cat,16)} ${esc(cat)}</span>
           <div class="bar-bg"><div class="bar-fg" style="width:${Math.round(val/(catTotal||1)*100)}%"></div></div>
-          <span style="width:94px;text-align:right;font-weight:600">${fmtM(val)} <span style="color:var(--muted);font-weight:400">${Math.round(val/(catTotal||1)*100)}%</span></span>
+          <span class="hand" style="width:94px;text-align:right;font-weight:700;font-size:15px">${fmtM(val)} <span style="color:var(--muted);font-size:12.5px">${Math.round(val/(catTotal||1)*100)}%</span></span>
         </div>`).join('')}
       </div>`:''}
     </div>
 
-    <!-- Add Expense Form -->
     <div class="card">
-      <h2>＋ 记一笔花费</h2>
+      <h2>${ic('pencil',18)} 记一笔花费</h2>
       <div style="display:flex;gap:8px;margin-top:8px">
-        <input id="expAmt" type="number" inputmode="decimal" step="0.01" placeholder="金额 (如 18.5)" value="${esc(f.amount)}" style="flex:1;margin-top:0;font-size:17px;font-weight:700">
-        <select id="expCur" style="width:105px;margin-top:0;font-weight:700" onchange="syncExpDraft();S.expForm.currency=this.value;render()">
+        <input id="expAmt" class="hand" type="number" inputmode="decimal" step="0.01" placeholder="金额 (如 18.5)" value="${esc(f.amount)}" style="flex:1;margin-top:0;font-size:21px;font-weight:700">
+        <select id="expCur" style="width:108px;margin-top:0;font-weight:800" onchange="syncExpDraft();S.expForm.currency=this.value;render()">
           <option value="EUR" ${f.currency==='EUR'?'selected':''}>€ 欧元</option>
           <option value="CNY" ${f.currency==='CNY'?'selected':''}>¥ 人民币</option>
         </select>
       </div>
       <div class="chips" style="margin-top:8px">
-        ${CATS.map(c=>`<span class="chip ${f.cat===c.k?'on':''}" onclick="syncExpDraft();S.expForm.cat='${c.k}';render()">${c.e} ${c.k}</span>`).join('')}
+        ${CATS.map(c=>`<span class="chip ${f.cat===c.k?'on':''}" onclick="syncExpDraft();S.expForm.cat='${c.k}';render()">${ic(c.ic,16)} ${c.k}</span>`).join('')}
       </div>
       <input id="expTitle" placeholder="花在了哪里？（如：圣马可钟楼 / 晚餐披萨 / 纪念品）" value="${esc(f.title)}">
 
-      ${isGroup?`<div style="margin-top:10px;background:#fafaf9;border-radius:12px;padding:10px;border:1px solid var(--bd)">
-        <div style="font-size:13px;font-weight:700">① 这笔花费是否共享 & 分摊？</div>
+      ${isGroup?`<div style="margin-top:10px;background:#FAF5EA;border-radius:14px;padding:10px;border:1.6px dashed var(--ink)">
+        <div style="font-size:13px;font-weight:900">① 这笔花费是否共享 & 分摊？</div>
         <div class="chips">
-          <span class="chip ${f.splitMode==='all'?'on':''}" onclick="setSplitMode('all')">🌐 全员 AA (${t.members.length}人共享)</span>
-          <span class="chip ${f.splitMode==='custom'?'on':''}" onclick="setSplitMode('custom')">🎯 指定几人平摊/代付 (共享)</span>
-          <span class="chip ${f.splitMode==='private'?'pOn':''}" onclick="setSplitMode('private')">🔒 私密个人花费 (不共享)</span>
+          <span class="chip ${f.splitMode==='all'?'on':''}" onclick="setSplitMode('all')">${ic('globe',14)} 全员 AA (${t.members.length}人共享)</span>
+          <span class="chip ${f.splitMode==='custom'?'on':''}" onclick="setSplitMode('custom')">指定几人平摊/代付 (共享)</span>
+          <span class="chip ${f.splitMode==='private'?'pOn':''}" onclick="setSplitMode('private')">${ic('lock',14)} 私密个人花费 (不共享)</span>
         </div>
 
-        ${f.splitMode!=='private'?`<div style="font-size:13px;font-weight:700;margin-top:10px">② 谁付的钱？</div>
+        ${f.splitMode!=='private'?`<div style="font-size:13px;font-weight:900;margin-top:10px">② 谁付的钱？</div>
         <div class="chips">
           ${t.members.map(m=>`<span class="chip ${f.payer===m?'bOn':''}" onclick="syncExpDraft();S.expForm.payer='${esc(m).replace(/'/g,"\\'")}';render()">${esc(m)}</span>`).join('')}
-        </div>`:`<div class="sub" style="color:var(--priv);margin-top:6px">🔒 只保存在你这台手机里，不会上传到共享房间，同伴完全看不到。</div>`}
+        </div>`:`<div class="sub" style="color:#653A68;margin-top:6px">只保存在你这台手机里，不会上传到共享房间，同伴完全看不到。</div>`}
 
         ${f.splitMode==='custom'?`<div style="margin-top:8px">
           <div class="sub">勾选参与分摊的人（勾 1 人即为帮TA代付）：</div>
@@ -2123,30 +2566,29 @@ function expenseTabHTML(){
         </div>`:''}
       </div>`:''}
 
-      <button class="btn" ${S.busy?'disabled':''} onclick="addExpense()">${S.busy?'正在同步…':(isGroup&&f.splitMode!=='private'?'💾 保存并同步给同伴':'💾 保存到本机')}</button>
+      <button class="btn ${isGroup&&f.splitMode!=='private'?'m':''}" ${S.busy?'disabled':''} onclick="addExpense()">${S.busy?'正在同步…':(isGroup&&f.splitMode!=='private'?'记入共同账单并同步':'存入本机私密账本')}</button>
     </div>
 
-    <!-- AA Settlement Card -->
     ${isGroup&&t.expenses.length?`<div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <h2>🤝 共同花费 AA 结算</h2>
-        <button class="sbtn o" onclick="exportExpenses()">📋 复制群对账单</button>
+        <h2>${ic('friends',18)} 共同花费 AA 结算单</h2>
+        <button class="sbtn o" onclick="exportExpenses()">复制群对账单</button>
       </div>
       ${L.transfers.length?L.transfers.map(tr=>`<div class="aa-line">
         <span><b>${esc(tr.from)}</b> 需转给 <b>${esc(tr.to)}</b></span>
-        <b>${fmtM(tr.eur)} <span style="font-weight:400;font-size:12px">(≈¥${(tr.eur*t.rate).toFixed(1)})</span></b>
-      </div>`).join(''):`<div class="sub" style="margin-top:6px">🎉 目前共同账单刚好两清，无需转账！</div>`}
+        <b class="hand" style="font-size:18px">${fmtM(tr.eur)} <span style="font-weight:500;font-size:13px">(≈¥${(tr.eur*t.rate).toFixed(1)})</span></b>
+      </div>`).join(''):`<div class="sub" style="margin-top:6px">目前共同账单刚好两清，无需转账！</div>`}
       <table class="mtbl">
         <tr><th>成员</th><th>共同垫付</th><th>共同应摊</th><th>净差额</th></tr>
-        ${L.allNames.map(m=>{const p=L.paid[m]||0,o=L.owed[m]||0,d=p-o;return `<tr><td><b>${esc(m)}</b></td><td>${fmtM(p)}</td><td>${fmtM(o)}</td><td style="color:${d>0.01?'var(--ok)':d<-0.01?'#dc2626':'var(--muted)'};font-weight:700">${d>=0?'+':''}${fmtM(d)}</td></tr>`}).join('')}
+        ${L.allNames.map(m=>{const p=L.paid[m]||0,o=L.owed[m]||0,d=p-o;return `<tr><td><b>${esc(m)}</b></td><td class="hand" style="font-size:15px">${fmtM(p)}</td><td class="hand" style="font-size:15px">${fmtM(o)}</td><td class="hand" style="font-size:15.5px;color:${d>0.01?'var(--ok)':d<-0.01?'var(--pri)':'var(--muted)'};font-weight:700">${d>=0?'+':''}${fmtM(d)}</td></tr>`}).join('')}
       </table>
+      <div class="receipt-tear"></div>
     </div>`:''}
 
-    <!-- Expense List -->
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <h2>🧾 账单流水（${combined.length}）</h2>
-        ${combined.length?`<button class="sbtn" onclick="exportExpenses()">📤 导出账单</button>`:''}
+        <h2>${ic('receipt',18)} 账单小票流水（${combined.length}）</h2>
+        ${combined.length?`<button class="sbtn" onclick="exportExpenses()">导出账单</button>`:''}
       </div>
       ${!combined.length?`<div class="sub" style="margin-top:8px">还没有记录花费，在上方输入金额即可记第一笔。</div>`:''}
       <div style="margin-top:6px">
@@ -2154,23 +2596,24 @@ function expenseTabHTML(){
           const cs=(e.consumers&&e.consumers.length)?e.consumers:[e.payer];
           const per=Number(e.amount)/cs.length;
           return `<div class="exp-row">
-            <div class="exp-ic" style="${e._priv?'background:var(--priv-bg)':''}">${catEmoji(e.cat)}</div>
+            <div class="exp-ic" style="${e._priv?'background:var(--priv-bg)':''}">${catSvg(e.cat,21)}</div>
             <div style="flex:1;min-width:0">
-              <div style="font-weight:700">
+              <div style="font-weight:800">
                 ${esc(e.title||e.cat)}
-                ${isGroup?(e._priv?'<span class="tag pv">🔒 私密·仅自己</span>':'<span class="tag m">🌐 共同</span>'):''}
+                ${isGroup?(e._priv?`<span class="tag pv">${ic('lock',11)} 私密·仅自己</span>`:`<span class="tag m">${ic('globe',11)} 共同</span>`):''}
               </div>
               <div class="sub">${new Date(e.date).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} · ${esc(e.cat)}
                 ${!e._priv&&isGroup?` · <b>${esc(e.payer)}</b>付 · ${cs.length>1?`${cs.length}人AA (${cs.join('、')} 每人${fmtM(per,e.currency)})`:`帮 ${esc(cs[0])} 代付`}`:''}
               </div>
             </div>
             <div style="text-align:right;flex:none">
-              <div style="font-weight:800;font-size:15.5px">${fmtM(e.amount,e.currency)}</div>
+              <div class="hand" style="font-weight:700;font-size:19px">${fmtM(e.amount,e.currency)}</div>
               ${e.currency==='CNY'?`<div class="sub">≈${fmtM(toEur(e,t.rate))}</div>`:`<div class="sub">≈¥${(e.amount*t.rate).toFixed(0)}</div>`}
             </div>
-            <button class="x" style="border:none;background:none;color:#bbb;font-size:16px;padding:4px;cursor:pointer" onclick="delExpense('${e.id}',${e._priv})">✕</button>
+            <button class="x" style="border:none;background:none;color:var(--muted);padding:4px;cursor:pointer" onclick="delExpense('${e.id}',${e._priv})">${ic('trash',16)}</button>
           </div>`}).join('')}
       </div>
+      <div class="receipt-tear"></div>
     </div>
   </div>`;
 }
@@ -2196,10 +2639,10 @@ function toggleConsumer(m){
 }
 async function addMember(){
   syncExpDraft();
-  const name=prompt('输入同行人名字或昵称（如：小王 / 室友）',`同伴${S.trip.members.length}`);
+  const name=await uiPrompt('输入同行人名字或昵称（如：小王 / 室友）',`同伴${S.trip.members.length}`);
   if(!name||!name.trim())return;
   const n=name.trim();
-  if(S.trip.members.includes(n)){alert('名字已存在');return}
+  if(S.trip.members.includes(n)){uiToast('名字已存在');return}
   S.trip.members.push(n);
   if(S.trip.members.length===2&&S.expForm.splitMode==='private')S.expForm.splitMode='all';
   if(S.expForm.splitMode==='all')S.expForm.consumers=[...S.trip.members];
@@ -2208,10 +2651,10 @@ async function addMember(){
   if(S.trip.roomCode)await pushRoomSettings();
   else render();
 }
-function renameMe(){
+async function renameMe(){
   syncExpDraft();
   const old=S.trip.members[0];
-  const n=prompt('修改你的称呼',old);
+  const n=await uiPrompt('修改你的称呼',old);
   if(!n||!n.trim())return;
   const nn=n.trim();
   S.trip.members[0]=nn;S.trip.myName=nn;localStorage.setItem('tl_nick',nn);S.savedNick=nn;
@@ -2221,10 +2664,10 @@ function renameMe(){
   S.expForm.consumers=S.expForm.consumers.map(c=>c===old?nn:c);
   save();render();
 }
-function removeMember(idx){
+async function removeMember(idx){
   syncExpDraft();
   const m=S.trip.members[idx];
-  if(!confirm(`移除同行人「${m}」？`))return;
+  if(!(await uiConfirm(`移除同行人「${m}」？`)))return;
   S.trip.members.splice(idx,1);
   if(!S.trip.members.includes(S.expForm.payer))S.expForm.payer=S.trip.members[0];
   S.expForm.consumers=S.expForm.consumers.filter(c=>S.trip.members.includes(c));
@@ -2234,7 +2677,7 @@ function removeMember(idx){
 }
 async function editRate(){
   syncExpDraft();
-  const v=prompt('设置欧元兑人民币参考汇率（1 欧元 = ? 人民币）',String(S.trip.rate||7.7));
+  const v=await uiPrompt('设置欧元兑人民币参考汇率（1 欧元 = ? 人民币）',String(S.trip.rate||7.7));
   const num=parseFloat(v);
   if(num>0){S.trip.rate=num;save();if(S.trip.roomCode)await pushRoomSettings();else render()}
 }
@@ -2242,7 +2685,7 @@ async function editRate(){
 async function addExpense(){
   syncExpDraft();
   const amt=parseFloat(S.expForm.amount);
-  if(!(amt>0)){alert('请输入大于 0 的金额');$('expAmt')?.focus();return}
+  if(!(amt>0)){uiToast('请输入大于 0 的金额');$('expAmt')?.focus();return}
   const t=S.trip,f=S.expForm,isGroup=!!(t.roomCode||t.members.length>1);
   const isPriv=!isGroup||f.splitMode==='private';
   const me=t.myName||t.members[0]||'我';
@@ -2255,10 +2698,10 @@ async function addExpense(){
     createdBy:me
   };
   if(isPriv){
-    // STRICT PRIVACY: private expenses stay 100% in localStorage, NEVER sent to Supabase!
     t.privateExpenses.unshift(item);
     save();
     resetExpForm({currency:f.currency,payer:f.payer,splitMode:f.splitMode});
+    uiToast('已存入本机私密账本');
     render();
     return;
   }
@@ -2271,16 +2714,16 @@ async function addExpense(){
         p_consumers:item.consumers,p_created_by:me,p_date:item.date
       });
       applyRoomSnapshot(t,snap);save();S.busy=false;
-      resetExpForm({currency:f.currency,payer:f.payer,splitMode:f.splitMode});render();
-    }catch(e){S.busy=false;alert(e.message||e);render()}
+      resetExpForm({currency:f.currency,payer:f.payer,splitMode:f.splitMode});uiToast('已同步到共享账本');render();
+    }catch(e){S.busy=false;uiToast(e.message||String(e));render()}
   }else{
     t.expenses.unshift(item);save();
-    resetExpForm({currency:f.currency,payer:f.payer,splitMode:f.splitMode});render();
+    resetExpForm({currency:f.currency,payer:f.payer,splitMode:f.splitMode});uiToast('已记入账本');render();
   }
 }
 
 async function delExpense(id,isPriv){
-  if(!confirm('删除这笔花费记录？'))return;
+  if(!(await uiConfirm('删除这笔花费记录？')))return;
   const t=S.trip;
   if(isPriv){
     t.privateExpenses=t.privateExpenses.filter(e=>e.id!==id);save();render();return;
@@ -2289,7 +2732,7 @@ async function delExpense(id,isPriv){
     try{
       const snap=await sbRpc('tl_delete_expense',{p_code:t.roomCode,p_token:DEV_TOKEN,p_id:id});
       applyRoomSnapshot(t,snap);save();render();
-    }catch(e){alert(e.message||e)}
+    }catch(e){uiToast(e.message||String(e))}
   }else{
     t.expenses=t.expenses.filter(e=>e.id!==id);save();render();
   }
@@ -2298,15 +2741,14 @@ async function delExpense(id,isPriv){
 /* ================= Exports ================= */
 async function shareOrCopy(title,txt){
   if(navigator.share){try{await navigator.share({title,text:txt});return}catch(e){}}
-  try{await navigator.clipboard.writeText(txt);alert('已复制到剪贴板，可直接粘贴到微信')}catch(e){prompt('复制以下内容',txt)}
+  try{await navigator.clipboard.writeText(txt);uiToast('已复制到剪贴板，可直接粘贴到微信')}catch(e){await uiPrompt('请长按复制以下内容',txt)}
 }
 function exportExpenses(){
   const t=S.trip,L=calcLedger(t),isGroup=!!(t.roomCode||t.members.length>1);
   if(isGroup){
-    // Group export ONLY includes shared expenses — NEVER exposes privateExpenses!
     const lines=[`【${t.title} · 共同花费 AA 对账单】`,`共同总支出：${fmtM(L.sharedEur)}（约 ¥${(L.sharedEur*t.rate).toFixed(1)}，按 1€=${t.rate}¥）`,`同行人（${t.members.length}人）：${t.members.join('、')}`];
     lines.push('\n--- AA 结算方案 ---');
-    if(L.transfers.length)L.transfers.forEach(tr=>lines.push(`👉 ${tr.from} 转给 ${tr.to}：${fmtM(tr.eur)}（约 ¥${(tr.eur*t.rate).toFixed(1)}）`));
+    if(L.transfers.length)L.transfers.forEach(tr=>lines.push(`• ${tr.from} 转给 ${tr.to}：${fmtM(tr.eur)}（约 ¥${(tr.eur*t.rate).toFixed(1)}）`));
     else lines.push('大家已两清，无需转账');
     lines.push('\n--- 每人共同账汇总 ---');
     L.allNames.forEach(m=>lines.push(`${m}：实付 ${fmtM(L.paid[m]||0)} | 应摊 ${fmtM(L.owed[m]||0)}`));
@@ -2326,9 +2768,9 @@ function exportExpenses(){
 }
 function exportLog(){
   const t=S.trip,L=calcLedger(t),ds=activeDays(t);
-  const lines=[`【同路测试记录】${t.title}（${t.city||'-'}）`,`共同花费：${t.expenses.length} 笔（${fmtM(L.sharedEur)}） · 模型 ${S.model}`];
-  ds.forEach(d=>{lines.push('\n'+d.label);d.places.forEach((p,i)=>lines.push(`${i+1}. ${p.name} / ${p.name_local||''} [定位:${({map:'地图',ai:'AI估计',none:'未找到',manual:'手动'})[p.geo]||'-'}]${p.visited?' ✓到过':''}${p.note?' 📝'+p.note:''}`))});
-  shareOrCopy('同路测试记录',lines.join('\n'));
+  const lines=[`【同路旅行手账记录】${t.title}（${t.city||'-'}）`,`共同花费：${t.expenses.length} 笔（${fmtM(L.sharedEur)}） · 模型 ${S.model}`];
+  ds.forEach(d=>{lines.push('\n'+d.label);d.places.forEach((p,i)=>lines.push(`${i+1}. ${p.name} / ${p.name_local||''} [定位:${({map:'地图',ai:'AI估计',none:'未找到',manual:'手动'})[p.geo]||'-'}]${p.visited?' ✓已打卡':''}${p.note?' 笔记:'+p.note:''}`))});
+  shareOrCopy('同路手账记录',lines.join('\n'));
 }
 
 /* ================= Startup & Deep-link ?room=CODE ================= */
